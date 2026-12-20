@@ -320,6 +320,7 @@ class EnrollmentOut(BaseModel):
     latest_submission: Optional[SubmissionOut] = None
     submission_count: int = 0
     task_submissions: list[TaskSubmissionOut] = []
+    required_tasks_count: int = 5
     verified_tasks_count: int = 0
     submitted_tasks_count: int = 0
     changes_requested_count: int = 0
@@ -372,6 +373,7 @@ class AdminEnrollmentOut(BaseModel):
     linkedin_submitted_at: Optional[datetime] = None
     latest_submission: Optional[SubmissionOut] = None
     task_submissions: list[TaskSubmissionOut] = []
+    required_tasks_count: int = 5
     verified_tasks_count: int = 0
     submitted_tasks_count: int = 0
     changes_requested_count: int = 0

@@ -144,7 +144,8 @@ def public_config():
         "upi_id": settings.UPI_ID,
         "frontend_url": settings.FRONTEND_URL,
         "support_email": settings.SUPPORT_EMAIL,
-        "certificate_price": settings.CERTIFICATE_PRICE,
+        "certificate_price_1m": settings.CERTIFICATE_PRICE_1M,
+        "certificate_price_3m": settings.CERTIFICATE_PRICE_3M,
     }
 
 

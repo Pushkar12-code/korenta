@@ -19,7 +19,9 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-      - key: CERTIFICATE_PRICE
+      - key: CERTIFICATE_PRICE_1M
+        value: "0"
+      - key: CERTIFICATE_PRICE_3M
         value: "0"
       - key: SEED_DEMO_DATA
         value: "false"

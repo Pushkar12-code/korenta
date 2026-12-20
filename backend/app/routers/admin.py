@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.auth import require_admin
 from app.database import get_db
 from app.models import Domain, Enrollment, TaskSubmission, User
-from app.routers.enrollments import compute_payment_state
+from app.routers.enrollments import compute_payment_state, required_tasks_for_duration
 from app.schemas import (
     AdminApproveAllRequest,
     AdminEnrollmentOut,
@@ -45,8 +45,15 @@ def _generate_certificate_id(db: Session) -> str:
 
 def _serialize_admin_enrollment(e: Enrollment) -> AdminEnrollmentOut:
     latest = e.submissions[0] if e.submissions else None
-    task_subs = sorted(e.task_submissions or [], key=lambda t: t.task_level)
-    dom_tasks = sorted(e.domain.tasks or [], key=lambda t: t.level)
+    req_count = required_tasks_for_duration(e.duration_days)
+    task_subs = sorted(
+        [t for t in (e.task_submissions or []) if t.task_level <= req_count],
+        key=lambda t: t.task_level,
+    )
+    dom_tasks = sorted(
+        [t for t in (e.domain.tasks or []) if t.level <= req_count],
+        key=lambda t: t.level,
+    )
     verified_count = sum(1 for t in task_subs if t.status in ("AUTO_APPROVED", "APPROVED"))
     changes_count = sum(1 for t in task_subs if t.status == "CHANGES_REQUESTED")
     pay_status, cert_price, cert_unlocked = compute_payment_state(e)
@@ -79,6 +86,7 @@ def _serialize_admin_enrollment(e: Enrollment) -> AdminEnrollmentOut:
         linkedin_submitted_at=e.linkedin_submitted_at,
         latest_submission=SubmissionOut.model_validate(latest) if latest else None,
         task_submissions=[TaskSubmissionOut.model_validate(t) for t in task_subs],
+        required_tasks_count=req_count,
         verified_tasks_count=verified_count,
         submitted_tasks_count=len(task_subs),
         changes_requested_count=changes_count,
@@ -257,8 +265,14 @@ def review_single_task(
     _: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """Approve or request changes on an individual milestone task (1-5)."""
+    """Approve or request changes on an individual milestone task (1-5 for 1M, 1-6 for 3M)."""
     enrollment = _load_admin_enrollment(enrollment_id, db)
+    max_level = required_tasks_for_duration(enrollment.duration_days)
+    if task_level < 1 or task_level > max_level:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Task level must be between 1 and {max_level} for this {enrollment.duration_days}-day track.",
+        )
     task_sub = (
         db.query(TaskSubmission)
         .filter(

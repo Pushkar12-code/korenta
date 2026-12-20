@@ -440,7 +440,7 @@ export default function AdminPage() {
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <th className="py-3.5 px-5">Student</th>
-                  <th className="py-3.5 px-4">Domain(s) &amp; 5-Task Progress</th>
+                  <th className="py-3.5 px-4">Domain(s) &amp; Track Progress</th>
                   <th className="py-3.5 px-4">LinkedIn Gate</th>
                   <th className="py-3.5 px-4">Status / Cert &amp; Payment</th>
                   <th className="py-3.5 px-5 text-right">Review</th>
@@ -488,6 +488,8 @@ export default function AdminPage() {
 
                         <td className="py-4 px-4 space-y-2">
                           {group.enrollments.map((enr) => {
+                            const reqTasks =
+                              enr.required_tasks_count || (enr.duration_days === 90 ? 6 : 5);
                             const verified = enr.verified_tasks_count || 0;
                             const submitted = enr.submitted_tasks_count || 0;
                             const changesReq = enr.changes_requested_count || 0;
@@ -497,13 +499,16 @@ export default function AdminPage() {
                                   <span className="font-semibold text-[#0B1120]">
                                     {enr.domain_title}
                                   </span>
+                                  <span className="rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                                    {enr.duration_days === 90 ? '3M · 6 Tasks' : '1M · 5 Tasks'}
+                                  </span>
                                   <span className="text-[11px] font-mono text-slate-400">
                                     {enr.enrollment_id}
                                   </span>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
                                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-bold text-emerald-700">
-                                    {verified}/5 Verified
+                                    {verified}/{reqTasks} Verified
                                   </span>
                                   {submitted > 0 && (
                                     <span className="text-slate-500">
@@ -614,7 +619,7 @@ export default function AdminPage() {
                             }}
                             className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1120] hover:bg-emerald-600 text-white px-4 py-2 text-xs font-bold transition shadow-sm"
                           >
-                            Review 5 Tasks
+                            Review {primary.required_tasks_count || (primary.duration_days === 90 ? 6 : 5)} Tasks
                             <ChevronRight className="h-3.5 w-3.5" />
                           </button>
                         </td>

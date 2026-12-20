@@ -22,6 +22,7 @@ export default function TaskSubmissionCard({
   tasksUnlocked,
   enrollmentApproved,
   submitting,
+  requiredTasksCount = 5,
   onSubmitTask,
 }) {
   const status = !tasksUnlocked
@@ -112,9 +113,18 @@ export default function TaskSubmissionCard({
         {/* Header Row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1120] text-[#10B981] px-3 py-1 text-xs font-extrabold">
-              Task {task.level}
-              {task.level === 5 && ' · Capstone'}
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
+                task.level === 6
+                  ? 'bg-gradient-to-r from-[#0B1120] to-emerald-900 text-cyan-300 ring-1 ring-cyan-400/50'
+                  : 'bg-[#0B1120] text-[#10B981]'
+              }`}
+            >
+              {task.level === 6
+                ? 'Task 6 · Capstone / Major Project'
+                : task.level === 5 && requiredTasksCount === 5
+                  ? 'Task 5 · Capstone'
+                  : `Task ${task.level}`}
             </span>
             <StatusBadge status={status} />
           </div>

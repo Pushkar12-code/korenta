@@ -46,9 +46,14 @@ function formatDuration(days) {
 }
 
 function buildLinkedInCaption(enrollment) {
+  const totalTasks = enrollment.required_tasks_count || (enrollment.duration_days === 90 ? 6 : 5);
+  const trackText =
+    totalTasks === 6
+      ? '5 core milestone tasks + 1 full Capstone / Major Project'
+      : '5 hands-on core milestone tasks';
   return `Excited to share that I have been selected as a ${enrollment.domain.title} Intern at CodeMint Technologies! 🚀
 
-Over the next ${enrollment.duration_days} days, I'll be building 5 hands-on milestone projects — from fundamentals all the way to a deployed capstone — and documenting my real proof of work.
+Over the next ${enrollment.duration_days} days, I'll be building ${trackText} — documenting real, verifiable proof of work.
 
 Grateful for this opportunity to learn, build, and grow. Let's ship! 💻✨
 
@@ -101,6 +106,9 @@ export default function WorkspacePage() {
   );
 
   const tasksUnlocked = Boolean(activeEnrollment?.linkedin_shared);
+  const requiredTasks =
+    activeEnrollment?.required_tasks_count ||
+    (activeEnrollment?.duration_days === 90 ? 6 : 5);
 
   const loadWorkspace = async () => {
     setLoading(true);
@@ -570,8 +578,8 @@ export default function WorkspacePage() {
                 </label>
                 <div className="inline-flex rounded-full bg-slate-100 p-1 border border-slate-200">
                   {[
-                    { days: 30, label: '1 Month (30 Days)' },
-                    { days: 90, label: '3 Months (90 Days)' },
+                    { days: 30, label: '1 Month (5 Core Tasks)' },
+                    { days: 90, label: '3 Months (5 + 1 Capstone)' },
                   ].map((opt) => (
                     <button
                       key={opt.days}
@@ -792,14 +800,15 @@ export default function WorkspacePage() {
                   </div>
                   <div>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981] text-[#0A0A0A] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
-                      Step 1 · Required to Unlock 5 Tasks
+                      Step 1 · Required to Unlock {requiredTasks} Tasks
                     </span>
                     <h3 className="text-xl sm:text-2xl font-display font-extrabold text-[#0A0A0A]">
                       Share Your Offer Letter on LinkedIn
                     </h3>
                     <p className="text-sm text-neutral-600 mt-1 max-w-2xl">
                       Post your downloaded CodeMint Offer Letter on LinkedIn, then upload a
-                      screenshot of your post below to immediately unlock Task 1 through Task 5.
+                      screenshot of your post below to immediately unlock all {requiredTasks}{' '}
+                      {requiredTasks === 6 ? 'milestones (5 core + 1 capstone)' : 'core tasks'}.
                     </p>
                   </div>
                 </div>
@@ -927,7 +936,7 @@ export default function WorkspacePage() {
                 </div>
                 <div>
                   <p className="text-sm font-bold text-emerald-950">
-                    LinkedIn Proof Submitted — All 5 Tasks Unlocked!
+                    LinkedIn Proof Submitted — All {requiredTasks} Tasks Unlocked!
                   </p>
                   <p className="text-xs text-emerald-700">
                     Status:{' '}
@@ -974,13 +983,15 @@ export default function WorkspacePage() {
             </div>
           )}
 
-          {/* Main Structured 5-Task Submission Section */}
+          {/* Main Structured Milestone Submission Section */}
           <div className="space-y-5">
             <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h3 className="text-xl font-display font-bold text-[#0B1120]">
-                    5 Assigned Milestone Tasks
+                    {requiredTasks === 6
+                      ? '6 Milestone Tasks (5 Core + 1 Capstone)'
+                      : '5 Core Milestone Tasks'}
                   </h3>
                   {tasksUnlocked ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700 shrink-0">
@@ -997,7 +1008,7 @@ export default function WorkspacePage() {
                 <p className="text-sm text-neutral-600 mt-1">
                   {tasksUnlocked
                     ? 'Submit each task with your GitHub Repo URL. Public, non-empty, unique repositories are auto-approved instantly!'
-                    : 'Upload your LinkedIn post screenshot above to unlock all 5 tasks.'}
+                    : `Upload your LinkedIn post screenshot above to unlock all ${requiredTasks} milestones.`}
                 </p>
               </div>
 
@@ -1006,14 +1017,14 @@ export default function WorkspacePage() {
                   <div className="flex items-center justify-between text-xs font-bold text-[#0B1120]">
                     <span>Progress</span>
                     <span className="text-emerald-700 tabular-nums">
-                      {activeEnrollment.verified_tasks_count || 0} / 5 Verified
+                      {activeEnrollment.verified_tasks_count || 0} / {requiredTasks} Verified
                     </span>
                   </div>
                   <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-500"
                       style={{
-                        width: `${Math.min(100, ((activeEnrollment.verified_tasks_count || 0) / 5) * 100)}%`,
+                        width: `${Math.min(100, ((activeEnrollment.verified_tasks_count || 0) / requiredTasks) * 100)}%`,
                       }}
                     />
                   </div>
@@ -1064,6 +1075,7 @@ export default function WorkspacePage() {
                     tasksUnlocked={tasksUnlocked}
                     enrollmentApproved={activeEnrollment.status === 'approved'}
                     submitting={submittingTaskLevel === task.level}
+                    requiredTasksCount={requiredTasks}
                     onSubmitTask={handleSubmitSingleTask}
                   />
                 );

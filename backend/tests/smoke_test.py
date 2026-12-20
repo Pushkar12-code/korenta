@@ -25,10 +25,10 @@ TINY_PNG = (
 
 def run_tests():
     with TestClient(app) as client:
-        # 1. 12 Domains x 5 Tasks, durations = [30, 90]
+        # 1. 12 Domains x 6 Tasks (5 core + 1 Capstone for 3-Month track), durations = [30, 90]
         domains = client.get("/api/domains").json()
         assert len(domains) == 12
-        assert sum(len(d["tasks"]) for d in domains) == 60
+        assert sum(len(d["tasks"]) for d in domains) == 72
         for d in domains:
             assert d["durations"] == [30, 90], d["slug"]
 

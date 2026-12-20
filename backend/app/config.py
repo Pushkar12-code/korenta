@@ -74,11 +74,18 @@ class Settings:
     ).strip()
     UPI_ID: str = os.getenv("UPI_ID", "codemint@upi").strip()
 
-    # Certificate pricing toggle (0 = free instant download; >0 = requires payment_status == PAID)
+    # Track-specific Certificate Pricing Toggle (INR).
+    # 0 = immediate free download; >0 = locked until payment_status == PAID.
+    # Offer Letter PDF is ALWAYS free regardless of these settings.
     try:
-        CERTIFICATE_PRICE: int = max(0, int(os.environ.get("CERTIFICATE_PRICE", "0").strip() or "0"))
+        CERTIFICATE_PRICE_1M: int = max(0, int(os.environ.get("CERTIFICATE_PRICE_1M", "0").strip() or "0"))
     except ValueError:
-        CERTIFICATE_PRICE: int = 0
+        CERTIFICATE_PRICE_1M: int = 0
+
+    try:
+        CERTIFICATE_PRICE_3M: int = max(0, int(os.environ.get("CERTIFICATE_PRICE_3M", "0").strip() or "0"))
+    except ValueError:
+        CERTIFICATE_PRICE_3M: int = 0
 
     # Optional GitHub token to raise GitHub API rate limits during automated checks
     GITHUB_TOKEN: str = os.environ.get("GITHUB_TOKEN", "").strip()

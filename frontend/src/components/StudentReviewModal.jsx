@@ -42,16 +42,21 @@ export default function StudentReviewModal({
 
   if (!enrollment) return null;
 
+  const requiredCount =
+    enrollment.required_tasks_count || (enrollment.duration_days === 90 ? 6 : 5);
   const taskSubMap = new Map(
     (enrollment.task_submissions || []).map((t) => [t.task_level, t])
   );
   const tasksList =
     enrollment.domain_tasks && enrollment.domain_tasks.length > 0
       ? enrollment.domain_tasks
-      : [1, 2, 3, 4, 5].map((lvl) => ({
-          id: lvl,
-          level: lvl,
-          title: `Milestone Task ${lvl}`,
+      : Array.from({ length: requiredCount }, (_, idx) => ({
+          id: idx + 1,
+          level: idx + 1,
+          title:
+            idx + 1 === 6
+              ? 'Capstone / Major Project (3-Month Track)'
+              : `Milestone Task ${idx + 1}`,
           deliverables: '',
         }));
 
@@ -128,7 +133,8 @@ export default function StudentReviewModal({
                     : 'bg-white border border-slate-300 text-slate-700 hover:border-[#0B1120]'
                 }`}
               >
-                {enr.domain_title} ({enr.verified_tasks_count || 0}/5)
+                {enr.domain_title} ({enr.verified_tasks_count || 0}/
+                {enr.required_tasks_count || (enr.duration_days === 90 ? 6 : 5)})
               </button>
             ))}
           </div>
@@ -236,10 +242,12 @@ export default function StudentReviewModal({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-600">
-                All 5 Milestone Tasks
+                {requiredCount === 6
+                  ? 'All 6 Milestone Tasks (5 Core + 1 Capstone)'
+                  : 'All 5 Core Milestone Tasks'}
               </h3>
               <span className="text-xs font-bold text-emerald-700">
-                {enrollment.verified_tasks_count || 0} / 5 Verified •{' '}
+                {enrollment.verified_tasks_count || 0} / {requiredCount} Verified •{' '}
                 {enrollment.submitted_tasks_count || 0} Submitted
               </span>
             </div>
@@ -265,8 +273,14 @@ export default function StudentReviewModal({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[#0B1120] text-[#10B981] px-2.5 py-0.5 text-[11px] font-extrabold">
-                          Task {task.level}
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                            task.level === 6
+                              ? 'bg-gradient-to-r from-[#0B1120] to-emerald-900 text-cyan-300'
+                              : 'bg-[#0B1120] text-[#10B981]'
+                          }`}
+                        >
+                          {task.level === 6 ? 'Task 6 · Capstone' : `Task ${task.level}`}
                         </span>
                         <StatusBadge status={tStatus} />
                       </div>

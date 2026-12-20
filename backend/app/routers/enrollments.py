@@ -53,9 +53,15 @@ def _generate_enrollment_id(db: Session) -> str:
     return f"{prefix}{max_seq + 1:04d}"
 
 
+def required_tasks_for_duration(duration_days: int) -> int:
+    """1-Month (30 days) = 5 core tasks; 3-Month (90 days) = 5 core + 1 Capstone/Major Project (6)."""
+    return 6 if duration_days == 90 else 5
+
+
 def compute_payment_state(enrollment: Enrollment) -> tuple[str, int, bool]:
-    """Return (effective_payment_status, certificate_price, certificate_unlocked)."""
-    price = get_settings().CERTIFICATE_PRICE
+    """Return (effective_payment_status, track_certificate_price, certificate_unlocked)."""
+    cfg = get_settings()
+    price = cfg.CERTIFICATE_PRICE_3M if enrollment.duration_days == 90 else cfg.CERTIFICATE_PRICE_1M
     stored = (enrollment.payment_status or "FREE").upper()
     if stored == "PAID":
         return "PAID", price, True
@@ -66,10 +72,16 @@ def compute_payment_state(enrollment: Enrollment) -> tuple[str, int, bool]:
 
 def serialize_enrollment(enrollment: Enrollment) -> EnrollmentOut:
     latest = enrollment.submissions[0] if enrollment.submissions else None
-    task_subs = sorted(enrollment.task_submissions or [], key=lambda t: t.task_level)
+    req_count = required_tasks_for_duration(enrollment.duration_days)
+    task_subs = sorted(
+        [t for t in (enrollment.task_submissions or []) if t.task_level <= req_count],
+        key=lambda t: t.task_level,
+    )
     verified_count = sum(1 for t in task_subs if t.status in ("AUTO_APPROVED", "APPROVED"))
     changes_count = sum(1 for t in task_subs if t.status == "CHANGES_REQUESTED")
     pay_status, cert_price, cert_unlocked = compute_payment_state(enrollment)
+    domain_out = serialize_domain(enrollment.domain)
+    domain_out.tasks = [t for t in domain_out.tasks if t.level <= req_count]
     return EnrollmentOut(
         id=enrollment.id,
         enrollment_id=enrollment.enrollment_id,
@@ -90,10 +102,11 @@ def serialize_enrollment(enrollment: Enrollment) -> EnrollmentOut:
         linkedin_submitted_at=enrollment.linkedin_submitted_at,
         created_at=enrollment.created_at,
         updated_at=enrollment.updated_at,
-        domain=serialize_domain(enrollment.domain),
+        domain=domain_out,
         latest_submission=SubmissionOut.model_validate(latest) if latest else None,
         submission_count=len(enrollment.submissions),
         task_submissions=[TaskSubmissionOut.model_validate(t) for t in task_subs],
+        required_tasks_count=req_count,
         verified_tasks_count=verified_count,
         submitted_tasks_count=len(task_subs),
         changes_requested_count=changes_count,
@@ -295,18 +308,18 @@ def submit_single_task(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Submit or resubmit an individual milestone task (1-5) with automated GitHub verification."""
-    if task_level < 1 or task_level > 5:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Task level must be between 1 and 5.",
-        )
-
+    """Submit or resubmit an individual milestone task (1-5 for 1-Month, 1-6 for 3-Month) with automated GitHub verification."""
     enrollment = _get_authorized_enrollment(enrollment_id, current_user, db)
     if enrollment.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only the enrolled student can submit task proof.",
+        )
+    max_level = required_tasks_for_duration(enrollment.duration_days)
+    if task_level < 1 or task_level > max_level:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Task level must be between 1 and {max_level} for your {enrollment.duration_days}-day track.",
         )
     if not enrollment.linkedin_shared:
         raise HTTPException(
@@ -509,6 +522,8 @@ def download_report_template(
     latest_sub = enrollment.submissions[0] if enrollment.submissions else None
     esc = html.escape
 
+    req_count = required_tasks_for_duration(enrollment.duration_days)
+    scoped_tasks = [t for t in sorted(d.tasks, key=lambda x: x.level) if t.level <= req_count]
     tasks_html = "".join(
         f"""
         <h3>Task {t.level}: {esc(t.title)}</h3>
@@ -518,7 +533,7 @@ def download_report_template(
         <p><strong>Screenshots / Output Links:</strong> [Paste screenshots or GitHub folder link here.]</p>
         <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;" />
         """
-        for t in sorted(d.tasks, key=lambda x: x.level)
+        for t in scoped_tasks
     )
 
     doc_html = f"""<!doctype html>
@@ -562,9 +577,9 @@ def download_report_template(
   </table>
 
   <h2>2. Executive Summary &amp; Learning Objectives</h2>
-  <p>This report documents the hands-on project work completed during my {esc(duration_label)} virtual internship in <strong>{esc(d.title)}</strong> at <strong>CodeMint Technologies</strong>. Over the course of the program, I completed 5 structured milestone tasks covering practical skills such as {esc(d.skills.replace(',', ', '))}.</p>
+  <p>This report documents the hands-on project work completed during my {esc(duration_label)} virtual internship in <strong>{esc(d.title)}</strong> at <strong>CodeMint Technologies</strong>. Over the course of the program, I completed {req_count} structured milestone tasks covering practical skills such as {esc(d.skills.replace(',', ', '))}.</p>
 
-  <h2>3. Completed Milestone Tasks (Task 1 to Task 5)</h2>
+  <h2>3. Completed Milestone Tasks (Task 1 to Task {req_count})</h2>
   {tasks_html}
 
   <h2>4. Key Learnings &amp; Outcomes</h2>
