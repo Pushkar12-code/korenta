@@ -56,7 +56,7 @@ const MARQUEE_PILLS = [
   'Digital Marketing',
   'Data Science',
   'Goodies Kit',
-  '₹0 Free',
+  'Verified Certificate',
 ];
 
 const TERMINAL_MARQUEE = [
@@ -139,8 +139,8 @@ const PREVIEW_TASKS = [
 
 const FAQ_ITEMS = [
   {
-    q: 'Is CodeMint truly free (₹0) to join?',
-    a: 'Yes — 100%. Registration, domain selection, your instant Offer Letter PDF, task review, and Verified Certificate PDF carry zero fee.',
+    q: 'What is included in a CodeMint virtual internship?',
+    a: 'Every track includes an instant dual-signed Offer Letter PDF, real-world GitHub milestone tasks (5 core tasks for 1-Month, 5 core + 1 Capstone for 3-Month), automated and mentor review, a public portfolio page, and a verifiable CM-2026 Certificate ID.',
   },
   {
     q: 'How do students log in after applying?',
@@ -307,12 +307,11 @@ export default function LandingPage() {
               Earn <span className="text-mint-gradient-glow">verifiable proof.</span>
             </h1>
 
-            <p className="hero-enter hero-enter-3 text-sm sm:text-[17px] text-slate-600 max-w-xl mx-auto leading-relaxed">
+            <p className="hero-enter hero-enter-3 text-sm sm:text-[17px] text-slate-600 max-w-2xl mx-auto leading-relaxed">
               <strong className="font-semibold text-[#0B1120]">12 domains</strong> ·{' '}
               <strong className="font-semibold text-[#0B1120]">1 &amp; 3 Month tracks</strong> ·{' '}
-              <strong className="font-semibold text-[#0B1120]">5 tasks each</strong> ·{' '}
-              <strong className="font-semibold text-emerald-700">₹0 Free</strong>. Click through the
-              live workspace preview right below.
+              <strong className="font-semibold text-[#0B1120]">Real GitHub proof</strong> ·{' '}
+              <strong className="font-semibold text-emerald-700">Verifiable Certificate</strong>
             </p>
 
             <div className="hero-enter hero-enter-4 flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -593,7 +592,7 @@ export default function LandingPage() {
                         to={isAuthenticated ? '/workspace' : '/apply'}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-bold text-[#0B1120] transition"
                       >
-                        Start Now — ₹0 Free →
+                        Apply Now →
                       </Link>
                     </div>
                   </div>
@@ -640,7 +639,7 @@ export default function LandingPage() {
             <span
               key={`pill-${item}-${idx}`}
               className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold whitespace-nowrap ${
-                item === '₹0 Free' || item === 'Goodies Kit'
+                item === 'Verified Certificate' || item === 'Goodies Kit'
                   ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
                   : 'bg-white/[0.05] border-slate-700/80 text-slate-100'
               }`}
@@ -1065,7 +1064,7 @@ export default function LandingPage() {
           />
           <div className="relative max-w-xl">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-emerald-400">
-              CodeMint Technologies · ₹0 Forever
+              CodeMint Technologies · MSME Registered
             </span>
             <h2 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold tracking-tight">
               Ship real code. Mint your proof today.
@@ -1080,7 +1079,7 @@ export default function LandingPage() {
               to="/apply"
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-6 py-3.5 text-sm font-bold text-[#0B1120] transition shadow-md hover:-translate-y-0.5"
             >
-              Apply Now — Free
+              Apply Now
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
@@ -1152,7 +1151,7 @@ export default function LandingPage() {
 
             <div className="px-6 py-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <p className="text-xs text-slate-500 font-medium">
-                1 Month (30 Days) or 3 Months (90 Days) · ₹0 Free
+                1 Month (5 Core Tasks) or 3 Months (5 Core + 1 Capstone)
               </p>
               <button
                 type="button"

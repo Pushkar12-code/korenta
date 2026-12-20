@@ -205,8 +205,8 @@ export default function WorkspaceGrowthSections({ activeEnrollmentId }) {
         </section>
       )}
 
-      {/* ================= OPTIONAL PAID UPGRADES ================= */}
-      {plans.length > 0 && (
+      {/* Optional paid upgrade cards hidden from public UI until pricing is enabled */}
+      {false && plans.length > 0 && (
         <section className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
@@ -218,9 +218,7 @@ export default function WorkspaceGrowthSections({ activeEnrollmentId }) {
                 Optional Upgrades
               </h3>
               <p className="text-sm text-slate-600 mt-0.5">
-                Your internship, Offer Letter PDF, task review, and digital Certificate remain{' '}
-                <strong className="text-emerald-700">₹0 Free forever</strong>. Upgrade only if you
-                want extras.
+                Upgrade only if you want optional add-ons alongside your core internship track.
               </p>
             </div>
           </div>

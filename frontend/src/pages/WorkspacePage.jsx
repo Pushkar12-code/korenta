@@ -1055,7 +1055,7 @@ export default function WorkspacePage() {
                       <span className="font-mono font-bold">{activeEnrollment.certificate_id}</span> is
                       reserved. Payment status:{' '}
                       <span className="font-bold uppercase">{activeEnrollment.payment_status}</span>.
-                      Your Offer Letter PDF remains completely free!
+                      Your Offer Letter PDF is always available to download.
                     </p>
                   </div>
                 </div>

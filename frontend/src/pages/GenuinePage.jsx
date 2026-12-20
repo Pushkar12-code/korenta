@@ -21,8 +21,8 @@ const PILLARS = [
     icon: BadgeCheck,
   },
   {
-    title: '₹0 Base Program — Zero Hidden Fees',
-    desc: 'Applying, downloading your Offer Letter PDF, unlocking all 5 tasks, code evaluation, and earning your verified digital Certificate are completely free. Optional upgrades are never mandatory.',
+    title: 'Transparent Program Structure',
+    desc: 'Every milestone requirement, evaluation criterion, and credential verification rule is clearly stated upfront before you apply.',
     icon: Sparkles,
   },
   {
@@ -65,8 +65,8 @@ export default function GenuinePage() {
             Is CodeMint <span className="text-mint-gradient">genuine?</span>
           </h1>
           <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            A clear, honest breakdown of how CodeMint Technologies works, why the core internship
-            is free, and how recruiters verify every certificate we issue.
+            A clear, honest breakdown of how CodeMint Technologies works, how tasks are reviewed,
+            and how recruiters verify every certificate we issue.
           </p>
         </div>
       </section>
@@ -127,8 +127,8 @@ export default function GenuinePage() {
               <p className="font-bold text-[#0B1120]">What we clearly state upfront:</p>
               <ul className="space-y-2 text-slate-700 list-disc pl-5">
                 <li>This is a self-paced, unpaid skill-building virtual internship.</li>
-                <li>We do not promise guaranteed job placement in exchange for fees.</li>
-                <li>Optional paid upgrades (₹99 / ₹199 / ₹399) are strictly optional add-ons.</li>
+                <li>We do not promise guaranteed job placement.</li>
+                <li>Optional add-on services are strictly voluntary when offered.</li>
                 <li>Copied or broken project links are rejected until fixed.</li>
               </ul>
             </div>

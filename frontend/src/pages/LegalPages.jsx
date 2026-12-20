@@ -94,12 +94,11 @@ export function TermsPage() {
         (<code>codemint.in</code>), you agree to the following simple and transparent terms.
       </p>
 
-      <Section title="1. Free Virtual Internship Program">
+      <Section title="1. Virtual Internship Program">
         <p>
           CodeMint virtual internships are self-paced, unpaid, project-based learning programs
-          available in <strong>1 Month (30 Days)</strong> and <strong>3 Months (90 Days)</strong>{' '}
-          durations. Base enrollment, Offer Letter PDF generation, task review, and digital
-          Certificate issuance are completely free (₹0).
+          available in <strong>1 Month (30 Days · 5 Core Tasks)</strong> and{' '}
+          <strong>3 Months (90 Days · 5 Core + 1 Capstone)</strong> durations.
         </p>
       </Section>
 
@@ -132,7 +131,7 @@ export function TermsPage() {
         <p>
           Optional add-ons (such as Fast-Track 24h Review, Pro Career Bundle, or Printed Certificate
           + Goodies Pack) are strictly voluntary and never required to complete the internship or
-          receive your digital certificate. Free Goodies Kits for top performers are awarded at
+          receive your digital certificate. Goodies Kits for top performers are awarded at
           CodeMint Technologies&apos; discretion based on project quality and consistency.
         </p>
       </Section>
@@ -212,21 +211,20 @@ export function RefundPage() {
         and voluntary upgrades at <strong>CodeMint Technologies</strong>.
       </p>
 
-      <Section title="1. Core Internship & Digital Certificate Are ₹0 Free">
+      <Section title="1. Core Program & Digital Credentials">
         <p>
-          The core CodeMint virtual internship — including registration, instant Offer Letter PDF,
-          5 milestone tasks, standard project evaluation, public verification ID, and digital
-          Certificate PDF — is completely <strong>free (₹0)</strong>. No payment is ever required
-          to earn your digital certificate.
+          Your Offer Letter PDF is always available to download upon enrollment. Applicable
+          credential or add-on terms are displayed clearly inside your workspace before any
+          payment step is ever requested.
         </p>
       </Section>
 
-      <Section title="2. Optional Paid Upgrades">
-        <p>Students may voluntarily request optional add-on services inside their workspace:</p>
+      <Section title="2. Optional Add-On Services">
+        <p>When enabled, students may voluntarily request optional add-on services:</p>
         <ul className="list-disc pl-5 space-y-1">
-          <li><strong>Fast-Track 24h Code Review (₹99)</strong></li>
-          <li><strong>Pro Career Bundle (₹199)</strong></li>
-          <li><strong>Printed Certificate + Goodies Pack (₹399)</strong></li>
+          <li><strong>Fast-Track 24h Code Review</strong></li>
+          <li><strong>Pro Career Bundle</strong></li>
+          <li><strong>Printed Certificate + Goodies Pack</strong></li>
         </ul>
       </Section>
 

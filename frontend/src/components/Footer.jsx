@@ -159,9 +159,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="/#upgrades" className="hover:text-emerald-400 transition leading-snug block">
-                  Optional Upgrades &amp; Fees
-                </a>
+                <Link to="/verify" className="hover:text-emerald-400 transition leading-snug block">
+                  Verify Certificate
+                </Link>
               </li>
               <li>
                 <Link to="/workspace" className="hover:text-emerald-400 transition leading-snug block">

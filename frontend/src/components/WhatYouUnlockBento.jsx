@@ -44,7 +44,7 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
             to={isAuthenticated ? '/workspace' : '/apply'}
             className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-6 py-3 text-sm font-bold text-[#0B1120] transition shadow-glow hover:-translate-y-0.5 self-start lg:self-auto"
           >
-            Start Free Internship
+            Start Internship
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -202,21 +202,21 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
           </div>
         </div>
 
-        {/* Transparent Optional Upgrades Note */}
+        {/* Program Highlights Bar */}
         <div className="rounded-2xl bg-white/[0.04] border border-slate-800 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs sm:text-sm">
           <div className="flex items-start sm:items-center gap-2.5 text-slate-300">
             <ShieldCheck className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
             <span>
-              <strong className="text-white">Core internship &amp; digital certificate: ₹0 Free.</strong>{' '}
-              Optional add-ons inside your workspace: Fast-Track Review (₹99) · Pro Career Bundle
-              (₹199) · Printed + Goodies Pack (₹399).
+              <strong className="text-white">Built for real proof of work:</strong>{' '}
+              Dual-signed Offer Letter, GitHub-verified milestones, public portfolio showcase, and
+              permanent CM-2026 Certificate verification.
             </span>
           </div>
           <Link
-            to="/refund"
+            to="/genuine"
             className="text-emerald-400 hover:text-emerald-300 font-bold whitespace-nowrap shrink-0"
           >
-            Refund Policy →
+            How It Works →
           </Link>
         </div>
       </div>

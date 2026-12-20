@@ -94,7 +94,7 @@ export default function LoginPage() {
               to="/apply"
               className="font-bold text-[#0A0A0A] underline decoration-[#10B981] decoration-2 underline-offset-2"
             >
-              Apply for free
+              Apply now
             </Link>
           </p>
 

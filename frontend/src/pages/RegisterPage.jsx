@@ -250,7 +250,7 @@ export default function RegisterPage() {
         <div className="text-center mb-8 space-y-3">
           <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700">
             <BadgeCheck className="h-4 w-4 text-emerald-600" />
-            Free to Join · Instant Auto-Approval
+            Instant Auto-Approval · MSME Registered
           </div>
           {referralFromUrl && (
             <div className="inline-flex items-center gap-2 ml-2 rounded-full bg-[#0B1120] text-emerald-400 px-3.5 py-1.5 text-xs font-mono font-bold">
@@ -556,8 +556,7 @@ export default function RegisterPage() {
               )}
             </button>
             <p className="mt-3 text-center text-xs text-neutral-500">
-              ₹0 Free Program • Instant auto-approval • Log in anytime with your Email + Mobile
-              Number.
+              Instant auto-approval • Log in anytime with your Email + Mobile Number.
             </p>
           </div>
         </form>
