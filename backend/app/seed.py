@@ -1,11 +1,13 @@
+import logging
 from datetime import date, datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 
-from app.auth import hash_password
+from app.auth import hash_password, verify_password
 from app.config import get_settings
 from app.models import Domain, DomainTask, Enrollment, Submission, User
 from app.utils import generate_unique_referral_code, generate_unique_username
 
+logger = logging.getLogger(__name__)
 settings = get_settings()
 
 # Map legacy slugs so existing enrollments stay linked cleanly
@@ -606,15 +608,7 @@ SEED_DOMAINS = [
 
 
 def _migrate_legacy_records(db: Session) -> None:
-    """Smoothly migrate v1 TrackUp seeded IDs/emails/slugs to CodeMint without losing data."""
-    old_admin = db.query(User).filter(User.email == "admin@trackup.in").first()
-    new_admin = db.query(User).filter(User.email == settings.ADMIN_EMAIL.lower()).first()
-    if old_admin and not new_admin:
-        old_admin.email = settings.ADMIN_EMAIL.lower()
-        old_admin.name = settings.ADMIN_NAME
-        old_admin.college_name = settings.ADMIN_COLLEGE
-        db.flush()
-
+    """Smoothly migrate legacy slugs/IDs and ensure existing users have usernames and referral codes."""
     for old_slug, new_slug in LEGACY_SLUG_MAP.items():
         old_dom = db.query(Domain).filter(Domain.slug == old_slug).first()
         new_dom = db.query(Domain).filter(Domain.slug == new_slug).first()
@@ -622,21 +616,22 @@ def _migrate_legacy_records(db: Session) -> None:
             old_dom.slug = new_slug
             db.flush()
 
-    # Ensure existing demo students have valid 10-digit mobile numbers for passwordless login
-    demo_mobiles = {
-        "aarav.mehta@example.edu": ("9876543210", "Male", "BTech CSE", "Final Year / Sem 7", "Surathkal, Karnataka", "LinkedIn"),
-        "priya.nair@example.edu": ("9876543211", "Female", "BTech AI & DS", "3rd Year / Sem 5", "Bengaluru, Karnataka", "College Friend"),
-    }
-    for d_email, (mob, gen, deg, yr, city, ref) in demo_mobiles.items():
-        u = db.query(User).filter(User.email == d_email).first()
-        if u and not u.mobile_number:
-            u.mobile_number = mob
-            u.gender = u.gender or gen
-            u.degree_branch = u.degree_branch or deg
-            u.year_semester = u.year_semester or yr
-            u.city_state = u.city_state or city
-            u.referral_source = u.referral_source or ref
-    db.flush()
+    if settings.SEED_DEMO_DATA:
+        # Ensure existing demo students have valid 10-digit mobile numbers for passwordless login
+        demo_mobiles = {
+            "aarav.mehta@example.edu": ("9876543210", "Male", "BTech CSE", "Final Year / Sem 7", "Surathkal, Karnataka", "LinkedIn"),
+            "priya.nair@example.edu": ("9876543211", "Female", "BTech AI & DS", "3rd Year / Sem 5", "Bengaluru, Karnataka", "College Friend"),
+        }
+        for d_email, (mob, gen, deg, yr, city, ref) in demo_mobiles.items():
+            u = db.query(User).filter(User.email == d_email).first()
+            if u and not u.mobile_number:
+                u.mobile_number = mob
+                u.gender = u.gender or gen
+                u.degree_branch = u.degree_branch or deg
+                u.year_semester = u.year_semester or yr
+                u.city_state = u.city_state or city
+                u.referral_source = u.referral_source or ref
+        db.flush()
 
     # Ensure every existing user has a unique public portfolio username & referral code
     for u in db.query(User).all():
@@ -680,17 +675,37 @@ def seed_database(db: Session) -> None:
     """Idempotently seed admin account, all 12 launch domains (5 tasks each), and optional demo records."""
     _migrate_legacy_records(db)
 
-    admin = db.query(User).filter(User.email == settings.ADMIN_EMAIL.lower()).first()
-    if not admin:
-        admin = User(
-            name=settings.ADMIN_NAME,
-            email=settings.ADMIN_EMAIL.lower(),
-            password_hash=hash_password(settings.ADMIN_PASSWORD),
-            college_name=settings.ADMIN_COLLEGE,
-            role="admin",
-        )
-        db.add(admin)
-        db.flush()
+    admin_email = settings.ADMIN_EMAIL.strip().lower()
+    admin_password = settings.ADMIN_PASSWORD
+    if admin_email and admin_password:
+        admin = db.query(User).filter(User.email == admin_email).first()
+        if not admin:
+            admin = User(
+                name=settings.ADMIN_NAME,
+                email=admin_email,
+                password_hash=hash_password(admin_password),
+                college_name=settings.ADMIN_COLLEGE,
+                role="admin",
+            )
+            db.add(admin)
+            db.flush()
+        else:
+            changed = False
+            if admin.role != "admin":
+                admin.role = "admin"
+                changed = True
+            if not verify_password(admin_password, admin.password_hash):
+                admin.password_hash = hash_password(admin_password)
+                changed = True
+            if changed:
+                db.flush()
+    else:
+        existing_admin = db.query(User).filter(User.role == "admin").first()
+        if not existing_admin:
+            logger.warning(
+                "ADMIN_EMAIL and/or ADMIN_PASSWORD environment variables are not set; "
+                "no default admin account was created."
+            )
 
     domain_map: dict[str, Domain] = {}
     for item in SEED_DOMAINS:

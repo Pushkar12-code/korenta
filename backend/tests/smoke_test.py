@@ -6,6 +6,8 @@ import tempfile
 tmp_dir = tempfile.mkdtemp(prefix="codemint_test_")
 os.environ["DATABASE_URL"] = f"sqlite:///{os.path.join(tmp_dir, 'test.db')}"
 os.environ["SEED_DEMO_DATA"] = "true"
+os.environ["ADMIN_EMAIL"] = "admin@codemint.in"
+os.environ["ADMIN_PASSWORD"] = "test-admin-pass-123"
 os.environ["SMTP_USER"] = ""
 os.environ["SMTP_PASS"] = ""
 
@@ -147,7 +149,10 @@ def run_tests():
         # 7. Secured Admin Login (Email + Password) & Approve
         admin_res = client.post(
             "/api/auth/login",
-            json={"email": "admin@codemint.in", "password": "admin123"},
+            json={
+                "email": os.environ["ADMIN_EMAIL"],
+                "password": os.environ["ADMIN_PASSWORD"],
+            },
         )
         assert admin_res.status_code == 200
         admin_headers = {"Authorization": f"Bearer {admin_res.json()['access_token']}"}

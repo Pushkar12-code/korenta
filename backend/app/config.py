@@ -46,8 +46,8 @@ class Settings:
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
 
     ADMIN_NAME: str = os.getenv("ADMIN_NAME", "Pushkar Kumar")
-    ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "admin@codemint.in")
-    ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "admin123")
+    ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "").strip().lower()
+    ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "")
     ADMIN_COLLEGE: str = os.getenv("ADMIN_COLLEGE", "CodeMint Technologies HQ")
 
     FOUNDER_SIGNATURE_PATH: str = os.getenv(
@@ -74,7 +74,7 @@ class Settings:
     ).strip()
     UPI_ID: str = os.getenv("UPI_ID", "codemint@upi").strip()
 
-    SEED_DEMO_DATA: bool = os.getenv("SEED_DEMO_DATA", "true").lower() in (
+    SEED_DEMO_DATA: bool = os.getenv("SEED_DEMO_DATA", "false").lower() in (
         "1",
         "true",
         "yes",

@@ -2,9 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
-  Eye,
-  EyeOff,
-  GraduationCap,
   Loader2,
   LogIn,
   Mail,
@@ -16,68 +13,33 @@ import { extractErrorMessage } from '../api/client';
 import BrandLogo from '../components/BrandLogo';
 
 export default function LoginPage() {
-  const [mode, setMode] = useState('student'); // 'student' | 'admin'
   const [email, setEmail] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const { login, studentLogin } = useAuth();
+  const { studentLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from;
-
-  const switchMode = (nextMode) => {
-    setMode(nextMode);
-    setError('');
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSubmitting(true);
     try {
-      if (mode === 'student') {
-        await studentLogin(email, mobileNumber);
-        navigate(redirectTo || '/workspace', { replace: true });
-      } else {
-        const user = await login(email, password);
-        if (redirectTo) {
-          navigate(redirectTo, { replace: true });
-        } else if (user.role === 'admin') {
-          navigate('/admin', { replace: true });
-        } else {
-          navigate('/workspace', { replace: true });
-        }
-      }
+      await studentLogin(email, mobileNumber);
+      navigate(redirectTo || '/workspace', { replace: true });
     } catch (err) {
       setError(
         extractErrorMessage(
           err,
-          mode === 'student'
-            ? 'Invalid email or 10-digit mobile number.'
-            : 'Invalid email or password.'
+          'Invalid email or 10-digit mobile number.'
         )
       );
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const fillStudentDemo = () => {
-    setMode('student');
-    setEmail('aarav.mehta@example.edu');
-    setMobileNumber('9876543210');
-    setError('');
-  };
-
-  const fillAdminDemo = () => {
-    setMode('admin');
-    setEmail('admin@codemint.in');
-    setPassword('admin123');
-    setError('');
   };
 
   return (
@@ -92,14 +54,11 @@ export default function LoginPage() {
           <div className="relative">
             <BrandLogo dark showTagline size="lg" />
             <h2 className="mt-10 text-3xl font-display font-extrabold leading-tight">
-              {mode === 'student'
-                ? 'Simple, passwordless student access.'
-                : 'Founder & CEO Admin Console.'}
+              Simple, passwordless student access.
             </h2>
             <p className="mt-4 text-sm text-neutral-300 leading-relaxed">
-              {mode === 'student'
-                ? 'No password to remember! Log in anytime using the Email Address and 10-digit Mobile Number you registered with.'
-                : 'Secured with Email + Password authentication for reviewing LinkedIn proofs, 5-task submissions, and issuing verified certificates.'}
+              No password to remember! Log in anytime using the Email Address and
+              10-digit Mobile Number you registered with.
             </p>
           </div>
 
@@ -110,7 +69,10 @@ export default function LoginPage() {
             </div>
             <p className="text-xs text-neutral-400">
               Need help? Email{' '}
-              <a href="mailto:support@codemint.in" className="text-[#10B981] hover:underline">
+              <a
+                href="mailto:support@codemint.in"
+                className="text-[#10B981] hover:underline"
+              >
                 support@codemint.in
               </a>
             </p>
@@ -118,53 +80,22 @@ export default function LoginPage() {
         </div>
 
         {/* Right Form Panel */}
-        <div className="p-8 sm:p-10">
+        <div className="p-8 sm:p-10 flex flex-col justify-center">
           <div className="lg:hidden mb-6">
             <BrandLogo />
           </div>
 
-          {/* Segmented Toggle: Student (default) vs Admin */}
-          <div className="inline-flex w-full rounded-full bg-neutral-100 p-1 border border-neutral-200 mb-6">
-            <button
-              type="button"
-              onClick={() => switchMode('student')}
-              className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-extrabold transition ${
-                mode === 'student'
-                  ? 'bg-[#0A0A0A] text-white shadow-sm'
-                  : 'text-neutral-600 hover:text-[#0A0A0A]'
-              }`}
-            >
-              <GraduationCap className="h-4 w-4" />
-              Student Login
-            </button>
-            <button
-              type="button"
-              onClick={() => switchMode('admin')}
-              className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-extrabold transition ${
-                mode === 'admin'
-                  ? 'bg-[#0A0A0A] text-white shadow-sm'
-                  : 'text-neutral-600 hover:text-[#0A0A0A]'
-              }`}
-            >
-              <ShieldCheck className="h-4 w-4 text-[#10B981]" />
-              Admin Login
-            </button>
-          </div>
-
           <h1 className="text-2xl font-display font-extrabold text-[#0A0A0A]">
-            {mode === 'student' ? 'Open your Student Workspace' : 'Admin Sign In'}
+            Open your Student Workspace
           </h1>
           <p className="mt-1 text-sm text-neutral-600">
-            {mode === 'student' ? (
-              <>
-                New to CodeMint?{' '}
-                <Link to="/register" className="font-bold text-[#0A0A0A] underline decoration-[#10B981] decoration-2 underline-offset-2">
-                  Apply for free
-                </Link>
-              </>
-            ) : (
-              'Restricted to CodeMint Technologies administrators.'
-            )}
+            New to CodeMint?{' '}
+            <Link
+              to="/apply"
+              className="font-bold text-[#0A0A0A] underline decoration-[#10B981] decoration-2 underline-offset-2"
+            >
+              Apply for free
+            </Link>
           </p>
 
           {error && (
@@ -176,69 +107,53 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">
+              <label
+                htmlFor="student-email"
+                className="block text-sm font-semibold text-[#0A0A0A] mb-1.5"
+              >
                 Email Address
               </label>
               <div className="relative">
                 <Mail className="h-4 w-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="student-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={mode === 'student' ? 'you@college.edu' : 'admin@codemint.in'}
+                  placeholder="you@college.edu"
                   className="w-full rounded-xl border border-neutral-300 pl-10 pr-4 py-2.5 text-sm focus:border-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#10B981]/50"
                 />
               </div>
             </div>
 
-            {mode === 'student' ? (
-              <div>
-                <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">
-                  Registered Mobile Number
-                </label>
-                <div className="relative">
-                  <Phone className="h-4 w-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="tel"
-                    required
-                    inputMode="numeric"
-                    maxLength={14}
-                    value={mobileNumber}
-                    onChange={(e) => setMobileNumber(e.target.value)}
-                    placeholder="10-digit mobile number"
-                    className="w-full rounded-xl border border-neutral-300 pl-10 pr-4 py-2.5 text-sm focus:border-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#10B981]/50"
-                  />
-                </div>
-                <p className="mt-1 text-[11px] text-neutral-500">
-                  No password needed — enter the 10-digit number from your application.
-                </p>
+            <div>
+              <label
+                htmlFor="student-mobile"
+                className="block text-sm font-semibold text-[#0A0A0A] mb-1.5"
+              >
+                Registered Mobile Number
+              </label>
+              <div className="relative">
+                <Phone className="h-4 w-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  id="student-mobile"
+                  type="tel"
+                  required
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  maxLength={14}
+                  value={mobileNumber}
+                  onChange={(e) => setMobileNumber(e.target.value)}
+                  placeholder="10-digit mobile number"
+                  className="w-full rounded-xl border border-neutral-300 pl-10 pr-4 py-2.5 text-sm focus:border-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#10B981]/50"
+                />
               </div>
-            ) : (
-              <div>
-                <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">
-                  Admin Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter admin password"
-                    className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 pr-11 text-sm focus:border-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#10B981]/50"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-[#0A0A0A]"
-                    aria-label="Toggle password visibility"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-            )}
+              <p className="mt-1 text-[11px] text-neutral-500">
+                No password needed — enter the 10-digit number from your application.
+              </p>
+            </div>
 
             <button
               type="submit"
@@ -253,34 +168,11 @@ export default function LoginPage() {
               ) : (
                 <>
                   <LogIn className="h-4 w-4" />
-                  {mode === 'student' ? 'Sign In to Workspace' : 'Sign In to Admin Panel'}
+                  Sign In to Workspace
                 </>
               )}
             </button>
           </form>
-
-          {/* Quick Demo Access */}
-          <div className="mt-7 rounded-2xl bg-neutral-50 border border-neutral-200 p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-2.5">
-              Quick Demo Access
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={fillStudentDemo}
-                className="rounded-full bg-white border border-neutral-300 text-[#0A0A0A] px-3 py-1.5 text-xs font-semibold hover:border-[#0A0A0A] transition"
-              >
-                Demo Student (Email + Mobile)
-              </button>
-              <button
-                type="button"
-                onClick={fillAdminDemo}
-                className="rounded-full bg-[#0A0A0A] text-white px-3 py-1.5 text-xs font-semibold hover:bg-neutral-800 transition"
-              >
-                Admin (admin@codemint.in)
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
