@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:8000'
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://localhost:8000' : 'https://codemint-f6i9.onrender.com')
 ).replace(/\/$/, '');
 
 const api = axios.create({
