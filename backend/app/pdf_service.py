@@ -626,7 +626,7 @@ def generate_certificate_pdf(
     c.drawCentredString(right_cx, base_y - 19, settings.CEO_TITLE.upper())
 
     # Verification QR Code (top-right below the Verified Certificate ID pill)
-    verify_url = f"https://korenta.vercel.app/verify?id={certificate_id}"
+    verify_url = f"https://www.korenta.online/verify?id={certificate_id}"
     qr_reader = _build_qr_image_reader(verify_url)
     if qr_reader is not None:
         qr_size = 64

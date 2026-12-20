@@ -104,6 +104,8 @@ app = FastAPI(
 )
 
 cors_origins: list[str] = [
+    "https://www.korenta.online",
+    "https://korenta.online",
     "https://korenta.vercel.app",
     "https://codemint-frontend-eight.vercel.app",
     "http://localhost:5173",
