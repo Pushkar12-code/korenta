@@ -657,7 +657,7 @@ export default function WorkspacePage() {
           {/* Enrollment Hero Card */}
           <section className="rounded-3xl bg-[#0A0A0A] text-white p-6 sm:p-8 shadow-card relative overflow-hidden">
             <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#10B981]/20 blur-3xl pointer-events-none" />
-            <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="relative flex flex-col gap-5">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <StatusBadge status={activeEnrollment.status} />
@@ -688,12 +688,12 @@ export default function WorkspacePage() {
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row flex-wrap gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-white/10">
                 <button
                   type="button"
                   onClick={() => handleDownloadOffer(activeEnrollment)}
                   disabled={downloadingKey === `offer-${activeEnrollment.id}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-[#0A0A0A] hover:bg-emerald-50 disabled:opacity-70 px-5 py-3 text-sm font-bold transition"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-[#0A0A0A] hover:bg-emerald-50 disabled:opacity-70 px-4 py-2.5 text-xs sm:text-sm font-bold transition whitespace-nowrap w-full sm:w-auto"
                 >
                   {downloadingKey === `offer-${activeEnrollment.id}` ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -707,7 +707,7 @@ export default function WorkspacePage() {
                   type="button"
                   onClick={() => handleDownloadReportTemplate(activeEnrollment)}
                   disabled={downloadingKey === `report-${activeEnrollment.id}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 disabled:opacity-70 text-white px-4 py-3 text-xs sm:text-sm font-bold transition"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 disabled:opacity-70 text-white px-4 py-2.5 text-xs sm:text-sm font-bold transition whitespace-nowrap w-full sm:w-auto"
                 >
                   {downloadingKey === `report-${activeEnrollment.id}` ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -724,7 +724,7 @@ export default function WorkspacePage() {
                         type="button"
                         onClick={() => handleDownloadCertificate(activeEnrollment)}
                         disabled={downloadingKey === `cert-${activeEnrollment.id}`}
-                        className="inline-flex items-center justify-center gap-2 rounded-full bg-[#10B981] hover:bg-[#059669] disabled:opacity-70 text-[#0A0A0A] px-5 py-3 text-sm font-extrabold transition shadow-md"
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-[#10B981] hover:bg-[#059669] disabled:opacity-70 text-[#0A0A0A] px-4 py-2.5 text-xs sm:text-sm font-extrabold transition shadow-md whitespace-nowrap w-full sm:w-auto"
                       >
                         {downloadingKey === `cert-${activeEnrollment.id}` ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -741,21 +741,21 @@ export default function WorkspacePage() {
                         })}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white px-4 py-3 text-sm font-bold transition shadow-md"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white px-4 py-2.5 text-xs sm:text-sm font-bold transition shadow-md whitespace-nowrap w-full sm:w-auto"
                       >
                         <Linkedin className="h-4 w-4" />
                         Add to LinkedIn Profile
                       </a>
                       <Link
                         to={`/verify?id=${encodeURIComponent(activeEnrollment.certificate_id)}`}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 px-4 py-3 text-sm font-semibold transition"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 px-4 py-2.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap w-full sm:w-auto"
                       >
                         <ShieldCheck className="h-4 w-4" />
                         Verify Online
                       </Link>
                     </>
                   ) : (
-                    <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200">
+                    <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 w-full sm:w-auto">
                       <Lock className="h-4 w-4 text-amber-400 shrink-0" />
                       <span>
                         Locked - ₹{activeEnrollment.certificate_price} required to unlock certificate
@@ -766,7 +766,7 @@ export default function WorkspacePage() {
                     </div>
                   )
                 ) : (
-                  <div className="inline-flex items-center justify-center gap-2 rounded-full border border-neutral-700 bg-neutral-900/70 px-4 py-3 text-xs font-semibold text-neutral-400">
+                  <div className="inline-flex items-center justify-center gap-2 rounded-full border border-neutral-700 bg-neutral-900/70 px-4 py-2.5 text-xs font-semibold text-neutral-400 w-full sm:w-auto">
                     <Award className="h-4 w-4" />
                     Certificate unlocks on approval
                   </div>

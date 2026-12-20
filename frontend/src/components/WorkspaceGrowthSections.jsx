@@ -15,6 +15,7 @@ import {
   FileBadge2,
 } from 'lucide-react';
 import api, { extractErrorMessage } from '../api/client';
+import { getFrontendOrigin } from '../utils/links';
 
 const PLAN_ICONS = {
   fast_track_review: Zap,
@@ -63,13 +64,17 @@ export default function WorkspaceGrowthSections({ activeEnrollmentId }) {
     loadData();
   }, []);
 
+  const referralLink = referrals?.referral_code
+    ? `${getFrontendOrigin()}/apply?ref=${referrals.referral_code}`
+    : referrals?.referral_link || '';
+
   const copyReferral = async () => {
-    if (!referrals?.referral_link) return;
+    if (!referralLink) return;
     try {
-      await navigator.clipboard.writeText(referrals.referral_link);
+      await navigator.clipboard.writeText(referralLink);
     } catch {
       const ta = document.createElement('textarea');
-      ta.value = referrals.referral_link;
+      ta.value = referralLink;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
@@ -154,7 +159,7 @@ export default function WorkspaceGrowthSections({ activeEnrollmentId }) {
                 <input
                   type="text"
                   readOnly
-                  value={referrals.referral_link}
+                  value={referralLink}
                   className="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-4 py-2.5 text-xs font-mono text-emerald-300 focus:outline-none"
                 />
                 <button

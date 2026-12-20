@@ -35,6 +35,7 @@ export default function StudentReviewModal({
   );
   const [feedbackInputs, setFeedbackInputs] = useState({});
   const [openChangeBox, setOpenChangeBox] = useState(null);
+  const [showApproveWarning, setShowApproveWarning] = useState(false);
 
   const enrollment =
     studentGroup.enrollments.find((e) => e.id === selectedId) ||
@@ -64,6 +65,17 @@ export default function StudentReviewModal({
   const isBusy = busyId === enrollment.id;
   const isTaskBusy = (lvl) => busyId === `task-${enrollment.id}-${lvl}`;
   const isPayBusy = busyId === `pay-${enrollment.id}`;
+  const verifiedCount = enrollment.verified_tasks_count || 0;
+  const submittedCount = enrollment.submitted_tasks_count || 0;
+  const allRequiredVerified = verifiedCount >= requiredCount;
+
+  const handleApproveAllClick = () => {
+    if (allRequiredVerified) {
+      onApproveAll(enrollment);
+    } else {
+      setShowApproveWarning(true);
+    }
+  };
 
   const handleTaskAction = async (level, action) => {
     const feedback = (feedbackInputs[level] || '').trim() || undefined;
@@ -509,25 +521,92 @@ export default function StudentReviewModal({
             <button
               type="button"
               disabled={isBusy}
-              onClick={() => onApproveAll(enrollment)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm transition"
+              onClick={handleApproveAllClick}
+              className={`inline-flex items-center gap-2 rounded-xl disabled:opacity-60 px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm transition ${
+                allRequiredVerified
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : 'bg-amber-500 hover:bg-amber-600 text-[#0B1120]'
+              }`}
             >
               {isBusy ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Approving...
                 </>
-              ) : (
+              ) : allRequiredVerified ? (
                 <>
                   <Award className="h-4 w-4" />
                   {enrollment.status === 'approved' && enrollment.certificate_id
                     ? 'Approve All Tasks (Cert Issued)'
                     : 'Approve All & Issue Certificate'}
                 </>
+              ) : (
+                <>
+                  <AlertCircle className="h-4 w-4" />
+                  {enrollment.status === 'approved' && enrollment.certificate_id
+                    ? `Approve (${verifiedCount}/${requiredCount} Verified)`
+                    : `Approve All (${verifiedCount}/${requiredCount} Verified)`}
+                </>
               )}
             </button>
           </div>
         </div>
+
+        {/* Guardrail Warning Confirmation Modal when tasks are incomplete */}
+        {showApproveWarning && (
+          <div
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0B1120]/70 backdrop-blur-sm px-4"
+            onClick={() => setShowApproveWarning(false)}
+          >
+            <div
+              className="w-full max-w-md bg-white rounded-2xl border border-amber-300 p-6 shadow-2xl space-y-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start gap-3">
+                <div className="h-11 w-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <AlertCircle className="h-6 w-6" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-display font-extrabold text-[#0B1120]">
+                    Incomplete Tasks Warning
+                  </h3>
+                  <p className="text-xs font-bold text-amber-800 mt-0.5">
+                    {verifiedCount} / {requiredCount} Tasks Verified • {submittedCount} Submitted
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-sm text-slate-600 leading-relaxed">
+                <strong>{studentGroup.student_name}</strong> has not completed/verified all{' '}
+                <strong>{requiredCount} required tasks</strong> for{' '}
+                <strong>{enrollment.domain_title}</strong>. Are you sure you want to override this
+                guardrail and issue an official Certificate ID now?
+              </p>
+
+              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowApproveWarning(false)}
+                  className="rounded-xl border border-slate-300 hover:bg-slate-50 px-4 py-2 text-xs font-bold text-[#0B1120] transition"
+                >
+                  Cancel — Review Tasks
+                </button>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={async () => {
+                    setShowApproveWarning(false);
+                    await onApproveAll(enrollment);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 px-4 py-2 text-xs font-extrabold text-white transition"
+                >
+                  <Award className="h-3.5 w-3.5" />
+                  Approve Anyway &amp; Issue Cert
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

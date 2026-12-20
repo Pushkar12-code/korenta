@@ -32,9 +32,13 @@ def get_my_referrals(
     )
     count = len(referred_users)
 
+    public_origin = (settings.FRONTEND_URL or "").strip().rstrip("/")
+    if not public_origin or "codemint-frontend-eight.vercel.app" in public_origin:
+        public_origin = "https://korenta.vercel.app"
+
     return ReferralStatsOut(
         referral_code=current_user.referral_code,
-        referral_link=f"{settings.FRONTEND_URL}/apply?ref={current_user.referral_code}",
+        referral_link=f"{public_origin}/apply?ref={current_user.referral_code}",
         referral_count=count,
         target_count=TARGET_REFERRALS,
         milestone_reached=count >= TARGET_REFERRALS,

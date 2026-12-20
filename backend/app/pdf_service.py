@@ -86,6 +86,28 @@ def _draw_logo(c: canvas.Canvas, x: float, y: float, size: float = 34, dark_bg: 
     c.restoreState()
 
 
+def _build_qr_image_reader(url: str) -> ImageReader | None:
+    """Render a crisp scannable QR code PNG in-memory for certificate verification."""
+    try:
+        import qrcode
+
+        qr = qrcode.QRCode(
+            version=None,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=8,
+            border=2,
+        )
+        qr.add_data(url)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="#0F172A", back_color="#FFFFFF")
+        buf = BytesIO()
+        img.save(buf, format="PNG")
+        buf.seek(0)
+        return ImageReader(buf)
+    except Exception:
+        return None
+
+
 def _draw_signature_image(
     c: canvas.Canvas,
     image_path_str: str,
@@ -603,8 +625,33 @@ def generate_certificate_pdf(
     c.setFillColor(BLUE)
     c.drawCentredString(right_cx, base_y - 19, settings.CEO_TITLE.upper())
 
+    # Verification QR Code (top-right below the Verified Certificate ID pill)
+    verify_url = f"https://korenta.vercel.app/verify?id={certificate_id}"
+    qr_reader = _build_qr_image_reader(verify_url)
+    if qr_reader is not None:
+        qr_size = 64
+        qr_x = width - 68 - qr_size
+        qr_y = pill_y - qr_size - 16
+        c.saveState()
+        c.setFillColor(WHITE)
+        c.setStrokeColor(BORDER)
+        c.setLineWidth(0.9)
+        c.roundRect(qr_x - 5, qr_y - 14, qr_size + 10, qr_size + 19, 8, stroke=1, fill=1)
+        c.drawImage(
+            qr_reader,
+            qr_x,
+            qr_y,
+            width=qr_size,
+            height=qr_size,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
+        c.setFont("Helvetica-Bold", 5.8)
+        c.setFillColor(MUTED)
+        c.drawCentredString(qr_x + qr_size / 2, qr_y - 8.5, "SCAN TO VERIFY")
+        c.restoreState()
+
     # Verification Footer inside frame
-    verify_url = f"{settings.FRONTEND_URL}/verify?id={certificate_id}"
     c.setFont("Helvetica", 7.6)
     c.setFillColor(MUTED)
     c.drawCentredString(
