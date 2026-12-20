@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: codemint-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://codemint.in,https://www.codemint.in
+      - key: FRONTEND_URL
+        value: https://codemint.in
+      - key: SUPPORT_EMAIL
+        value: support@codemint.in
+      - key: SEED_DEMO_DATA
+        value: "false"

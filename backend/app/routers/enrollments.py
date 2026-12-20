@@ -1,0 +1,467 @@
+from datetime import date, datetime, timedelta, timezone
+from io import BytesIO
+from pathlib import Path
+from typing import Optional
+import html
+import uuid
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi.responses import StreamingResponse
+from sqlalchemy.orm import Session, joinedload
+
+from app.auth import get_current_user
+from app.config import BACKEND_DIR
+from app.database import get_db
+from app.email_service import send_confirmation_email
+from app.models import Domain, Enrollment, Submission, User
+from app.pdf_service import generate_certificate_pdf, generate_offer_letter_pdf
+from app.routers.domains import serialize_domain
+from app.schemas import (
+    EnrollmentCreate,
+    EnrollmentOut,
+    SubmissionCreate,
+    SubmissionOut,
+)
+
+router = APIRouter(prefix="/api/enrollments", tags=["Enrollments"])
+
+LINKEDIN_PROOFS_DIR = BACKEND_DIR / "uploads" / "linkedin_proofs"
+ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
+ALLOWED_CONTENT_TYPES = {"image/png", "image/jpeg", "image/jpg", "image/webp"}
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def _generate_enrollment_id(db: Session) -> str:
+    year = date.today().year
+    prefix = f"CM-OL-{year}-"
+    existing = (
+        db.query(Enrollment.enrollment_id)
+        .filter(Enrollment.enrollment_id.like(f"{prefix}%"))
+        .all()
+    )
+    max_seq = 0
+    for (eid,) in existing:
+        try:
+            seq = int(eid.split("-")[-1])
+            if seq > max_seq:
+                max_seq = seq
+        except (ValueError, IndexError):
+            continue
+    return f"{prefix}{max_seq + 1:04d}"
+
+
+def serialize_enrollment(enrollment: Enrollment) -> EnrollmentOut:
+    latest = enrollment.submissions[0] if enrollment.submissions else None
+    return EnrollmentOut(
+        id=enrollment.id,
+        enrollment_id=enrollment.enrollment_id,
+        duration_days=enrollment.duration_days,
+        start_date=enrollment.start_date,
+        end_date=enrollment.end_date,
+        status=enrollment.status,
+        certificate_id=enrollment.certificate_id,
+        certificate_issued_at=enrollment.certificate_issued_at,
+        admin_feedback=enrollment.admin_feedback,
+        linkedin_shared=bool(enrollment.linkedin_shared),
+        linkedin_status=enrollment.linkedin_status or "pending",
+        linkedin_post_url=enrollment.linkedin_post_url,
+        linkedin_screenshot_path=enrollment.linkedin_screenshot_path,
+        linkedin_submitted_at=enrollment.linkedin_submitted_at,
+        created_at=enrollment.created_at,
+        updated_at=enrollment.updated_at,
+        domain=serialize_domain(enrollment.domain),
+        latest_submission=SubmissionOut.model_validate(latest) if latest else None,
+        submission_count=len(enrollment.submissions),
+    )
+
+
+def _get_authorized_enrollment(
+    enrollment_id: int, current_user: User, db: Session
+) -> Enrollment:
+    enrollment = (
+        db.query(Enrollment)
+        .options(
+            joinedload(Enrollment.user),
+            joinedload(Enrollment.domain).joinedload(Domain.tasks),
+            joinedload(Enrollment.submissions),
+        )
+        .filter(Enrollment.id == enrollment_id)
+        .first()
+    )
+    if not enrollment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Enrollment not found."
+        )
+    if enrollment.user_id != current_user.id and current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this enrollment.",
+        )
+    return enrollment
+
+
+@router.get("/me", response_model=list[EnrollmentOut])
+def get_my_enrollments(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    enrollments = (
+        db.query(Enrollment)
+        .options(
+            joinedload(Enrollment.domain).joinedload(Domain.tasks),
+            joinedload(Enrollment.submissions),
+        )
+        .filter(Enrollment.user_id == current_user.id)
+        .order_by(Enrollment.created_at.desc())
+        .all()
+    )
+    return [serialize_enrollment(e) for e in enrollments]
+
+
+@router.post("", response_model=EnrollmentOut, status_code=status.HTTP_201_CREATED)
+def apply_for_internship(
+    payload: EnrollmentCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    domain = (
+        db.query(Domain)
+        .options(joinedload(Domain.tasks))
+        .filter(Domain.id == payload.domain_id)
+        .first()
+    )
+    if not domain:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Selected domain does not exist.",
+        )
+
+    existing_active = (
+        db.query(Enrollment)
+        .filter(
+            Enrollment.user_id == current_user.id,
+            Enrollment.domain_id == payload.domain_id,
+            Enrollment.status.in_(["enrolled", "submitted", "rejected", "approved"]),
+        )
+        .first()
+    )
+    if existing_active:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"You are already enrolled in {domain.title}. Open it from your workspace.",
+        )
+
+    start_date = date.today()
+    end_date = start_date + timedelta(days=payload.duration_days)
+    enrollment = Enrollment(
+        enrollment_id=_generate_enrollment_id(db),
+        user_id=current_user.id,
+        domain_id=domain.id,
+        duration_days=payload.duration_days,
+        start_date=start_date,
+        end_date=end_date,
+        status="enrolled",
+        linkedin_shared=False,
+        linkedin_status="pending",
+    )
+    db.add(enrollment)
+    db.commit()
+    db.refresh(enrollment)
+
+    send_confirmation_email(
+        to_email=current_user.email,
+        student_name=current_user.name,
+        mobile_number=current_user.mobile_number or "Not provided",
+        domain_title=domain.title,
+        duration_days=enrollment.duration_days,
+        enrollment_id=enrollment.enrollment_id,
+        start_date=enrollment.start_date,
+        end_date=enrollment.end_date,
+    )
+
+    full = _get_authorized_enrollment(enrollment.id, current_user, db)
+    return serialize_enrollment(full)
+
+
+@router.post("/{enrollment_id}/linkedin-proof", response_model=EnrollmentOut)
+async def upload_linkedin_proof(
+    enrollment_id: int,
+    screenshot: UploadFile = File(...),
+    post_url: Optional[str] = Form(default=None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    enrollment = _get_authorized_enrollment(enrollment_id, current_user, db)
+    if enrollment.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the enrolled student can upload LinkedIn proof.",
+        )
+
+    original_name = screenshot.filename or ""
+    ext = Path(original_name).suffix.lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please upload a PNG, JPG, JPEG, or WEBP image screenshot.",
+        )
+    if screenshot.content_type and screenshot.content_type.lower() not in ALLOWED_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid image file type. Allowed: PNG, JPG, JPEG, WEBP.",
+        )
+
+    clean_url = (post_url or "").strip() or None
+    if clean_url and not (
+        clean_url.startswith("http://") or clean_url.startswith("https://")
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="LinkedIn post URL must start with http:// or https://",
+        )
+
+    contents = await screenshot.read()
+    if not contents:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded screenshot file is empty.",
+        )
+    if len(contents) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Screenshot must be smaller than 5 MB.",
+        )
+
+    LINKEDIN_PROOFS_DIR.mkdir(parents=True, exist_ok=True)
+    safe_filename = f"{enrollment.enrollment_id}_{uuid.uuid4().hex[:10]}{ext}"
+    target_path = LINKEDIN_PROOFS_DIR / safe_filename
+    target_path.write_bytes(contents)
+
+    # Remove previous uploaded screenshot if replacing
+    if enrollment.linkedin_screenshot_path and enrollment.linkedin_screenshot_path.startswith(
+        "/uploads/linkedin_proofs/"
+    ):
+        old_name = Path(enrollment.linkedin_screenshot_path).name
+        old_file = LINKEDIN_PROOFS_DIR / old_name
+        if old_file.is_file() and old_file != target_path:
+            try:
+                old_file.unlink()
+            except OSError:
+                pass
+
+    enrollment.linkedin_shared = True
+    enrollment.linkedin_status = "submitted"
+    enrollment.linkedin_post_url = clean_url
+    enrollment.linkedin_screenshot_path = f"/uploads/linkedin_proofs/{safe_filename}"
+    enrollment.linkedin_submitted_at = datetime.now(timezone.utc)
+    db.commit()
+
+    refreshed = _get_authorized_enrollment(enrollment.id, current_user, db)
+    return serialize_enrollment(refreshed)
+
+
+@router.post("/{enrollment_id}/submit", response_model=EnrollmentOut)
+def submit_tasks(
+    enrollment_id: int,
+    payload: SubmissionCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    enrollment = _get_authorized_enrollment(enrollment_id, current_user, db)
+    if enrollment.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the enrolled student can submit task proof.",
+        )
+    if not enrollment.linkedin_shared:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please share your Offer Letter on LinkedIn and upload your screenshot first to unlock tasks.",
+        )
+    if enrollment.status == "approved":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This internship is already approved and certified.",
+        )
+
+    submission = Submission(
+        enrollment_id=enrollment.id,
+        github_url=payload.github_url,
+        demo_url=payload.demo_url,
+        notes=payload.notes,
+    )
+    db.add(submission)
+    enrollment.status = "submitted"
+    enrollment.admin_feedback = None
+    db.commit()
+
+    refreshed = _get_authorized_enrollment(enrollment.id, current_user, db)
+    return serialize_enrollment(refreshed)
+
+
+@router.get("/{enrollment_id}/offer-letter")
+def download_offer_letter(
+    enrollment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    enrollment = _get_authorized_enrollment(enrollment_id, current_user, db)
+    pdf_buffer = generate_offer_letter_pdf(
+        enrollment_id=enrollment.enrollment_id,
+        student_name=enrollment.user.name,
+        student_email=enrollment.user.email,
+        college_name=enrollment.user.college_name,
+        domain_title=enrollment.domain.title,
+        duration_days=enrollment.duration_days,
+        start_date=enrollment.start_date,
+        end_date=enrollment.end_date,
+        issue_date=enrollment.created_at.date() if enrollment.created_at else date.today(),
+    )
+    filename = f"CodeMint_Offer_Letter_{enrollment.enrollment_id}.pdf"
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get("/{enrollment_id}/certificate")
+def download_certificate(
+    enrollment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    enrollment = _get_authorized_enrollment(enrollment_id, current_user, db)
+    if enrollment.status != "approved" or not enrollment.certificate_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Certificate is available only after your submission is approved.",
+        )
+
+    issue_date = (
+        enrollment.certificate_issued_at.date()
+        if enrollment.certificate_issued_at
+        else date.today()
+    )
+    pdf_buffer = generate_certificate_pdf(
+        certificate_id=enrollment.certificate_id,
+        enrollment_id=enrollment.enrollment_id,
+        student_name=enrollment.user.name,
+        college_name=enrollment.user.college_name,
+        domain_title=enrollment.domain.title,
+        duration_days=enrollment.duration_days,
+        start_date=enrollment.start_date,
+        end_date=enrollment.end_date,
+        issue_date=issue_date,
+    )
+    filename = f"CodeMint_Certificate_{enrollment.certificate_id}.pdf"
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get("/{enrollment_id}/report-template")
+def download_report_template(
+    enrollment_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Download an editable, college-submission-ready Internship Report Template (.doc)."""
+    enrollment = _get_authorized_enrollment(enrollment_id, current_user, db)
+    u = enrollment.user
+    d = enrollment.domain
+    duration_label = (
+        "3 Months (90 Days)"
+        if enrollment.duration_days == 90
+        else "1 Month (30 Days)"
+        if enrollment.duration_days == 30
+        else f"{enrollment.duration_days} Days"
+    )
+    latest_sub = enrollment.submissions[0] if enrollment.submissions else None
+    esc = html.escape
+
+    tasks_html = "".join(
+        f"""
+        <h3>Task {t.level}: {esc(t.title)}</h3>
+        <p><strong>Objective:</strong> {esc(t.description)}</p>
+        <p><strong>Deliverables:</strong> {esc(t.deliverables)}</p>
+        <p><strong>My Implementation Summary:</strong> [Describe architecture, tools used, key challenges solved, and outcomes here.]</p>
+        <p><strong>Screenshots / Output Links:</strong> [Paste screenshots or GitHub folder link here.]</p>
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;" />
+        """
+        for t in sorted(d.tasks, key=lambda x: x.level)
+    )
+
+    doc_html = f"""<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Internship Report - {esc(d.title)}</title>
+<style>
+  body {{ font-family: Calibri, Arial, sans-serif; color: #0B1120; line-height: 1.55; margin: 36px; }}
+  h1 {{ font-size: 22pt; color: #0B1120; margin-bottom: 4px; }}
+  h2 {{ font-size: 14pt; color: #059669; border-bottom: 2px solid #10B981; padding-bottom: 4px; margin-top: 24px; }}
+  h3 {{ font-size: 11.5pt; color: #0B1120; margin-bottom: 4px; }}
+  table {{ width: 100%; border-collapse: collapse; margin: 14px 0; }}
+  td, th {{ border: 1px solid #cbd5e1; padding: 8px 10px; font-size: 10.5pt; text-align: left; }}
+  th {{ background: #ecfdf5; color: #047857; width: 32%; }}
+</style>
+</head>
+<body>
+  <div style="text-align:center;margin-bottom:28px;">
+    <p style="font-size:10pt;font-weight:bold;color:#059669;letter-spacing:1.5px;margin:0;">CODEMINT TECHNOLOGIES &bull; MSME REGISTERED (UDYAM)</p>
+    <h1>VIRTUAL INTERNSHIP REPORT</h1>
+    <p style="font-size:13pt;color:#334155;margin-top:4px;"><strong>{esc(d.title)}</strong></p>
+    <p style="font-size:10.5pt;color:#64748b;">Submitted in partial fulfillment of academic internship requirements</p>
+  </div>
+
+  <h2>1. Student &amp; Internship Details</h2>
+  <table>
+    <tr><th>Student Name</th><td>{esc(u.name)}</td></tr>
+    <tr><th>University Roll No. / USN</th><td>[Enter Roll No. / Registration ID]</td></tr>
+    <tr><th>College / University</th><td>{esc(u.college_name)}</td></tr>
+    <tr><th>Degree &amp; Branch</th><td>{esc(u.degree_branch or '[Enter Degree & Branch]')}</td></tr>
+    <tr><th>Year / Semester</th><td>{esc(u.year_semester or '[Enter Year / Semester]')}</td></tr>
+    <tr><th>Email &amp; Mobile</th><td>{esc(u.email)} | {esc(u.mobile_number or '[Enter Mobile]')}</td></tr>
+    <tr><th>Organization</th><td>CodeMint Technologies (support@codemint.in | codemint.in)</td></tr>
+    <tr><th>Internship Domain</th><td>{esc(d.title)}</td></tr>
+    <tr><th>Reference / Enrollment ID</th><td>{esc(enrollment.enrollment_id)}</td></tr>
+    <tr><th>Duration &amp; Dates</th><td>{esc(duration_label)} ({enrollment.start_date.strftime('%d %b %Y')} to {enrollment.end_date.strftime('%d %b %Y')})</td></tr>
+    <tr><th>Verified Certificate ID</th><td>{esc(enrollment.certificate_id or '[Pending Approval]')}</td></tr>
+    <tr><th>GitHub Repository URL</th><td>{esc(latest_sub.github_url if latest_sub else '[Paste GitHub Repo URL]')}</td></tr>
+    <tr><th>Live Demo / Drive Link</th><td>{esc(latest_sub.demo_url if latest_sub else '[Paste Live Demo URL]')}</td></tr>
+  </table>
+
+  <h2>2. Executive Summary &amp; Learning Objectives</h2>
+  <p>This report documents the hands-on project work completed during my {esc(duration_label)} virtual internship in <strong>{esc(d.title)}</strong> at <strong>CodeMint Technologies</strong>. Over the course of the program, I completed 5 structured milestone tasks covering practical skills such as {esc(d.skills.replace(',', ', '))}.</p>
+
+  <h2>3. Completed Milestone Tasks (Task 1 to Task 5)</h2>
+  {tasks_html}
+
+  <h2>4. Key Learnings &amp; Outcomes</h2>
+  <ul>
+    <li>[Key technical skill #1 gained during the internship]</li>
+    <li>[Key tool, framework, or deployment workflow mastered]</li>
+    <li>[Major challenge encountered and how you solved it]</li>
+  </ul>
+
+  <h2>5. Student Declaration</h2>
+  <p>I hereby declare that the project work and documentation presented in this internship report are my original work completed under the <strong>CodeMint Technologies</strong> virtual internship program.</p>
+
+  <table style="border:none;margin-top:34px;">
+    <tr>
+      <td style="border:none;width:50%;"><strong>Student Signature:</strong> ______________________<br/><br/>{esc(u.name)}</td>
+      <td style="border:none;width:50%;text-align:right;"><strong>Faculty Guide Signature:</strong> ______________________<br/><br/>Department of {esc(u.degree_branch or '[Branch]')}</td>
+    </tr>
+  </table>
+</body>
+</html>"""
+
+    filename = f"CodeMint_Internship_Report_Template_{enrollment.enrollment_id}.doc"
+    return StreamingResponse(
+        BytesIO(doc_html.encode("utf-8")),
+        media_type="application/msword",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

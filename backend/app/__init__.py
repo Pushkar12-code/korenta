@@ -1,0 +1,1 @@
+"""CodeMint FastAPI backend package."""
