@@ -316,15 +316,15 @@ export default function LandingPage() {
             </p>
 
             <div className="hero-enter hero-enter-4 flex flex-wrap items-center justify-center gap-3 pt-1">
-              <a
-                href="#domains"
+              <Link
+                to="/apply"
                 className="btn-obsidian-glow group inline-flex items-center gap-2 rounded-xl bg-[#0B1120] px-6 py-3 text-sm font-bold text-white hover:-translate-y-0.5 transition-all"
               >
-                Explore 12 Domains
+                Apply Now
                 <ArrowRight className="h-4 w-4 text-emerald-400 transition-transform group-hover:translate-x-0.5" />
-              </a>
+              </Link>
               <Link
-                to="/workspace"
+                to="/login"
                 className="inline-flex items-center gap-2 rounded-xl bg-white/95 border border-slate-300 hover:border-[#0B1120] hover:bg-slate-50 px-6 py-3 text-sm font-bold text-[#0B1120] hover:-translate-y-0.5 transition-all shadow-sm"
               >
                 Open Workspace

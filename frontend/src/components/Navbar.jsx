@@ -125,14 +125,26 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile menu button */}
-        <button
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
-          aria-label="Toggle navigation menu"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile header actions: Apply Now always visible next to hamburger menu */}
+        <div className="md:hidden flex items-center gap-2 shrink-0">
+          {!isAuthenticated && (
+            <Link
+              to="/apply"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex items-center gap-1 rounded-lg bg-[#0B1120] hover:bg-[#059669] px-3 py-2 text-xs font-bold text-white transition shadow-sm whitespace-nowrap"
+            >
+              Apply Now
+              <ArrowRight className="h-3.5 w-3.5 text-emerald-400" />
+            </Link>
+          )}
+          <button
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex items-center justify-center h-10 w-10 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
+            aria-label="Toggle navigation menu"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile drawer */}
@@ -195,22 +207,13 @@ export default function Navbar() {
                 Sign out ({user.name})
               </button>
             ) : (
-              <>
-                <Link
-                  to="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full text-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-[#0B1120]"
-                >
-                  Log in
-                </Link>
-                <Link
-                  to="/apply"
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full text-center rounded-lg bg-[#059669] px-4 py-2.5 text-sm font-bold text-white"
-                >
-                  Apply Now — Free
-                </Link>
-              </>
+              <Link
+                to="/login"
+                onClick={() => setMobileOpen(false)}
+                className="w-full text-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-[#0B1120] hover:bg-slate-50 transition"
+              >
+                Log in
+              </Link>
             )}
           </div>
         </div>
