@@ -1,23 +1,29 @@
 import { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  BookOpen,
   CheckCircle2,
+  CheckSquare,
   Clock,
   ExternalLink,
   Github,
   Linkedin,
+  ListChecks,
   Loader2,
   Lock,
   Pencil,
   Send,
   Sparkles,
+  Wrench,
 } from 'lucide-react';
 import StatusBadge from './StatusBadge';
+import { buildTaskGuide } from '../utils/taskGuides';
 
 const GITHUB_REPO_PATTERN = /^https?:\/\/(?:www\.)?github\.com\/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9_.-]+(?:\/.*)?$/i;
 
 export default function TaskSubmissionCard({
   task,
+  domain,
   submission,
   tasksUnlocked,
   enrollmentApproved,
@@ -25,6 +31,7 @@ export default function TaskSubmissionCard({
   requiredTasksCount = 5,
   onSubmitTask,
 }) {
+  const guide = buildTaskGuide(task, domain, requiredTasksCount);
   const status = !tasksUnlocked
     ? 'LOCKED'
     : submission?.status || 'UNLOCKED';
@@ -134,15 +141,71 @@ export default function TaskSubmissionCard({
           </span>
         </div>
 
-        {/* Task Details */}
-        <div className="space-y-2">
+        {/* Rich Beginner-Friendly Task Guide (4 Sections) */}
+        <div className="space-y-3.5">
           <h4 className="text-lg font-display font-bold text-[#0B1120]">{task.title}</h4>
-          <p className="text-sm text-neutral-600 leading-relaxed">{task.description}</p>
-          <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Deliverables
-            </p>
-            <p className="text-xs text-slate-700 leading-relaxed">{task.deliverables}</p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {/* 1. What to Build */}
+            <div className="rounded-xl bg-slate-50 border border-slate-200/90 p-4 space-y-1.5 md:col-span-2">
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
+                <BookOpen className="h-3.5 w-3.5" />
+                What to Build
+              </p>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {guide.whatToBuild}
+              </p>
+            </div>
+
+            {/* 2. Key Requirements */}
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0B1120]">
+                <ListChecks className="h-3.5 w-3.5 text-cyan-600" />
+                Key Requirements
+              </p>
+              <ul className="space-y-1.5 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+                {guide.keyRequirements.map((req) => (
+                  <li key={req}>{req}</li>
+                ))}
+              </ul>
+            </div>
+
+            {/* 3. Recommended Tools & Tech */}
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2.5">
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0B1120]">
+                <Wrench className="h-3.5 w-3.5 text-emerald-600" />
+                Recommended Tools &amp; Tech
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {guide.recommendedTools.map((tool) => (
+                  <span
+                    key={tool}
+                    className="rounded-lg bg-emerald-50/80 border border-emerald-200/80 px-2.5 py-1 text-[11px] font-semibold text-emerald-900"
+                  >
+                    {tool}
+                  </span>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Tip: All listed tools have free student tiers.
+              </p>
+            </div>
+
+            {/* 4. Submission Checklist */}
+            <div className="rounded-xl bg-emerald-50/45 border border-emerald-200/80 p-4 space-y-2 md:col-span-2">
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
+                <CheckSquare className="h-3.5 w-3.5 text-emerald-600" />
+                Submission Checklist
+              </p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-700">
+                {guide.submissionChecklist.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 

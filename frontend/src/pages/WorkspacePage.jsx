@@ -1071,6 +1071,7 @@ export default function WorkspacePage() {
                   <TaskSubmissionCard
                     key={task.id}
                     task={task}
+                    domain={activeEnrollment.domain}
                     submission={taskSub}
                     tasksUnlocked={tasksUnlocked}
                     enrollmentApproved={activeEnrollment.status === 'approved'}
