@@ -1,16 +1,16 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   Award,
   CheckCircle2,
+  ChevronRight,
   Clock,
   ExternalLink,
-  FileDown,
-  Github,
   Image as ImageIcon,
   Linkedin,
   Loader2,
+  Lock,
   Mail,
   MessageSquare,
   Package,
@@ -19,10 +19,10 @@ import {
   ShieldCheck,
   Users,
   X,
-  XCircle,
 } from 'lucide-react';
 import api, { API_BASE_URL, downloadPdf, extractErrorMessage } from '../api/client';
 import StatusBadge from '../components/StatusBadge';
+import StudentReviewModal from '../components/StudentReviewModal';
 
 const STATUS_TABS = [
   { key: 'all', label: 'All' },
@@ -60,6 +60,32 @@ export default function AdminPage() {
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectFeedback, setRejectFeedback] = useState('');
   const [previewProof, setPreviewProof] = useState(null);
+  const [activeStudentEmail, setActiveStudentEmail] = useState(null);
+  const [activeModalEnrollmentId, setActiveModalEnrollmentId] = useState(null);
+
+  const studentGroups = useMemo(() => {
+    const map = new Map();
+    for (const row of rows) {
+      const key = row.student_email.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          student_name: row.student_name,
+          student_email: row.student_email,
+          student_mobile: row.student_mobile,
+          college_name: row.college_name,
+          enrollments: [],
+        });
+      }
+      map.get(key).enrollments.push(row);
+    }
+    return Array.from(map.values());
+  }, [rows]);
+
+  const activeStudentGroup = useMemo(
+    () => studentGroups.find((g) => g.key === activeStudentEmail) || null,
+    [studentGroups, activeStudentEmail]
+  );
 
   const unreadContactCount = contacts.filter((c) => c.status === 'new').length;
   const pendingUpgradeCount = upgrades.filter((u) => u.status === 'pending').length;
@@ -96,19 +122,60 @@ export default function AdminPage() {
     return () => clearTimeout(timer);
   }, [fetchData, search]);
 
-  const handleApprove = async (row) => {
+  const handleApproveAll = async (row) => {
     setBanner(null);
     setActionLoadingId(row.id);
     try {
-      const { data } = await api.post(`/api/admin/enrollments/${row.id}/review`, {
-        action: 'approve',
-        feedback: 'Approved! Congratulations on completing your CodeMint Technologies internship.',
+      const { data } = await api.post(`/api/admin/enrollments/${row.id}/approve-all`, {
+        feedback: 'All tasks approved! Congratulations on earning your verified CodeMint Technologies certificate.',
       });
       setBanner({
         type: 'success',
-        text: `Approved ${data.student_name} (${data.domain_title}). Certificate ID assigned: ${data.certificate_id}`,
+        text: `Approved all tasks for ${data.student_name} (${data.domain_title}). Certificate ID: ${data.certificate_id} • Payment status: ${data.payment_status}`,
       });
       await fetchData();
+    } catch (err) {
+      setBanner({ type: 'error', text: extractErrorMessage(err) });
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleReviewTask = async (enrollmentId, taskLevel, action, feedback) => {
+    setBanner(null);
+    setActionLoadingId(`task-${enrollmentId}-${taskLevel}`);
+    try {
+      const { data } = await api.post(
+        `/api/admin/enrollments/${enrollmentId}/tasks/${taskLevel}/review`,
+        { action, feedback }
+      );
+      setRows((prev) => prev.map((r) => (r.id === data.id ? data : r)));
+      setBanner({
+        type: 'success',
+        text: `Task ${taskLevel} marked as ${action === 'approve' ? 'Approved' : 'Changes Requested'} for ${data.student_name}.`,
+      });
+      return true;
+    } catch (err) {
+      setBanner({ type: 'error', text: extractErrorMessage(err) });
+      return false;
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleUpdatePaymentStatus = async (enrollmentId, paymentStatus) => {
+    setBanner(null);
+    setActionLoadingId(`pay-${enrollmentId}`);
+    try {
+      const { data } = await api.patch(
+        `/api/admin/enrollments/${enrollmentId}/payment-status`,
+        { payment_status: paymentStatus }
+      );
+      setRows((prev) => prev.map((r) => (r.id === data.id ? data : r)));
+      setBanner({
+        type: 'success',
+        text: `Certificate payment_status updated to ${data.payment_status} for ${data.student_name}.`,
+      });
     } catch (err) {
       setBanner({ type: 'error', text: extractErrorMessage(err) });
     } finally {
@@ -369,89 +436,131 @@ export default function AdminPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[1060px]">
+            <table className="w-full text-left border-collapse min-w-[920px]">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <th className="py-3.5 px-5">Student</th>
-                  <th className="py-3.5 px-4">Domain / Duration</th>
-                  <th className="py-3.5 px-4">LinkedIn Proof</th>
-                  <th className="py-3.5 px-4">Task Proof Links</th>
-                  <th className="py-3.5 px-4">Status / Cert ID</th>
-                  <th className="py-3.5 px-5 text-right">Actions</th>
+                  <th className="py-3.5 px-4">Domain(s) &amp; 5-Task Progress</th>
+                  <th className="py-3.5 px-4">LinkedIn Gate</th>
+                  <th className="py-3.5 px-4">Status / Cert &amp; Payment</th>
+                  <th className="py-3.5 px-5 text-right">Review</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-slate-500">
+                    <td colSpan={5} className="py-12 text-center text-slate-500">
                       <Loader2 className="h-5 w-5 animate-spin inline mr-2 text-emerald-600" />
-                      Loading submissions...
+                      Loading students...
                     </td>
                   </tr>
-                ) : rows.length === 0 ? (
+                ) : studentGroups.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-slate-500">
-                      No enrollments found matching your current filter.
+                    <td colSpan={5} className="py-12 text-center text-slate-500">
+                      No students found matching your current filter.
                     </td>
                   </tr>
                 ) : (
-                  rows.map((row) => {
-                    const busy = actionLoadingId === row.id;
-                    const screenshotUrl = fullAssetUrl(row.linkedin_screenshot_path);
+                  studentGroups.map((group) => {
+                    const primary = group.enrollments[0];
+                    const screenshotUrl = fullAssetUrl(primary.linkedin_screenshot_path);
                     return (
-                      <tr key={row.id} className="hover:bg-slate-50/70 transition align-top">
+                      <tr
+                        key={group.key}
+                        onClick={() => {
+                          setActiveStudentEmail(group.key);
+                          setActiveModalEnrollmentId(primary.id);
+                        }}
+                        className="hover:bg-emerald-50/40 cursor-pointer transition align-top"
+                      >
                         <td className="py-4 px-5">
-                          <p className="font-bold text-[#0B1120]">{row.student_name}</p>
-                          <p className="text-xs text-slate-500">{row.student_email}</p>
-                          <p className="text-xs text-slate-600 mt-0.5 max-w-[200px] truncate">
-                            {row.college_name}
+                          <p className="font-bold text-[#0B1120]">{group.student_name}</p>
+                          <p className="text-xs text-slate-500">{group.student_email}</p>
+                          <p className="text-xs text-slate-600 mt-0.5 max-w-[220px] truncate">
+                            {group.college_name}
                           </p>
+                          {group.student_mobile && (
+                            <p className="text-[11px] font-mono text-slate-400 mt-0.5">
+                              {group.student_mobile}
+                            </p>
+                          )}
+                        </td>
+
+                        <td className="py-4 px-4 space-y-2">
+                          {group.enrollments.map((enr) => {
+                            const verified = enr.verified_tasks_count || 0;
+                            const submitted = enr.submitted_tasks_count || 0;
+                            const changesReq = enr.changes_requested_count || 0;
+                            return (
+                              <div key={enr.id} className="space-y-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-semibold text-[#0B1120]">
+                                    {enr.domain_title}
+                                  </span>
+                                  <span className="text-[11px] font-mono text-slate-400">
+                                    {enr.enrollment_id}
+                                  </span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-bold text-emerald-700">
+                                    {verified}/5 Verified
+                                  </span>
+                                  {submitted > 0 && (
+                                    <span className="text-slate-500">
+                                      {submitted} submitted
+                                    </span>
+                                  )}
+                                  {changesReq > 0 && (
+                                    <span className="rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 font-bold text-rose-700">
+                                      {changesReq} changes req.
+                                    </span>
+                                  )}
+                                  {!submitted && enr.latest_submission && (
+                                    <span className="rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 font-semibold text-slate-600">
+                                      Legacy link
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
                         </td>
 
                         <td className="py-4 px-4">
-                          <p className="font-semibold text-[#0B1120]">{row.domain_title}</p>
-                          <p className="text-xs text-slate-500 mt-0.5">
-                            {row.duration_days === 90
-                              ? '3 Months'
-                              : row.duration_days === 30
-                                ? '1 Month'
-                                : `${row.duration_days} Days`}{' '}
-                            • <span className="font-mono">{row.enrollment_id}</span>
-                          </p>
-                        </td>
-
-                        <td className="py-4 px-4">
-                          {row.linkedin_shared ? (
+                          {primary.linkedin_shared ? (
                             <div className="space-y-1.5">
                               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 capitalize">
                                 <CheckCircle2 className="h-3 w-3" />
-                                {row.linkedin_status}
+                                {primary.linkedin_status}
                               </span>
-                              <div className="flex flex-wrap gap-1.5">
+                              <div
+                                className="flex flex-wrap gap-1.5"
+                                onClick={(e) => e.stopPropagation()}
+                              >
                                 {screenshotUrl && (
                                   <button
                                     type="button"
                                     onClick={() =>
                                       setPreviewProof({
-                                        studentName: row.student_name,
+                                        studentName: group.student_name,
                                         url: screenshotUrl,
-                                        postUrl: row.linkedin_post_url,
+                                        postUrl: primary.linkedin_post_url,
                                       })
                                     }
-                                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-300 hover:border-[#0B1120] px-2.5 py-1 text-xs font-semibold text-[#0B1120] transition"
+                                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-300 hover:border-[#0B1120] px-2 py-1 text-[11px] font-semibold text-[#0B1120] transition"
                                   >
-                                    <ImageIcon className="h-3.5 w-3.5 text-[#0A66C2]" />
-                                    Screenshot
+                                    <ImageIcon className="h-3 w-3 text-[#0A66C2]" />
+                                    Shot
                                   </button>
                                 )}
-                                {row.linkedin_post_url && (
+                                {primary.linkedin_post_url && (
                                   <a
-                                    href={row.linkedin_post_url}
+                                    href={primary.linkedin_post_url}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-1 rounded-lg bg-cyan-50 border border-cyan-200 px-2 py-1 text-xs font-semibold text-[#0A66C2] hover:bg-cyan-100 transition"
+                                    className="inline-flex items-center gap-1 rounded-lg bg-cyan-50 border border-cyan-200 px-2 py-1 text-[11px] font-semibold text-[#0A66C2]"
                                   >
-                                    <Linkedin className="h-3.5 w-3.5" />
+                                    <Linkedin className="h-3 w-3" />
                                     Post
                                   </a>
                                 )}
@@ -465,126 +574,49 @@ export default function AdminPage() {
                         </td>
 
                         <td className="py-4 px-4">
-                          {row.latest_submission ? (
-                            <div className="space-y-1.5">
-                              <div className="flex flex-wrap gap-2">
-                                <a
-                                  href={row.latest_submission.github_url}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-lg bg-[#0B1120] text-white px-2.5 py-1 text-xs font-semibold hover:bg-slate-700 transition"
-                                >
-                                  <Github className="h-3.5 w-3.5" />
-                                  GitHub
-                                </a>
-                                <a
-                                  href={row.latest_submission.demo_url}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 text-xs font-semibold hover:bg-emerald-100 transition"
-                                >
-                                  <ExternalLink className="h-3.5 w-3.5" />
-                                  Demo
-                                </a>
-                              </div>
-                              {row.latest_submission.notes && (
-                                <p className="text-xs text-slate-500 max-w-[200px] line-clamp-2">
-                                  {row.latest_submission.notes}
-                                </p>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-xs italic text-slate-400">No submission yet</span>
-                          )}
-                        </td>
-
-                        <td className="py-4 px-4">
                           <div className="space-y-1.5">
-                            <StatusBadge status={row.status} compact />
-                            {row.certificate_id && (
-                              <div>
+                            <StatusBadge status={primary.status} compact />
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {primary.certificate_id && (
                                 <Link
-                                  to={`/verify?id=${encodeURIComponent(row.certificate_id)}`}
+                                  to={`/verify?id=${encodeURIComponent(primary.certificate_id)}`}
+                                  onClick={(e) => e.stopPropagation()}
                                   className="inline-flex items-center gap-1 font-mono text-xs font-bold text-emerald-700 hover:underline"
                                 >
-                                  {row.certificate_id}
+                                  {primary.certificate_id}
                                   <ExternalLink className="h-3 w-3" />
                                 </Link>
-                              </div>
-                            )}
-                            {row.status === 'rejected' && row.admin_feedback && (
-                              <p className="text-[11px] text-rose-600 max-w-[180px] line-clamp-2">
-                                {row.admin_feedback}
-                              </p>
-                            )}
+                              )}
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                  primary.payment_status === 'PAID' ||
+                                  primary.payment_status === 'FREE'
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                                }`}
+                              >
+                                {primary.payment_status === 'PENDING' && (
+                                  <Lock className="h-2.5 w-2.5" />
+                                )}
+                                {primary.payment_status}
+                              </span>
+                            </div>
                           </div>
                         </td>
 
                         <td className="py-4 px-5 text-right">
-                          <div className="inline-flex flex-wrap justify-end gap-2">
-                            {row.status !== 'approved' && (
-                              <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => handleApprove(row)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white px-3 py-1.5 text-xs font-bold transition"
-                              >
-                                {busy ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  <CheckCircle2 className="h-3.5 w-3.5" />
-                                )}
-                                Approve
-                              </button>
-                            )}
-
-                            {row.status !== 'rejected' && row.latest_submission && (
-                              <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => {
-                                  setRejectTarget(row);
-                                  setRejectFeedback(row.admin_feedback || '');
-                                }}
-                                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 disabled:opacity-60 text-rose-700 px-3 py-1.5 text-xs font-bold transition"
-                              >
-                                <XCircle className="h-3.5 w-3.5" />
-                                Reject
-                              </button>
-                            )}
-
-                            <button
-                              type="button"
-                              title="Download Offer Letter PDF"
-                              onClick={() =>
-                                handleDownloadPdf(
-                                  `/api/enrollments/${row.id}/offer-letter`,
-                                  `CodeMint_Offer_Letter_${row.enrollment_id}.pdf`
-                                )
-                              }
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 hover:border-[#0B1120] text-slate-700 px-2.5 py-1.5 text-xs font-semibold transition"
-                            >
-                              <FileDown className="h-3.5 w-3.5" />
-                              Offer
-                            </button>
-
-                            {row.status === 'approved' && row.certificate_id && (
-                              <button
-                                type="button"
-                                title="Download Certificate PDF"
-                                onClick={() =>
-                                  handleDownloadPdf(
-                                    `/api/enrollments/${row.id}/certificate`,
-                                    `CodeMint_Certificate_${row.certificate_id}.pdf`
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 rounded-lg bg-[#0B1120] hover:bg-[#059669] text-white px-2.5 py-1.5 text-xs font-semibold transition"
-                              >
-                                <Award className="h-3.5 w-3.5" />
-                                Cert
-                              </button>
-                            )}
-                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveStudentEmail(group.key);
+                              setActiveModalEnrollmentId(primary.id);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1120] hover:bg-emerald-600 text-white px-4 py-2 text-xs font-bold transition shadow-sm"
+                          >
+                            Review 5 Tasks
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </button>
                         </td>
                       </tr>
                     );
@@ -786,6 +818,29 @@ export default function AdminPage() {
             </div>
           )}
         </div>
+      )}
+
+      {/* Grouped Student 5-Task Review Modal */}
+      {activeStudentGroup && (
+        <StudentReviewModal
+          studentGroup={activeStudentGroup}
+          initialEnrollmentId={activeModalEnrollmentId}
+          fullAssetUrl={fullAssetUrl}
+          onClose={() => {
+            setActiveStudentEmail(null);
+            setActiveModalEnrollmentId(null);
+          }}
+          onApproveAll={handleApproveAll}
+          onReviewTask={handleReviewTask}
+          onUpdatePaymentStatus={handleUpdatePaymentStatus}
+          onPreviewScreenshot={(proof) => setPreviewProof(proof)}
+          onDownloadPdf={handleDownloadPdf}
+          onRejectEnrollment={(row) => {
+            setRejectTarget(row);
+            setRejectFeedback(row.admin_feedback || '');
+          }}
+          busyId={actionLoadingId}
+        />
       )}
 
       {/* LinkedIn Screenshot Lightbox Modal */}

@@ -10,10 +10,11 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth import get_current_user
-from app.config import BACKEND_DIR
+from app.config import BACKEND_DIR, get_settings
 from app.database import get_db
 from app.email_service import send_confirmation_email
-from app.models import Domain, Enrollment, Submission, User
+from app.github_checker import verify_github_submission
+from app.models import Domain, Enrollment, Submission, TaskSubmission, User
 from app.pdf_service import generate_certificate_pdf, generate_offer_letter_pdf
 from app.routers.domains import serialize_domain
 from app.schemas import (
@@ -21,6 +22,8 @@ from app.schemas import (
     EnrollmentOut,
     SubmissionCreate,
     SubmissionOut,
+    TaskSubmissionCreate,
+    TaskSubmissionOut,
 )
 
 router = APIRouter(prefix="/api/enrollments", tags=["Enrollments"])
@@ -50,8 +53,23 @@ def _generate_enrollment_id(db: Session) -> str:
     return f"{prefix}{max_seq + 1:04d}"
 
 
+def compute_payment_state(enrollment: Enrollment) -> tuple[str, int, bool]:
+    """Return (effective_payment_status, certificate_price, certificate_unlocked)."""
+    price = get_settings().CERTIFICATE_PRICE
+    stored = (enrollment.payment_status or "FREE").upper()
+    if stored == "PAID":
+        return "PAID", price, True
+    if price > 0:
+        return "PENDING", price, False
+    return "FREE", price, True
+
+
 def serialize_enrollment(enrollment: Enrollment) -> EnrollmentOut:
     latest = enrollment.submissions[0] if enrollment.submissions else None
+    task_subs = sorted(enrollment.task_submissions or [], key=lambda t: t.task_level)
+    verified_count = sum(1 for t in task_subs if t.status in ("AUTO_APPROVED", "APPROVED"))
+    changes_count = sum(1 for t in task_subs if t.status == "CHANGES_REQUESTED")
+    pay_status, cert_price, cert_unlocked = compute_payment_state(enrollment)
     return EnrollmentOut(
         id=enrollment.id,
         enrollment_id=enrollment.enrollment_id,
@@ -61,6 +79,9 @@ def serialize_enrollment(enrollment: Enrollment) -> EnrollmentOut:
         status=enrollment.status,
         certificate_id=enrollment.certificate_id,
         certificate_issued_at=enrollment.certificate_issued_at,
+        payment_status=pay_status,
+        certificate_price=cert_price,
+        certificate_unlocked=cert_unlocked,
         admin_feedback=enrollment.admin_feedback,
         linkedin_shared=bool(enrollment.linkedin_shared),
         linkedin_status=enrollment.linkedin_status or "pending",
@@ -72,6 +93,10 @@ def serialize_enrollment(enrollment: Enrollment) -> EnrollmentOut:
         domain=serialize_domain(enrollment.domain),
         latest_submission=SubmissionOut.model_validate(latest) if latest else None,
         submission_count=len(enrollment.submissions),
+        task_submissions=[TaskSubmissionOut.model_validate(t) for t in task_subs],
+        verified_tasks_count=verified_count,
+        submitted_tasks_count=len(task_subs),
+        changes_requested_count=changes_count,
     )
 
 
@@ -84,6 +109,7 @@ def _get_authorized_enrollment(
             joinedload(Enrollment.user),
             joinedload(Enrollment.domain).joinedload(Domain.tasks),
             joinedload(Enrollment.submissions),
+            joinedload(Enrollment.task_submissions),
         )
         .filter(Enrollment.id == enrollment_id)
         .first()
@@ -110,6 +136,7 @@ def get_my_enrollments(
         .options(
             joinedload(Enrollment.domain).joinedload(Domain.tasks),
             joinedload(Enrollment.submissions),
+            joinedload(Enrollment.task_submissions),
         )
         .filter(Enrollment.user_id == current_user.id)
         .order_by(Enrollment.created_at.desc())
@@ -260,6 +287,99 @@ async def upload_linkedin_proof(
     return serialize_enrollment(refreshed)
 
 
+@router.post("/{enrollment_id}/tasks/{task_level}/submit", response_model=EnrollmentOut)
+def submit_single_task(
+    enrollment_id: int,
+    task_level: int,
+    payload: TaskSubmissionCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Submit or resubmit an individual milestone task (1-5) with automated GitHub verification."""
+    if task_level < 1 or task_level > 5:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Task level must be between 1 and 5.",
+        )
+
+    enrollment = _get_authorized_enrollment(enrollment_id, current_user, db)
+    if enrollment.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the enrolled student can submit task proof.",
+        )
+    if not enrollment.linkedin_shared:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please share your Offer Letter on LinkedIn and upload your screenshot first to unlock tasks.",
+        )
+    if enrollment.status == "approved":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This internship is already approved and certified.",
+        )
+
+    existing_task = (
+        db.query(TaskSubmission)
+        .filter(
+            TaskSubmission.enrollment_id == enrollment.id,
+            TaskSubmission.task_level == task_level,
+        )
+        .first()
+    )
+    if existing_task and existing_task.status == "APPROVED":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Task {task_level} has already been approved by an administrator.",
+        )
+
+    result = verify_github_submission(
+        db,
+        enrollment_id=enrollment.id,
+        user_id=current_user.id,
+        task_level=task_level,
+        github_url=payload.github_url,
+    )
+    now = datetime.now(timezone.utc)
+
+    if existing_task:
+        existing_task.github_url = payload.github_url
+        existing_task.normalized_repo = result["normalized_repo"]
+        existing_task.demo_url = payload.demo_url
+        existing_task.linkedin_url = payload.linkedin_url
+        existing_task.summary = payload.summary
+        existing_task.status = result["status"]
+        existing_task.verification_reason = result["reason"]
+        existing_task.repo_metadata = result["metadata"]
+        existing_task.checked_at = now
+        existing_task.submitted_at = now
+    else:
+        db.add(
+            TaskSubmission(
+                enrollment_id=enrollment.id,
+                task_level=task_level,
+                github_url=payload.github_url,
+                normalized_repo=result["normalized_repo"],
+                demo_url=payload.demo_url,
+                linkedin_url=payload.linkedin_url,
+                summary=payload.summary,
+                status=result["status"],
+                verification_reason=result["reason"],
+                repo_metadata=result["metadata"],
+                checked_at=now,
+                submitted_at=now,
+            )
+        )
+
+    if enrollment.status in ("enrolled", "rejected"):
+        enrollment.status = "submitted"
+        enrollment.admin_feedback = None
+
+    db.commit()
+    refreshed = _get_authorized_enrollment(enrollment.id, current_user, db)
+    return serialize_enrollment(refreshed)
+
+
 @router.post("/{enrollment_id}/submit", response_model=EnrollmentOut)
 def submit_tasks(
     enrollment_id: int,
@@ -336,6 +456,13 @@ def download_certificate(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Certificate is available only after your submission is approved.",
+        )
+
+    pay_status, cert_price, cert_unlocked = compute_payment_state(enrollment)
+    if current_user.role != "admin" and not cert_unlocked:
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail=f"Locked - ₹{cert_price} required to unlock certificate (payment_status: {pay_status}).",
         )
 
     issue_date = (

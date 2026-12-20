@@ -73,6 +73,7 @@ def _ensure_schema_migrations() -> None:
             ("linkedin_post_url", "VARCHAR(500)"),
             ("linkedin_screenshot_path", "VARCHAR(500)"),
             ("linkedin_submitted_at", "TIMESTAMP"),
+            ("payment_status", "VARCHAR(20) NOT NULL DEFAULT 'FREE'"),
         ]
         with engine.begin() as conn:
             for col_name, col_def in additions:
@@ -143,6 +144,7 @@ def public_config():
         "upi_id": settings.UPI_ID,
         "frontend_url": settings.FRONTEND_URL,
         "support_email": settings.SUPPORT_EMAIL,
+        "certificate_price": settings.CERTIFICATE_PRICE,
     }
 
 

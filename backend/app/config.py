@@ -74,6 +74,15 @@ class Settings:
     ).strip()
     UPI_ID: str = os.getenv("UPI_ID", "codemint@upi").strip()
 
+    # Certificate pricing toggle (0 = free instant download; >0 = requires payment_status == PAID)
+    try:
+        CERTIFICATE_PRICE: int = max(0, int(os.environ.get("CERTIFICATE_PRICE", "0").strip() or "0"))
+    except ValueError:
+        CERTIFICATE_PRICE: int = 0
+
+    # Optional GitHub token to raise GitHub API rate limits during automated checks
+    GITHUB_TOKEN: str = os.environ.get("GITHUB_TOKEN", "").strip()
+
     SEED_DEMO_DATA: bool = os.getenv("SEED_DEMO_DATA", "false").lower() in (
         "1",
         "true",

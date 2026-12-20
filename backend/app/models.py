@@ -102,6 +102,8 @@ class Enrollment(Base):
     status = Column(String(20), default="enrolled", nullable=False, index=True)
     certificate_id = Column(String(40), unique=True, index=True, nullable=True)
     certificate_issued_at = Column(DateTime(timezone=True), nullable=True)
+    # FREE | PENDING | PAID (Offer Letter is always free)
+    payment_status = Column(String(20), default="FREE", nullable=False, index=True)
     admin_feedback = Column(Text, nullable=True)
 
     # Mandatory LinkedIn Share Gate
@@ -124,6 +126,41 @@ class Enrollment(Base):
         order_by="Submission.submitted_at.desc()",
         cascade="all, delete-orphan",
     )
+    task_submissions = relationship(
+        "TaskSubmission",
+        back_populates="enrollment",
+        order_by="TaskSubmission.task_level",
+        cascade="all, delete-orphan",
+    )
+
+
+class TaskSubmission(Base):
+    __tablename__ = "task_submissions"
+    __table_args__ = (
+        UniqueConstraint("enrollment_id", "task_level", name="uq_enrollment_task_level"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    enrollment_id = Column(
+        Integer, ForeignKey("enrollments.id"), nullable=False, index=True
+    )
+    task_level = Column(Integer, nullable=False)  # 1..5
+    github_url = Column(String(500), nullable=False)
+    normalized_repo = Column(String(300), nullable=True, index=True)
+    demo_url = Column(String(500), nullable=True)
+    linkedin_url = Column(String(500), nullable=True)
+    summary = Column(Text, default="", nullable=False)
+    # SUBMITTED | AUTO_APPROVED | APPROVED | CHANGES_REQUESTED
+    status = Column(String(30), default="SUBMITTED", nullable=False, index=True)
+    verification_reason = Column(Text, nullable=True)
+    repo_metadata = Column(Text, nullable=True)
+    checked_at = Column(DateTime(timezone=True), nullable=True)
+    submitted_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+    enrollment = relationship("Enrollment", back_populates="task_submissions")
 
 
 class Submission(Base):

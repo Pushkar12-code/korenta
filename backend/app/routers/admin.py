@@ -5,12 +5,18 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.auth import require_admin
 from app.database import get_db
-from app.models import Domain, Enrollment, User
+from app.models import Domain, Enrollment, TaskSubmission, User
+from app.routers.enrollments import compute_payment_state
 from app.schemas import (
+    AdminApproveAllRequest,
     AdminEnrollmentOut,
     AdminMetrics,
+    AdminPaymentStatusUpdate,
     AdminReviewRequest,
+    AdminTaskReviewRequest,
+    DomainTaskOut,
     SubmissionOut,
+    TaskSubmissionOut,
 )
 
 router = APIRouter(prefix="/api/admin", tags=["Admin Panel"])
@@ -39,21 +45,32 @@ def _generate_certificate_id(db: Session) -> str:
 
 def _serialize_admin_enrollment(e: Enrollment) -> AdminEnrollmentOut:
     latest = e.submissions[0] if e.submissions else None
+    task_subs = sorted(e.task_submissions or [], key=lambda t: t.task_level)
+    dom_tasks = sorted(e.domain.tasks or [], key=lambda t: t.level)
+    verified_count = sum(1 for t in task_subs if t.status in ("AUTO_APPROVED", "APPROVED"))
+    changes_count = sum(1 for t in task_subs if t.status == "CHANGES_REQUESTED")
+    pay_status, cert_price, cert_unlocked = compute_payment_state(e)
     return AdminEnrollmentOut(
         id=e.id,
         enrollment_id=e.enrollment_id,
+        student_id=e.user.id,
         student_name=e.user.name,
         student_email=e.user.email,
+        student_mobile=e.user.mobile_number,
         college_name=e.user.college_name,
         domain_id=e.domain.id,
         domain_title=e.domain.title,
         domain_slug=e.domain.slug,
+        domain_tasks=[DomainTaskOut.model_validate(t) for t in dom_tasks],
         duration_days=e.duration_days,
         start_date=e.start_date,
         end_date=e.end_date,
         status=e.status,
         certificate_id=e.certificate_id,
         certificate_issued_at=e.certificate_issued_at,
+        payment_status=pay_status,
+        certificate_price=cert_price,
+        certificate_unlocked=cert_unlocked,
         admin_feedback=e.admin_feedback,
         linkedin_shared=bool(e.linkedin_shared),
         linkedin_status=e.linkedin_status or "pending",
@@ -61,9 +78,32 @@ def _serialize_admin_enrollment(e: Enrollment) -> AdminEnrollmentOut:
         linkedin_screenshot_path=e.linkedin_screenshot_path,
         linkedin_submitted_at=e.linkedin_submitted_at,
         latest_submission=SubmissionOut.model_validate(latest) if latest else None,
+        task_submissions=[TaskSubmissionOut.model_validate(t) for t in task_subs],
+        verified_tasks_count=verified_count,
+        submitted_tasks_count=len(task_subs),
+        changes_requested_count=changes_count,
         created_at=e.created_at,
         updated_at=e.updated_at,
     )
+
+
+def _load_admin_enrollment(enrollment_id: int, db: Session) -> Enrollment:
+    enrollment = (
+        db.query(Enrollment)
+        .options(
+            joinedload(Enrollment.user),
+            joinedload(Enrollment.domain).joinedload(Domain.tasks),
+            joinedload(Enrollment.submissions),
+            joinedload(Enrollment.task_submissions),
+        )
+        .filter(Enrollment.id == enrollment_id)
+        .first()
+    )
+    if not enrollment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Enrollment not found."
+        )
+    return enrollment
 
 
 @router.get("/metrics", response_model=AdminMetrics)
@@ -101,8 +141,9 @@ def list_all_enrollments(
         db.query(Enrollment)
         .options(
             joinedload(Enrollment.user),
-            joinedload(Enrollment.domain),
+            joinedload(Enrollment.domain).joinedload(Domain.tasks),
             joinedload(Enrollment.submissions),
+            joinedload(Enrollment.task_submissions),
         )
         .order_by(Enrollment.updated_at.desc())
     )
@@ -135,20 +176,7 @@ def review_enrollment(
     _: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    enrollment = (
-        db.query(Enrollment)
-        .options(
-            joinedload(Enrollment.user),
-            joinedload(Enrollment.domain),
-            joinedload(Enrollment.submissions),
-        )
-        .filter(Enrollment.id == enrollment_id)
-        .first()
-    )
-    if not enrollment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Enrollment not found."
-        )
+    enrollment = _load_admin_enrollment(enrollment_id, db)
 
     if payload.action == "approve":
         enrollment.status = "approved"
@@ -158,6 +186,8 @@ def review_enrollment(
             enrollment.certificate_id = _generate_certificate_id(db)
         if not enrollment.certificate_issued_at:
             enrollment.certificate_issued_at = datetime.now(timezone.utc)
+        pay_status, _, _ = compute_payment_state(enrollment)
+        enrollment.payment_status = pay_status
         enrollment.admin_feedback = (
             payload.feedback.strip()
             if payload.feedback and payload.feedback.strip()
@@ -175,4 +205,106 @@ def review_enrollment(
 
     db.commit()
     db.refresh(enrollment)
-    return _serialize_admin_enrollment(enrollment)
+    return _serialize_admin_enrollment(_load_admin_enrollment(enrollment.id, db))
+
+
+@router.post("/enrollments/{enrollment_id}/approve-all", response_model=AdminEnrollmentOut)
+def approve_all_and_issue_certificate(
+    enrollment_id: int,
+    payload: AdminApproveAllRequest = AdminApproveAllRequest(),
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """1-click approve all submitted tasks for a student's track and issue their Certificate ID."""
+    enrollment = _load_admin_enrollment(enrollment_id, db)
+
+    for task_sub in enrollment.task_submissions:
+        task_sub.status = "APPROVED"
+        task_sub.verification_reason = (
+            "Approved by CodeMint Technologies reviewer during final verification."
+        )
+        task_sub.checked_at = datetime.now(timezone.utc)
+
+    enrollment.status = "approved"
+    if enrollment.linkedin_shared:
+        enrollment.linkedin_status = "verified"
+    if not enrollment.certificate_id:
+        enrollment.certificate_id = _generate_certificate_id(db)
+    if not enrollment.certificate_issued_at:
+        enrollment.certificate_issued_at = datetime.now(timezone.utc)
+
+    pay_status, _, _ = compute_payment_state(enrollment)
+    enrollment.payment_status = pay_status
+
+    enrollment.admin_feedback = (
+        payload.feedback.strip()
+        if payload.feedback and payload.feedback.strip()
+        else "All tasks approved! Congratulations on earning your verified CodeMint Technologies certificate."
+    )
+
+    db.commit()
+    return _serialize_admin_enrollment(_load_admin_enrollment(enrollment.id, db))
+
+
+@router.post(
+    "/enrollments/{enrollment_id}/tasks/{task_level}/review",
+    response_model=AdminEnrollmentOut,
+)
+def review_single_task(
+    enrollment_id: int,
+    task_level: int,
+    payload: AdminTaskReviewRequest,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Approve or request changes on an individual milestone task (1-5)."""
+    enrollment = _load_admin_enrollment(enrollment_id, db)
+    task_sub = (
+        db.query(TaskSubmission)
+        .filter(
+            TaskSubmission.enrollment_id == enrollment.id,
+            TaskSubmission.task_level == task_level,
+        )
+        .first()
+    )
+    if not task_sub:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No submission found for Task {task_level}.",
+        )
+
+    now = datetime.now(timezone.utc)
+    if payload.action == "approve":
+        task_sub.status = "APPROVED"
+        task_sub.verification_reason = (
+            payload.feedback.strip()
+            if payload.feedback and payload.feedback.strip()
+            else "Approved by CodeMint Technologies reviewer."
+        )
+    else:
+        task_sub.status = "CHANGES_REQUESTED"
+        task_sub.verification_reason = (
+            payload.feedback.strip()
+            if payload.feedback and payload.feedback.strip()
+            else "Changes requested by reviewer. Please update your repository/links and resubmit."
+        )
+    task_sub.checked_at = now
+    db.commit()
+    return _serialize_admin_enrollment(_load_admin_enrollment(enrollment.id, db))
+
+
+@router.patch(
+    "/enrollments/{enrollment_id}/payment-status",
+    response_model=AdminEnrollmentOut,
+)
+def update_certificate_payment_status(
+    enrollment_id: int,
+    payload: AdminPaymentStatusUpdate,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Update certificate payment_status (FREE | PENDING | PAID) for future payment verification."""
+    enrollment = _load_admin_enrollment(enrollment_id, db)
+    enrollment.payment_status = payload.payment_status
+    db.commit()
+    return _serialize_admin_enrollment(_load_admin_enrollment(enrollment.id, db))

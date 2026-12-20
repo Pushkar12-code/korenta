@@ -244,6 +244,56 @@ class SubmissionOut(BaseModel):
     submitted_at: datetime
 
 
+class TaskSubmissionCreate(BaseModel):
+    github_url: str = Field(..., max_length=500)
+    demo_url: Optional[str] = Field(default=None, max_length=500)
+    linkedin_url: Optional[str] = Field(default=None, max_length=500)
+    summary: str = Field(default="", max_length=2000)
+
+    @field_validator("github_url")
+    @classmethod
+    def validate_github(cls, v: str) -> str:
+        v = v.strip()
+        if not (v.startswith("http://") or v.startswith("https://")):
+            raise ValueError("GitHub Repo URL must start with http:// or https://")
+        return v
+
+    @field_validator("demo_url", "linkedin_url")
+    @classmethod
+    def validate_optional_task_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        v = v.strip()
+        if not v:
+            return None
+        if not (v.startswith("http://") or v.startswith("https://")):
+            raise ValueError("URL must start with http:// or https://")
+        return v
+
+    @field_validator("summary")
+    @classmethod
+    def strip_summary(cls, v: str) -> str:
+        return v.strip()
+
+
+class TaskSubmissionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    task_level: int
+    github_url: str
+    normalized_repo: Optional[str] = None
+    demo_url: Optional[str] = None
+    linkedin_url: Optional[str] = None
+    summary: str = ""
+    status: str  # SUBMITTED | AUTO_APPROVED | APPROVED | CHANGES_REQUESTED
+    verification_reason: Optional[str] = None
+    repo_metadata: Optional[str] = None
+    checked_at: Optional[datetime] = None
+    submitted_at: datetime
+    updated_at: datetime
+
+
 class EnrollmentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -255,6 +305,9 @@ class EnrollmentOut(BaseModel):
     status: str
     certificate_id: Optional[str] = None
     certificate_issued_at: Optional[datetime] = None
+    payment_status: str = "FREE"  # FREE | PENDING | PAID
+    certificate_price: int = 0
+    certificate_unlocked: bool = True
     admin_feedback: Optional[str] = None
     linkedin_shared: bool = False
     linkedin_status: str = "pending"
@@ -266,6 +319,10 @@ class EnrollmentOut(BaseModel):
     domain: DomainOut
     latest_submission: Optional[SubmissionOut] = None
     submission_count: int = 0
+    task_submissions: list[TaskSubmissionOut] = []
+    verified_tasks_count: int = 0
+    submitted_tasks_count: int = 0
+    changes_requested_count: int = 0
 
 
 class ApplyResponse(BaseModel):
@@ -289,18 +346,24 @@ class AdminMetrics(BaseModel):
 class AdminEnrollmentOut(BaseModel):
     id: int
     enrollment_id: str
+    student_id: int
     student_name: str
     student_email: str
+    student_mobile: Optional[str] = None
     college_name: str
     domain_id: int
     domain_title: str
     domain_slug: str
+    domain_tasks: list[DomainTaskOut] = []
     duration_days: int
     start_date: date
     end_date: date
     status: str
     certificate_id: Optional[str] = None
     certificate_issued_at: Optional[datetime] = None
+    payment_status: str = "FREE"
+    certificate_price: int = 0
+    certificate_unlocked: bool = True
     admin_feedback: Optional[str] = None
     linkedin_shared: bool = False
     linkedin_status: str = "pending"
@@ -308,6 +371,10 @@ class AdminEnrollmentOut(BaseModel):
     linkedin_screenshot_path: Optional[str] = None
     linkedin_submitted_at: Optional[datetime] = None
     latest_submission: Optional[SubmissionOut] = None
+    task_submissions: list[TaskSubmissionOut] = []
+    verified_tasks_count: int = 0
+    submitted_tasks_count: int = 0
+    changes_requested_count: int = 0
     created_at: datetime
     updated_at: datetime
 
@@ -322,6 +389,35 @@ class AdminReviewRequest(BaseModel):
         v = v.strip().lower()
         if v not in ("approve", "reject"):
             raise ValueError("Action must be 'approve' or 'reject'.")
+        return v
+
+
+class AdminTaskReviewRequest(BaseModel):
+    action: str  # approve | request_changes
+    feedback: Optional[str] = Field(default=None, max_length=1000)
+
+    @field_validator("action")
+    @classmethod
+    def validate_task_action(cls, v: str) -> str:
+        v = v.strip().lower()
+        if v not in ("approve", "request_changes"):
+            raise ValueError("Action must be 'approve' or 'request_changes'.")
+        return v
+
+
+class AdminApproveAllRequest(BaseModel):
+    feedback: Optional[str] = Field(default=None, max_length=1000)
+
+
+class AdminPaymentStatusUpdate(BaseModel):
+    payment_status: str  # FREE | PENDING | PAID
+
+    @field_validator("payment_status")
+    @classmethod
+    def validate_payment_status(cls, v: str) -> str:
+        v = v.strip().upper()
+        if v not in ("FREE", "PENDING", "PAID"):
+            raise ValueError("payment_status must be 'FREE', 'PENDING', or 'PAID'.")
         return v
 
 

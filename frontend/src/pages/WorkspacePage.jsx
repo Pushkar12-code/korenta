@@ -28,6 +28,7 @@ import api, { API_BASE_URL, downloadPdf, extractErrorMessage } from '../api/clie
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import DomainIcon from '../components/DomainIcon';
+import TaskSubmissionCard from '../components/TaskSubmissionCard';
 import WorkspaceGrowthSections from '../components/WorkspaceGrowthSections';
 import WhatsAppButton from '../components/WhatsAppButton';
 import { buildLinkedInAddCertUrl, getFrontendOrigin } from '../utils/links';
@@ -90,6 +91,7 @@ export default function WorkspacePage() {
   const [loading, setLoading] = useState(true);
   const [applying, setApplying] = useState(false);
   const [submittingProof, setSubmittingProof] = useState(false);
+  const [submittingTaskLevel, setSubmittingTaskLevel] = useState(null);
   const [downloadingKey, setDownloadingKey] = useState(null);
   const [banner, setBanner] = useState(null);
 
@@ -378,6 +380,42 @@ export default function WorkspacePage() {
       setBanner({ type: 'error', text: extractErrorMessage(err) });
     } finally {
       setSubmittingProof(false);
+    }
+  };
+
+  const handleSubmitSingleTask = async (taskLevel, payload) => {
+    if (!activeEnrollment) return false;
+    setBanner(null);
+    setSubmittingTaskLevel(taskLevel);
+    try {
+      const { data } = await api.post(
+        `/api/enrollments/${activeEnrollment.id}/tasks/${taskLevel}/submit`,
+        payload
+      );
+      setEnrollments((prev) => prev.map((item) => (item.id === data.id ? data : item)));
+      const updated = (data.task_submissions || []).find((t) => t.task_level === taskLevel);
+      if (updated?.status === 'AUTO_APPROVED') {
+        setBanner({
+          type: 'success',
+          text: `Task ${taskLevel} Auto-Approved! ${updated.verification_reason || ''}`,
+        });
+      } else if (updated?.status === 'CHANGES_REQUESTED') {
+        setBanner({
+          type: 'error',
+          text: `Task ${taskLevel} — Changes Requested: ${updated.verification_reason || 'Please check your link and resubmit.'}`,
+        });
+      } else {
+        setBanner({
+          type: 'success',
+          text: `Task ${taskLevel} submitted! ${updated?.verification_reason || 'Queued for review.'}`,
+        });
+      }
+      return true;
+    } catch (err) {
+      setBanner({ type: 'error', text: extractErrorMessage(err) });
+      return false;
+    } finally {
+      setSubmittingTaskLevel(null);
     }
   };
 
@@ -672,41 +710,53 @@ export default function WorkspacePage() {
                 </button>
 
                 {activeEnrollment.status === 'approved' && activeEnrollment.certificate_id ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadCertificate(activeEnrollment)}
-                      disabled={downloadingKey === `cert-${activeEnrollment.id}`}
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#10B981] hover:bg-[#059669] disabled:opacity-70 text-[#0A0A0A] px-5 py-3 text-sm font-extrabold transition shadow-md"
-                    >
-                      {downloadingKey === `cert-${activeEnrollment.id}` ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Award className="h-4 w-4" />
-                      )}
-                      Download Certificate PDF
-                    </button>
-                    <a
-                      href={buildLinkedInAddCertUrl({
-                        domainTitle: activeEnrollment.domain.title,
-                        certId: activeEnrollment.certificate_id,
-                        issueDateStr: activeEnrollment.certificate_issued_at,
-                      })}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white px-4 py-3 text-sm font-bold transition shadow-md"
-                    >
-                      <Linkedin className="h-4 w-4" />
-                      Add to LinkedIn Profile
-                    </a>
-                    <Link
-                      to={`/verify?id=${encodeURIComponent(activeEnrollment.certificate_id)}`}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 px-4 py-3 text-sm font-semibold transition"
-                    >
-                      <ShieldCheck className="h-4 w-4" />
-                      Verify Online
-                    </Link>
-                  </>
+                  activeEnrollment.certificate_unlocked !== false ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadCertificate(activeEnrollment)}
+                        disabled={downloadingKey === `cert-${activeEnrollment.id}`}
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-[#10B981] hover:bg-[#059669] disabled:opacity-70 text-[#0A0A0A] px-5 py-3 text-sm font-extrabold transition shadow-md"
+                      >
+                        {downloadingKey === `cert-${activeEnrollment.id}` ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Award className="h-4 w-4" />
+                        )}
+                        Download Certificate PDF
+                      </button>
+                      <a
+                        href={buildLinkedInAddCertUrl({
+                          domainTitle: activeEnrollment.domain.title,
+                          certId: activeEnrollment.certificate_id,
+                          issueDateStr: activeEnrollment.certificate_issued_at,
+                        })}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white px-4 py-3 text-sm font-bold transition shadow-md"
+                      >
+                        <Linkedin className="h-4 w-4" />
+                        Add to LinkedIn Profile
+                      </a>
+                      <Link
+                        to={`/verify?id=${encodeURIComponent(activeEnrollment.certificate_id)}`}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 px-4 py-3 text-sm font-semibold transition"
+                      >
+                        <ShieldCheck className="h-4 w-4" />
+                        Verify Online
+                      </Link>
+                    </>
+                  ) : (
+                    <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200">
+                      <Lock className="h-4 w-4 text-amber-400 shrink-0" />
+                      <span>
+                        Locked - ₹{activeEnrollment.certificate_price} required to unlock certificate
+                      </span>
+                      <span className="rounded-full bg-amber-400/20 border border-amber-300/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-200">
+                        {activeEnrollment.payment_status || 'PENDING'}
+                      </span>
+                    </div>
+                  )
                 ) : (
                   <div className="inline-flex items-center justify-center gap-2 rounded-full border border-neutral-700 bg-neutral-900/70 px-4 py-3 text-xs font-semibold text-neutral-400">
                     <Award className="h-4 w-4" />
@@ -924,236 +974,100 @@ export default function WorkspacePage() {
             </div>
           )}
 
-          {/* Main 2-column Workspace: 5 Tasks (left) + Submission Form (right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Assigned 5 Tasks */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-xl font-display font-bold text-[#0A0A0A]">
+          {/* Main Structured 5-Task Submission Section */}
+          <div className="space-y-5">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h3 className="text-xl font-display font-bold text-[#0B1120]">
                     5 Assigned Milestone Tasks
                   </h3>
-                  <p className="text-sm text-neutral-600 mt-0.5">
-                    {tasksUnlocked
-                      ? 'Complete Task 1 through Task 5 and submit your GitHub & live demo proof.'
-                      : 'Upload your LinkedIn post screenshot above to unlock all 5 tasks.'}
-                  </p>
-                </div>
-                {tasksUnlocked ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700 shrink-0">
-                    <Unlock className="h-3.5 w-3.5" />
-                    Unlocked
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 border border-neutral-300 px-3 py-1 text-xs font-bold text-neutral-600 shrink-0">
-                    <Lock className="h-3.5 w-3.5" />
-                    Locked
-                  </span>
-                )}
-              </div>
-
-              {activeEnrollment.domain.tasks.map((task) => (
-                <div
-                  key={task.id}
-                  className={`relative rounded-2xl border p-6 transition ${
-                    tasksUnlocked
-                      ? 'bg-white border-neutral-200 shadow-sm space-y-3'
-                      : 'bg-neutral-50 border-neutral-200 overflow-hidden'
-                  }`}
-                >
-                  <div className={tasksUnlocked ? 'space-y-3' : 'blur-[3px] select-none opacity-55 space-y-2.5'}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] text-[#10B981] px-3 py-1 text-xs font-extrabold">
-                        Task {task.level}
-                        {task.level === 5 && ' · Capstone'}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500">
-                        <Clock className="h-3.5 w-3.5" />
-                        Est. {task.estimated_hours} hrs
-                      </span>
-                    </div>
-                    <h4 className="text-lg font-display font-bold text-[#0A0A0A]">{task.title}</h4>
-                    <p className="text-sm text-neutral-600 leading-relaxed">{task.description}</p>
-                    <div className="rounded-xl bg-neutral-50 border border-neutral-200/80 px-4 py-3">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
-                        Deliverables
-                      </p>
-                      <p className="text-xs text-neutral-700 leading-relaxed">
-                        {task.deliverables}
-                      </p>
-                    </div>
-                  </div>
-
-                  {!tasksUnlocked && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-white/40 backdrop-blur-[1px]">
-                      <div className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] text-white px-4 py-2 text-xs font-bold shadow-lg">
-                        <Lock className="h-3.5 w-3.5 text-[#10B981]" />
-                        Task {task.level} Locked — Share Offer Letter on LinkedIn
-                      </div>
-                    </div>
+                  {tasksUnlocked ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700 shrink-0">
+                      <Unlock className="h-3.5 w-3.5" />
+                      Unlocked
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 border border-neutral-300 px-3 py-1 text-xs font-bold text-neutral-600 shrink-0">
+                      <Lock className="h-3.5 w-3.5" />
+                      Locked
+                    </span>
                   )}
                 </div>
-              ))}
+                <p className="text-sm text-neutral-600 mt-1">
+                  {tasksUnlocked
+                    ? 'Submit each task with your GitHub Repo URL. Public, non-empty, unique repositories are auto-approved instantly!'
+                    : 'Upload your LinkedIn post screenshot above to unlock all 5 tasks.'}
+                </p>
+              </div>
+
+              {tasksUnlocked && (
+                <div className="sm:w-64 shrink-0 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-bold text-[#0B1120]">
+                    <span>Progress</span>
+                    <span className="text-emerald-700 tabular-nums">
+                      {activeEnrollment.verified_tasks_count || 0} / 5 Verified
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-500"
+                      style={{
+                        width: `${Math.min(100, ((activeEnrollment.verified_tasks_count || 0) / 5) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3 text-[11px] text-slate-500">
+                    <span>{activeEnrollment.submitted_tasks_count || 0} submitted</span>
+                    {(activeEnrollment.changes_requested_count || 0) > 0 && (
+                      <span className="font-bold text-rose-600">
+                        {activeEnrollment.changes_requested_count} changes requested
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Proof Submission Form */}
-            <div className="lg:col-span-5 lg:sticky lg:top-24">
-              <div className="bg-white border border-neutral-200 rounded-3xl p-6 sm:p-7 shadow-card">
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <h3 className="text-xl font-display font-bold text-[#0A0A0A]">Task Submission</h3>
-                  <StatusBadge status={activeEnrollment.status} compact />
+            {activeEnrollment.status === 'approved' && activeEnrollment.certificate_id && activeEnrollment.certificate_unlocked === false && (
+              <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                    <Lock className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="font-display font-bold text-amber-950 text-sm">
+                      Locked - ₹{activeEnrollment.certificate_price} required to unlock certificate
+                    </p>
+                    <p className="text-xs text-amber-800 mt-0.5">
+                      Your internship tasks are approved and Certificate ID{' '}
+                      <span className="font-mono font-bold">{activeEnrollment.certificate_id}</span> is
+                      reserved. Payment status:{' '}
+                      <span className="font-bold uppercase">{activeEnrollment.payment_status}</span>.
+                      Your Offer Letter PDF remains completely free!
+                    </p>
+                  </div>
                 </div>
-                <p className="text-sm text-neutral-600">
-                  Submit your GitHub &amp; demo proof URLs once your 5 tasks are ready.
-                </p>
-
-                {!tasksUnlocked ? (
-                  <div className="mt-6 rounded-2xl bg-neutral-50 border border-neutral-200 p-6 text-center space-y-2">
-                    <div className="mx-auto h-11 w-11 rounded-xl bg-[#0A0A0A] text-[#10B981] flex items-center justify-center">
-                      <Lock className="h-5 w-5" />
-                    </div>
-                    <p className="font-display font-bold text-sm text-[#0A0A0A]">
-                      Submission Locked
-                    </p>
-                    <p className="text-xs text-neutral-600 leading-relaxed">
-                      Upload your LinkedIn post screenshot in Step 1 above to unlock all 5 tasks and
-                      enable project submission.
-                    </p>
-                  </div>
-                ) : activeEnrollment.status === 'approved' ? (
-                  <div className="mt-6 space-y-4">
-                    <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 text-center">
-                      <div className="mx-auto mb-3 h-12 w-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center">
-                        <Award className="h-6 w-6" />
-                      </div>
-                      <h4 className="font-display font-bold text-emerald-900">
-                        Internship Approved &amp; Certified!
-                      </h4>
-                      <p className="mt-1 text-xs text-emerald-700 leading-relaxed">
-                        Your verified certificate{' '}
-                        <span className="font-mono font-bold">
-                          {activeEnrollment.certificate_id}
-                        </span>{' '}
-                        is live and publicly verifiable.
-                      </p>
-                    </div>
-
-                    {activeEnrollment.latest_submission && (
-                      <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-4 space-y-2.5 text-xs">
-                        <p className="font-bold uppercase tracking-wider text-neutral-500">
-                          Approved Submission Links
-                        </p>
-                        <a
-                          href={activeEnrollment.latest_submission.github_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-center justify-between gap-2 rounded-lg bg-white border border-neutral-200 px-3 py-2 font-semibold text-[#0A0A0A] hover:border-[#0A0A0A] transition"
-                        >
-                          <span className="inline-flex items-center gap-2 truncate">
-                            <Github className="h-4 w-4 shrink-0" />
-                            GitHub Repository
-                          </span>
-                          <ExternalLink className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
-                        </a>
-                        <a
-                          href={activeEnrollment.latest_submission.demo_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-center justify-between gap-2 rounded-lg bg-white border border-neutral-200 px-3 py-2 font-semibold text-[#0A0A0A] hover:border-[#0A0A0A] transition"
-                        >
-                          <span className="inline-flex items-center gap-2 truncate">
-                            <ExternalLink className="h-4 w-4 shrink-0 text-blue-600" />
-                            Live Demo / Drive Link
-                          </span>
-                          <ExternalLink className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmitProof} className="mt-6 space-y-4">
-                    <div>
-                      <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">
-                        GitHub Repo URL <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        type="url"
-                        required
-                        value={submissionForm.github_url}
-                        onChange={(e) =>
-                          setSubmissionForm((prev) => ({ ...prev, github_url: e.target.value }))
-                        }
-                        placeholder="https://github.com/username/project-repo"
-                        className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#10B981]/50"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">
-                        Live Demo / Drive URL <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        type="url"
-                        required
-                        value={submissionForm.demo_url}
-                        onChange={(e) =>
-                          setSubmissionForm((prev) => ({ ...prev, demo_url: e.target.value }))
-                        }
-                        placeholder="https://your-demo.vercel.app or Drive link"
-                        className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#10B981]/50"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">
-                        Short Notes (Optional)
-                      </label>
-                      <textarea
-                        rows={4}
-                        value={submissionForm.notes}
-                        onChange={(e) =>
-                          setSubmissionForm((prev) => ({ ...prev, notes: e.target.value }))
-                        }
-                        placeholder="Summarize your 5 completed tasks, tech stack, and anything reviewers should check..."
-                        className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#10B981]/50 resize-none"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={submittingProof}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#10B981] hover:bg-[#059669] disabled:opacity-60 px-5 py-3 text-sm font-extrabold text-[#0A0A0A] shadow-sm transition"
-                    >
-                      {submittingProof ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          Submitting Proof...
-                        </>
-                      ) : (
-                        <>
-                          <Send className="h-4 w-4" />
-                          {activeEnrollment.status === 'rejected'
-                            ? 'Resubmit Task Proof'
-                            : activeEnrollment.status === 'submitted'
-                              ? 'Update Submission Links'
-                              : 'Submit Proof for Review'}
-                        </>
-                      )}
-                    </button>
-
-                    {activeEnrollment.latest_submission && (
-                      <p className="text-[11px] text-neutral-500 text-center">
-                        Last submitted:{' '}
-                        {new Date(
-                          activeEnrollment.latest_submission.submitted_at
-                        ).toLocaleString('en-IN')}
-                        {activeEnrollment.submission_count > 1 &&
-                          ` • Revision #${activeEnrollment.submission_count}`}
-                      </p>
-                    )}
-                  </form>
-                )}
               </div>
+            )}
+
+            <div className="space-y-4">
+              {activeEnrollment.domain.tasks.map((task) => {
+                const taskSub = (activeEnrollment.task_submissions || []).find(
+                  (t) => t.task_level === task.level
+                );
+                return (
+                  <TaskSubmissionCard
+                    key={task.id}
+                    task={task}
+                    submission={taskSub}
+                    tasksUnlocked={tasksUnlocked}
+                    enrollmentApproved={activeEnrollment.status === 'approved'}
+                    submitting={submittingTaskLevel === task.level}
+                    onSubmitTask={handleSubmitSingleTask}
+                  />
+                );
+              })}
             </div>
           </div>
         </div>
