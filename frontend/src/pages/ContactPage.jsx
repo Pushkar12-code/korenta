@@ -26,14 +26,14 @@ const LEADERSHIP = [
   {
     initials: 'PK',
     name: 'Pushkar Kumar',
-    role: 'Founder, CodeMint Technologies',
+    role: 'Founder, Korenta Technologies',
     note: 'Engineering, task tracks & technical mentorship',
     gradient: 'from-emerald-500 to-teal-500',
   },
   {
     initials: 'MF',
     name: 'Meraj Fathima',
-    role: 'CEO, CodeMint Technologies',
+    role: 'CEO, Korenta Technologies',
     note: 'Operations, cohorts, verification & partnerships',
     gradient: 'from-cyan-500 to-sky-500',
   },
@@ -85,7 +85,7 @@ export default function ContactPage() {
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 text-center space-y-4">
           <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1 text-xs font-semibold text-emerald-700">
             <ShieldCheck className="h-3.5 w-3.5" />
-            CodeMint Technologies • Support Desk
+            Korenta Technologies • Support Desk
           </div>
           <h1 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-[#0B1120]">
             Contact <span className="text-mint-gradient">our team.</span>
@@ -107,7 +107,7 @@ export default function ContactPage() {
                 Leadership
               </p>
               <h2 className="mt-1 text-lg font-display font-bold text-[#0B1120]">
-                CodeMint Technologies
+                Korenta Technologies
               </h2>
             </div>
 
@@ -145,10 +145,10 @@ export default function ContactPage() {
                     Email
                   </p>
                   <a
-                    href="mailto:support@codemint.in"
+                    href="mailto:hello@korenta.in"
                     className="font-semibold text-white hover:text-emerald-400 transition"
                   >
-                    support@codemint.in
+                    hello@korenta.in
                   </a>
                 </div>
               </li>

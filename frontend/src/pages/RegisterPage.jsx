@@ -130,7 +130,7 @@ export default function RegisterPage() {
     try {
       await downloadPdf(
         `/api/enrollments/${result.enrollment.id}/offer-letter`,
-        `CodeMint_Offer_Letter_${result.enrollment.enrollment_id}.pdf`
+        `Korenta_Offer_Letter_${result.enrollment.enrollment_id}.pdf`
       );
     } catch (err) {
       setError(extractErrorMessage(err, 'Could not download Offer Letter PDF.'));
@@ -250,7 +250,7 @@ export default function RegisterPage() {
         <div className="text-center mb-8 space-y-3">
           <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700">
             <BadgeCheck className="h-4 w-4 text-emerald-600" />
-            Instant Auto-Approval · MSME Registered
+            Instant Auto-Approval · Official Offer Letter
           </div>
           {referralFromUrl && (
             <div className="inline-flex items-center gap-2 ml-2 rounded-full bg-[#0B1120] text-emerald-400 px-3.5 py-1.5 text-xs font-mono font-bold">
@@ -262,7 +262,7 @@ export default function RegisterPage() {
           </h1>
           <p className="text-sm sm:text-base text-neutral-600 max-w-xl mx-auto">
             Complete your details once to auto-enroll, receive your confirmation email, and
-            instantly download your <strong>CodeMint Technologies Offer Letter PDF</strong>.
+            instantly download your <strong>Korenta Technologies Offer Letter PDF</strong>.
           </p>
           <p className="text-xs text-neutral-500">
             Already applied?{' '}
@@ -519,7 +519,7 @@ export default function RegisterPage() {
 
               <div className="sm:col-span-2">
                 <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">
-                  How did you hear about CodeMint? <span className="text-rose-500">*</span>
+                  How did you hear about Korenta? <span className="text-rose-500">*</span>
                 </label>
                 <select
                   required

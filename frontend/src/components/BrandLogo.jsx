@@ -19,8 +19,8 @@ export default function BrandLogo({ dark = false, showTagline = false, showLegal
       </div>
       <div className="flex flex-col leading-none">
         <span className={`font-display font-extrabold tracking-tight ${textClass}`}>
-          <span className={dark ? 'text-white' : 'text-[#0B1120]'}>Code</span>
-          <span className={dark ? 'text-emerald-400' : 'text-emerald-600'}>Mint</span>
+          <span className={dark ? 'text-white' : 'text-[#0B1120]'}>Koren</span>
+          <span className={dark ? 'text-emerald-400' : 'text-emerald-600'}>ta</span>
           {showLegal && (
             <span
               className={`ml-1.5 text-[10px] font-bold uppercase tracking-widest align-middle ${
@@ -37,7 +37,7 @@ export default function BrandLogo({ dark = false, showTagline = false, showLegal
               dark ? 'text-slate-400' : 'text-slate-500'
             }`}
           >
-            Build Real Skills. Mint Your Proof.
+            Build Real Skills. Prove Your Work.
           </span>
         )}
       </div>

@@ -11,7 +11,7 @@ export default function ProtectedRoute({ children, requireAdmin = false }) {
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="flex items-center gap-3 text-slate-600 font-medium">
           <Loader2 className="h-5 w-5 animate-spin text-electric" />
-          Loading CodeMint...
+          Loading Korenta...
         </div>
       </div>
     );
@@ -36,7 +36,7 @@ export default function ProtectedRoute({ children, requireAdmin = false }) {
           </div>
           <h2 className="text-xl font-bold text-navy">Admin Access Required</h2>
           <p className="mt-2 text-sm text-slate-600">
-            This page is restricted to CodeMint Technologies Founder &amp; CEO / Administrator accounts.
+            This page is restricted to Korenta Technologies Founder &amp; CEO / Administrator accounts.
           </p>
           <div className="mt-6 flex items-center justify-center gap-3">
             <Link

@@ -31,7 +31,7 @@ export default function WhatsAppButton() {
       href={channelUrl}
       target="_blank"
       rel="noreferrer"
-      title="Join CodeMint WhatsApp Channel"
+      title="Join Korenta WhatsApp Channel"
       className="no-print fixed bottom-5 right-5 z-40 group inline-flex items-center gap-2 rounded-full bg-[#059669] hover:bg-[#047857] text-white px-4 py-3 shadow-[0_14px_30px_-10px_rgba(5,150,105,0.65)] hover:-translate-y-0.5 transition-all"
     >
       <MessageCircle className="h-5 w-5 shrink-0" />

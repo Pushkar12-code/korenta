@@ -58,11 +58,11 @@ const MARQUEE_PILLS = [
 ];
 
 const TERMINAL_MARQUEE = [
-  '$ codemint apply --domain full-stack --duration 3mo',
-  '✓ auto-approved → CM-OL-2026-0004.pdf generated',
+  '$ korenta apply --domain full-stack --duration 3mo',
+  '✓ auto-approved → KR-OL-2026-0004.pdf generated',
   '✓ linkedin proof uploaded → 5 tasks unlocked',
   '$ git push origin capstone-project',
-  '✓ review passed → CM-2026-0001 verified',
+  '✓ review passed → KR-2026-0001 verified',
   '★ goodies eligibility unlocked',
 ];
 
@@ -81,7 +81,7 @@ const VALUE_HIGHLIGHTS = [
   },
   {
     title: 'Verified Certificate + ID',
-    subtitle: 'Instant public CM-2026 verification',
+    subtitle: 'Instant public KR-2026 verification',
     icon: ShieldCheck,
     iconBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
@@ -137,8 +137,8 @@ const PREVIEW_TASKS = [
 
 const FAQ_ITEMS = [
   {
-    q: 'What is included in a CodeMint virtual internship?',
-    a: 'Every track includes an instant dual-signed Offer Letter PDF, real-world GitHub milestone tasks (5 core tasks for 1-Month, 5 core + 1 Capstone for 3-Month), automated and mentor review, a public portfolio page, and a verifiable CM-2026 Certificate ID.',
+    q: 'What is included in a Korenta virtual internship?',
+    a: 'Every track includes an instant dual-signed Offer Letter PDF, real-world GitHub milestone tasks (5 core tasks for 1-Month, 5 core + 1 Capstone for 3-Month), automated and mentor review, a public portfolio page, and a verifiable KR-2026 Certificate ID.',
   },
   {
     q: 'How do students log in after applying?',
@@ -149,12 +149,12 @@ const FAQ_ITEMS = [
     a: 'Sharing your milestone builds your public engineering profile and unlocks all 5 milestone tasks immediately after uploading your screenshot.',
   },
   {
-    q: 'How do interns qualify for the CodeMint Goodies Kit?',
-    a: 'Top performers who complete all 5 tasks with clean code, live deployments, solid documentation, and consistency are shortlisted for the exclusive CodeMint Goodies Kit plus a signed Letter of Recommendation.',
+    q: 'How do interns qualify for the Korenta Goodies Kit?',
+    a: 'Top performers who complete all 5 tasks with clean code, live deployments, solid documentation, and consistency are shortlisted for the exclusive Korenta Goodies Kit plus a signed Letter of Recommendation.',
   },
   {
     q: 'How do recruiters verify my certificate?',
-    a: 'Every approved certificate is assigned a unique ID (CM-2026-XXXX). Anyone can visit /verify to confirm student name, college, domain, duration, dates, and authentic status 24/7.',
+    a: 'Every approved certificate is assigned a unique ID (KR-2026-XXXX). Anyone can visit /verify to confirm student name, college, domain, duration, dates, and authentic status 24/7.',
   },
 ];
 
@@ -238,7 +238,7 @@ export default function LandingPage() {
             <div className="leading-tight">
               <p className="text-xs font-extrabold text-[#0B1120]">Offer Letter Ready</p>
               <p className="text-[11px] font-medium text-slate-500 mt-0.5">
-                CM-OL-2026 · Auto-approved
+                KR-OL-2026 · Auto-approved
               </p>
             </div>
           </div>
@@ -295,7 +295,7 @@ export default function LandingPage() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              CodeMint Technologies • MSME Registered • Cohort Live
+              Korenta Technologies • Virtual Internships • Cohort Live
             </div>
 
             <h1 className="hero-enter hero-enter-2 font-display text-[38px] sm:text-[52px] lg:text-[60px] font-extrabold tracking-[-0.045em] leading-[1.03] text-[#0B1120]">
@@ -341,7 +341,7 @@ export default function LandingPage() {
 
                 <div className="hidden md:flex items-center gap-2 rounded-md bg-[#0B1120] border border-slate-800 px-3 py-1 text-[11px] font-mono text-slate-400 min-w-0">
                   <Lock className="h-3 w-3 text-emerald-400 shrink-0" />
-                  <span className="truncate">app.codemint.in/workspace</span>
+                  <span className="truncate">app.korenta.in/workspace</span>
                 </div>
 
                 <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 border border-emerald-500/35 px-3 py-1 text-[10px] sm:text-[11px] font-bold text-emerald-300 shrink-0 whitespace-nowrap">
@@ -392,20 +392,20 @@ export default function LandingPage() {
                     <div className="md:col-span-7 bg-white text-[#0B1120] rounded-xl p-5 border border-slate-200 shadow-lg space-y-2.5">
                       <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
                         <span className="font-display font-extrabold text-xs">
-                          Code<span className="text-emerald-600">Mint</span>{' '}
+                          Koren<span className="text-emerald-600">ta</span>{' '}
                           <span className="text-slate-400 font-semibold">TECHNOLOGIES</span>
                         </span>
                         <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                          MSME Registered
+                          Verified Track
                         </span>
                       </div>
                       <p className="text-xs font-extrabold tracking-wide text-[#0B1120]">
                         INTERNSHIP OFFER LETTER ·{' '}
-                        <span className="font-mono text-emerald-700">CM-OL-2026-0004</span>
+                        <span className="font-mono text-emerald-700">KR-OL-2026-0004</span>
                       </p>
                       <p className="text-xs text-slate-600 leading-relaxed">
                         Congratulations! You have been selected as a{' '}
-                        <strong>Full Stack Development Intern</strong> at CodeMint Technologies.
+                        <strong>Full Stack Development Intern</strong> at Korenta Technologies.
                         Top performers qualify for our exclusive <strong>Goodies Kit</strong> &amp;{' '}
                         <strong>Letter of Recommendation</strong>.
                       </p>
@@ -443,9 +443,9 @@ export default function LandingPage() {
                       <div className="rounded-xl bg-[#0F172A] border border-slate-700 p-4 font-mono text-xs text-slate-300 leading-relaxed">
                         &quot;Excited to start my{' '}
                         <span className="text-emerald-400">Full Stack Internship</span> at{' '}
-                        <strong className="text-white">@CodeMint Technologies</strong>! Shipping 5
+                        <strong className="text-white">@Korenta Technologies</strong>! Shipping 5
                         real-world projects in public.{' '}
-                        <span className="text-cyan-400">#CodeMint #BuildInPublic</span>&quot;
+                        <span className="text-cyan-400">#Korenta #BuildInPublic</span>&quot;
                       </div>
                       <div className="flex items-center justify-between rounded-xl bg-emerald-500/10 border border-emerald-500/35 px-4 py-3 text-xs">
                         <span className="text-emerald-300 font-semibold inline-flex items-center gap-2">
@@ -549,7 +549,7 @@ export default function LandingPage() {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-                            CodeMint Technologies · Verified
+                            Korenta Technologies · Verified
                           </p>
                           <p className="mt-1 font-display text-lg font-extrabold text-white">
                             Certificate of Completion
@@ -559,7 +559,7 @@ export default function LandingPage() {
                           </p>
                         </div>
                         <span className="font-mono text-xs font-bold bg-[#0B1120] border border-emerald-400/40 text-emerald-300 px-2.5 py-1 rounded-full shrink-0">
-                          CM-2026-0001
+                          KR-2026-0001
                         </span>
                       </div>
                       <div className="pt-3 border-t border-slate-700/80 flex flex-wrap gap-2 text-[11px] font-bold">
@@ -579,7 +579,7 @@ export default function LandingPage() {
                         Step 4 of 4 · 100%
                       </p>
                       <h3 className="text-xl font-display font-bold text-white">
-                        Mint Proof &amp; Share Instantly
+                        Earn Proof &amp; Share Instantly
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                         Get your dual-signed PDF Certificate, public `/u/your-name` portfolio, and
@@ -811,7 +811,7 @@ export default function LandingPage() {
                 Credentials built to stand out to recruiters.
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Every Offer Letter and Certificate issued by CodeMint Technologies features dual
+                Every Offer Letter and Certificate issued by Korenta Technologies features dual
                 executive signatures and a permanent public verification ID recruiters can confirm
                 in seconds.
               </p>
@@ -830,15 +830,15 @@ export default function LandingPage() {
                 </li>
                 <li className="flex items-center gap-2.5">
                   <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600 shrink-0" />
-                  MSME Registered (Udyam) corporate letterhead
+                  Official Korenta Technologies corporate letterhead
                 </li>
               </ul>
 
               <Link
-                to="/verify?id=CM-2026-0001"
+                to="/verify?id=KR-2026-0001"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#0B1120] hover:bg-[#059669] text-white px-5 py-2.5 text-xs font-bold hover:-translate-y-0.5 transition"
               >
-                Inspect Live Sample (CM-2026-0001)
+                Inspect Live Sample (KR-2026-0001)
                 <ExternalLink className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -853,7 +853,7 @@ export default function LandingPage() {
                     <div>
                       <p className="text-sm font-bold text-[#0B1120]">Aarav Mehta</p>
                       <p className="text-[11px] text-slate-500">
-                        CS Undergrad • Web Dev Intern @ CodeMint Technologies
+                        CS Undergrad • Web Dev Intern @ Korenta Technologies
                       </p>
                     </div>
                   </div>
@@ -866,11 +866,11 @@ export default function LandingPage() {
                   <p>
                     Thrilled to earn my Verified Certificate in{' '}
                     <strong>Web Development (Frontend)</strong> from{' '}
-                    <strong>CodeMint Technologies</strong> after completing all 5 hands-on project
+                    <strong>Korenta Technologies</strong> after completing all 5 hands-on project
                     tasks!
                   </p>
                   <p className="text-[#0A66C2] font-medium">
-                    #CodeMint #CodeMintTechnologies #VirtualInternship #BuildInPublic
+                    #Korenta #KorentaTechnologies #VirtualInternship #BuildInPublic
                   </p>
                 </div>
 
@@ -879,7 +879,7 @@ export default function LandingPage() {
                   <div className="relative flex items-start justify-between gap-4">
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-                        CodeMint Technologies · Verified Credential
+                        Korenta Technologies · Verified Credential
                       </p>
                       <p className="mt-2 font-display text-lg sm:text-xl font-extrabold">
                         Certificate of Completion
@@ -895,7 +895,7 @@ export default function LandingPage() {
                   </div>
                   <div className="relative mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px]">
                     <span className="text-slate-400">Dual-signed: Founder &amp; CEO</span>
-                    <span className="font-mono font-bold text-emerald-400">CM-2026-0001</span>
+                    <span className="font-mono font-bold text-emerald-400">KR-2026-0001</span>
                   </div>
                 </div>
 
@@ -973,10 +973,10 @@ export default function LandingPage() {
               <div className="flex items-start gap-3 rounded-xl bg-slate-50 border border-slate-200 p-4">
                 <BadgeCheck className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-[#0B1120]">MSME Registered (Udyam)</p>
+                  <p className="text-sm font-bold text-[#0B1120]">Official Corporate Letterhead</p>
                   <p className="text-xs text-slate-600 mt-0.5">
                     Official letterhead on every Offer Letter (
-                    <span className="font-mono font-semibold text-[#0B1120]">CM-OL-2026-XXXX</span>).
+                    <span className="font-mono font-semibold text-[#0B1120]">KR-OL-2026-XXXX</span>).
                   </p>
                 </div>
               </div>
@@ -1049,10 +1049,10 @@ export default function LandingPage() {
           />
           <div className="relative max-w-xl">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-emerald-400">
-              CodeMint Technologies · MSME Registered
+              Korenta Technologies · Verified Proof
             </span>
             <h2 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold tracking-tight">
-              Ship real code. Mint your proof today.
+              Ship real code. Prove your work today.
             </h2>
             <p className="mt-2 text-sm sm:text-base text-slate-300">
               Apply in 60 seconds, get instant auto-approval, and receive your dual-signed Offer

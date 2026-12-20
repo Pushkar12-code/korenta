@@ -436,7 +436,7 @@ class CertificateVerifyOut(BaseModel):
     end_date: date
     issue_date: date
     status: str
-    issuer: str = "CodeMint Technologies"
+    issuer: str = "Korenta Technologies"
 
 
 # --- Contact Messages ---

@@ -12,12 +12,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-const MSME_NUMBER = import.meta.env.VITE_MSME_NUMBER || 'UDYAM-XX-00-0000000';
 
 const PILLARS = [
   {
-    title: 'MSME Registered (Udyam)',
-    desc: `CodeMint Technologies operates under MSME registration (${MSME_NUMBER}). Every Offer Letter and Certificate carries our official corporate letterhead and dual executive signatures.`,
+    title: 'Official Virtual Internship',
+    desc: 'Every Korenta Technologies Offer Letter and Certificate carries our official corporate letterhead, unique reference ID, and dual executive signatures.',
     icon: BadgeCheck,
   },
   {
@@ -32,12 +31,12 @@ const PILLARS = [
   },
   {
     title: 'Public 24/7 Certificate Verification',
-    desc: 'Every approved credential receives a permanent unique ID (e.g., CM-2026-0001). Recruiters, colleges, and HR teams can confirm authenticity anytime on /verify.',
+    desc: 'Every approved credential receives a permanent unique ID (e.g., KR-2026-0001). Recruiters, colleges, and HR teams can confirm authenticity anytime on /verify.',
     icon: ShieldCheck,
   },
   {
     title: 'Dual Executive Signatures',
-    desc: 'All official documents are issued and co-signed by Founder Pushkar Kumar and CEO Meraj Fathima with clean traceability via unique Reference IDs (CM-OL-2026-XXXX).',
+    desc: 'All official documents are issued and co-signed by Founder Pushkar Kumar and CEO Meraj Fathima with clean traceability via unique Reference IDs (KR-OL-2026-XXXX).',
     icon: FileSignature,
   },
   {
@@ -62,10 +61,10 @@ export default function GenuinePage() {
             Transparency &amp; Trust Report
           </div>
           <h1 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-[#0B1120]">
-            Is CodeMint <span className="text-mint-gradient">genuine?</span>
+            Is Korenta <span className="text-mint-gradient">genuine?</span>
           </h1>
           <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            A clear, honest breakdown of how CodeMint Technologies works, how tasks are reviewed,
+            A clear, honest breakdown of how Korenta Technologies works, how tasks are reviewed,
             and how recruiters verify every certificate we issue.
           </p>
         </div>
@@ -98,7 +97,7 @@ export default function GenuinePage() {
             Honest Expectations
           </div>
           <h2 className="text-2xl font-display font-extrabold text-[#0B1120]">
-            What CodeMint is — and isn&apos;t
+            What Korenta is — and isn&apos;t
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
             <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-5 space-y-2.5">
@@ -145,16 +144,16 @@ export default function GenuinePage() {
               Test our live Certificate Verification Registry.
             </h3>
             <p className="text-sm text-slate-300">
-              Verify sample certificate <span className="font-mono text-emerald-400">CM-2026-0001</span>{' '}
-              or reach out directly if you have any questions about CodeMint Technologies.
+              Verify sample certificate <span className="font-mono text-emerald-400">KR-2026-0001</span>{' '}
+              or reach out directly if you have any questions about Korenta Technologies.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link
-              to="/verify?id=CM-2026-0001"
+              to="/verify?id=KR-2026-0001"
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-3 text-sm font-bold text-[#0B1120] transition"
             >
-              Verify CM-2026-0001
+              Verify KR-2026-0001
               <ExternalLink className="h-4 w-4" />
             </Link>
             <Link

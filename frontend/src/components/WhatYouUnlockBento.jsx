@@ -69,7 +69,7 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
                 <p className="mt-2 text-sm text-slate-300 leading-relaxed">
                   Zero waiting queue. The second you apply, download an executive 3-paragraph
                   corporate Offer Letter with unique ID{' '}
-                  <span className="font-mono text-emerald-400">CM-OL-2026-XXXX</span>.
+                  <span className="font-mono text-emerald-400">KR-OL-2026-XXXX</span>.
                 </p>
               </div>
             </div>
@@ -132,7 +132,7 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
               </div>
             </div>
             <div className="mt-5 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 font-mono text-xs text-emerald-400 truncate">
-              codemint.in/u/your-name
+              korenta.in/u/your-name
             </div>
           </div>
 
@@ -193,7 +193,7 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
               </div>
             </div>
             <div className="mt-5 flex items-center justify-between text-xs">
-              <span className="font-mono font-bold text-emerald-400">CM-2026-XXXX</span>
+              <span className="font-mono font-bold text-emerald-400">KR-2026-XXXX</span>
               <span className="inline-flex items-center gap-1 text-emerald-300 font-semibold">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Verified
@@ -209,7 +209,7 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
             <span>
               <strong className="text-white">Built for real proof of work:</strong>{' '}
               Dual-signed Offer Letter, GitHub-verified milestones, public portfolio showcase, and
-              permanent CM-2026 Certificate verification.
+              permanent KR-2026 Certificate verification.
             </span>
           </div>
           <Link

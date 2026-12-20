@@ -1,4 +1,4 @@
-CodeMint Signature Assets Directory
+Korenta Signature Assets Directory
 ===================================
 
 Place your transparent-background PNG signature images here:

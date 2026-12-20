@@ -53,5 +53,5 @@ def verify_certificate(certificate_id: str, db: Session = Depends(get_db)):
         end_date=enrollment.end_date,
         issue_date=issue_date,
         status="Verified & Authentic",
-        issuer="CodeMint Technologies",
+        issuer="Korenta Technologies",
     )

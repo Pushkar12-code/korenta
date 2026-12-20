@@ -1,9 +1,9 @@
-# CodeMint — Virtual Internship Platform
+# Korenta — Virtual Internship Platform
 
-> **Build Real Skills. Mint Your Proof.**  
-> **CodeMint Technologies** — MSME Registered (Udyam) • `support@codemint.in` • `codemint.in`
+> **Build Real Skills. Prove Your Work.**  
+> **Korenta Technologies** — `hello@korenta.in` • `korenta.in`
 
-CodeMint is a full-stack virtual internship platform built with **React + Vite + Tailwind CSS** and **FastAPI + SQLAlchemy + ReportLab**. Students enroll free across **12 domains × 5 milestone tasks (60 tasks total)**, receive a corporate **Offer Letter PDF** with **Pushkar Kumar's** digital signature, complete the **LinkedIn Share Gate** to unlock tasks, submit GitHub & live demo proof, and earn a **publicly verifiable Certificate PDF** (`CM-2026-XXXX`) + **Top Performers Goodies Kit** eligibility.
+Korenta is a full-stack virtual internship platform built with **React + Vite + Tailwind CSS** and **FastAPI + SQLAlchemy + ReportLab**. Students enroll free across **12 domains × 5 milestone tasks (60 tasks total)**, receive a corporate **Offer Letter PDF** with **Pushkar Kumar's** digital signature, complete the **LinkedIn Share Gate** to unlock tasks, submit GitHub & live demo proof, and earn a **publicly verifiable Certificate PDF** (`KR-2026-XXXX`) + **Top Performers Goodies Kit** eligibility.
 
 ---
 
@@ -19,8 +19,8 @@ CodeMint is a full-stack virtual internship platform built with **React + Vite +
 
 | Role | Email | Password | Notes |
 | --- | --- | --- | --- |
-| **Admin (Founder & CEO)** | `admin@codemint.in` | `admin123` | Full access to `/admin` panel & LinkedIn screenshot review |
-| **Sample Student (Certified)** | `aarav.mehta@example.edu` | `student123` | Approved — Certificate ID: `CM-2026-0001` |
+| **Admin (Founder & CEO)** | `admin@korenta.in` | `admin123` | Full access to `/admin` panel & LinkedIn screenshot review |
+| **Sample Student (Certified)** | `aarav.mehta@example.edu` | `student123` | Approved — Certificate ID: `KR-2026-0001` |
 | **Sample Student (Pending)** | `priya.nair@example.edu` | `student123` | Submitted — ready to review in `/admin` |
 
 ---
@@ -63,7 +63,7 @@ python tests\smoke_test.py
 - Root directory: `frontend`
 - Build command: `npm run build`
 - Output directory: `dist`
-- Environment variable: `VITE_API_URL` (your Render backend URL, e.g. `https://codemint-api.onrender.com`).
+- Environment variable: `VITE_API_URL` (your Render backend URL, e.g. `https://korenta-api.onrender.com`).
 
 > Note: Render free instances use ephemeral disk storage for `/uploads`. For permanent production image storage across restarts, attach a Render Persistent Disk mounted at `/opt/render/project/src/backend/uploads` or switch upload storage to S3/Cloudinary.
 
@@ -71,4 +71,4 @@ python tests\smoke_test.py
 
 ## Support
 
-**support@codemint.in** • `codemint.in`
+**hello@korenta.in** • `korenta.in`

@@ -127,7 +127,7 @@ export default function AdminPage() {
     setActionLoadingId(row.id);
     try {
       const { data } = await api.post(`/api/admin/enrollments/${row.id}/approve-all`, {
-        feedback: 'All tasks approved! Congratulations on earning your verified CodeMint Technologies certificate.',
+        feedback: 'All tasks approved! Congratulations on earning your verified Korenta Technologies certificate.',
       });
       setBanner({
         type: 'success',

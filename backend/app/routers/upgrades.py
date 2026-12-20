@@ -42,10 +42,10 @@ UPGRADE_PLANS: dict[str, dict] = {
         "plan_key": "printed_goodies_pack",
         "plan_name": "Printed Certificate + Goodies Pack",
         "amount_inr": 399,
-        "tagline": "Laminated hardcopy credential + official CodeMint sticker pack shipped to you.",
+        "tagline": "Laminated hardcopy credential + official Korenta sticker pack shipped to you.",
         "perks": [
             "Laminated high-GSM hardcopy Certificate",
-            "Official CodeMint vinyl sticker pack",
+            "Official Korenta vinyl sticker pack",
             "Tracked courier delivery across India",
         ],
         "requires_address": True,

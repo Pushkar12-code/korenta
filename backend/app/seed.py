@@ -728,7 +728,7 @@ def _migrate_legacy_records(db: Session) -> None:
     enrollments = db.query(Enrollment).all()
     for e in enrollments:
         if e.enrollment_id and e.enrollment_id.startswith("TU-ENR-"):
-            candidate = e.enrollment_id.replace("TU-ENR-", "CM-OL-", 1)
+            candidate = e.enrollment_id.replace("TU-ENR-", "KR-OL-", 1)
             exists = (
                 db.query(Enrollment)
                 .filter(Enrollment.enrollment_id == candidate, Enrollment.id != e.id)
@@ -737,7 +737,7 @@ def _migrate_legacy_records(db: Session) -> None:
             if not exists:
                 e.enrollment_id = candidate
         if e.certificate_id and e.certificate_id.startswith("TU-"):
-            candidate = e.certificate_id.replace("TU-", "CM-", 1)
+            candidate = e.certificate_id.replace("TU-", "KR-", 1)
             exists = (
                 db.query(Enrollment)
                 .filter(Enrollment.certificate_id == candidate, Enrollment.id != e.id)
@@ -852,7 +852,7 @@ def seed_database(db: Session) -> None:
         return
 
     existing_demo_cert = (
-        db.query(Enrollment).filter(Enrollment.certificate_id == "CM-2026-0001").first()
+        db.query(Enrollment).filter(Enrollment.certificate_id == "KR-2026-0001").first()
     )
     if existing_demo_cert:
         return
@@ -880,14 +880,14 @@ def seed_database(db: Session) -> None:
 
     today = date.today()
     e1 = Enrollment(
-        enrollment_id="CM-OL-2026-0001",
+        enrollment_id="KR-OL-2026-0001",
         user_id=s1.id,
         domain_id=domain_map["web-development"].id,
         duration_days=30,
         start_date=today - timedelta(days=32),
         end_date=today - timedelta(days=2),
         status="approved",
-        certificate_id="CM-2026-0001",
+        certificate_id="KR-2026-0001",
         certificate_issued_at=datetime.now(timezone.utc) - timedelta(days=1),
         admin_feedback="Excellent responsive architecture and clean API integration. Eligible for Goodies review!",
         linkedin_shared=True,
@@ -900,8 +900,8 @@ def seed_database(db: Session) -> None:
     db.add(
         Submission(
             enrollment_id=e1.id,
-            github_url="https://github.com/aarav-mehta/codemint-frontend-showcase",
-            demo_url="https://codemint-web-demo.vercel.app",
+            github_url="https://github.com/aarav-mehta/korenta-frontend-showcase",
+            demo_url="https://korenta-web-demo.vercel.app",
             notes="Completed all 5 frontend milestone tasks including responsive landing page, React SPA, API explorer, and capstone.",
         )
     )
@@ -925,7 +925,7 @@ def seed_database(db: Session) -> None:
         db.flush()
 
     e2 = Enrollment(
-        enrollment_id="CM-OL-2026-0002",
+        enrollment_id="KR-OL-2026-0002",
         user_id=s2.id,
         domain_id=domain_map["data-science-analytics"].id,
         duration_days=30,

@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
           Admin Portal
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Restricted to CodeMint Technologies Founder &amp; CEO accounts.
+          Restricted to Korenta Technologies Founder &amp; CEO accounts.
         </p>
 
         {error && (

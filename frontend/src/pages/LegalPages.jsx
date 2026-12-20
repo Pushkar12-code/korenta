@@ -21,7 +21,7 @@ function LegalLayout({ badge, title, updated, children }) {
             {title}
           </h1>
           <p className="text-xs font-medium text-slate-500">
-            Effective Date: {updated} • CodeMint Technologies (support@codemint.in)
+            Effective Date: {updated} • Korenta Technologies (hello@korenta.in)
           </p>
 
           {/* Switcher between legal docs */}
@@ -57,10 +57,10 @@ function LegalLayout({ badge, title, updated, children }) {
               <Mail className="h-4 w-4 text-emerald-600" />
               Questions? Contact{' '}
               <a
-                href="mailto:support@codemint.in"
+                href="mailto:hello@korenta.in"
                 className="font-semibold text-emerald-700 hover:underline"
               >
-                support@codemint.in
+                hello@korenta.in
               </a>
             </span>
             <Link to="/contact" className="font-bold text-[#0B1120] hover:text-emerald-700">
@@ -90,13 +90,13 @@ export function TermsPage() {
       updated="December 2026"
     >
       <p>
-        By accessing or enrolling in a virtual internship on <strong>CodeMint Technologies</strong>{' '}
-        (<code>codemint.in</code>), you agree to the following simple and transparent terms.
+        By accessing or enrolling in a virtual internship on <strong>Korenta Technologies</strong>{' '}
+        (<code>korenta.in</code>), you agree to the following simple and transparent terms.
       </p>
 
       <Section title="1. Virtual Internship Program">
         <p>
-          CodeMint virtual internships are self-paced, unpaid, project-based learning programs
+          Korenta virtual internships are self-paced, unpaid, project-based learning programs
           available in <strong>1 Month (30 Days · 5 Core Tasks)</strong> and{' '}
           <strong>3 Months (90 Days · 5 Core + 1 Capstone)</strong> durations.
         </p>
@@ -114,14 +114,14 @@ export function TermsPage() {
       <Section title="3. LinkedIn Onboarding Task">
         <p>
           To unlock the 5 assigned milestone tasks inside your Student Workspace, interns are asked
-          to share their CodeMint Offer Letter on LinkedIn and upload a screenshot of the post.
+          to share their Korenta Offer Letter on LinkedIn and upload a screenshot of the post.
           Uploaded screenshots are reviewed solely to confirm onboarding completion.
         </p>
       </Section>
 
       <Section title="4. Certificate Issuance & Public Verification">
         <p>
-          A uniquely numbered Certificate of Completion (<code>CM-2026-XXXX</code>) is issued only
+          A uniquely numbered Certificate of Completion (<code>KR-2026-XXXX</code>) is issued only
           after our review team approves your submitted GitHub repository and live demo URLs.
           Approved certificates remain publicly verifiable on <code>/verify</code>.
         </p>
@@ -132,7 +132,7 @@ export function TermsPage() {
           Optional add-ons (such as Fast-Track 24h Review, Pro Career Bundle, or Printed Certificate
           + Goodies Pack) are strictly voluntary and never required to complete the internship or
           receive your digital certificate. Goodies Kits for top performers are awarded at
-          CodeMint Technologies&apos; discretion based on project quality and consistency.
+          Korenta Technologies&apos; discretion based on project quality and consistency.
         </p>
       </Section>
 
@@ -151,7 +151,7 @@ export function PrivacyPage() {
   return (
     <LegalLayout badge="Data Protection" title="Privacy Policy" updated="December 2026">
       <p>
-        <strong>CodeMint Technologies</strong> respects your privacy. This policy explains what
+        <strong>Korenta Technologies</strong> respects your privacy. This policy explains what
         information we collect, how we use it, and how we protect your data.
       </p>
 
@@ -195,7 +195,7 @@ export function PrivacyPage() {
       <Section title="5. Data Correction or Deletion">
         <p>
           To request corrections to your name/college details or deletion of your account data,
-          email <a href="mailto:support@codemint.in" className="text-emerald-700 font-semibold hover:underline">support@codemint.in</a>{' '}
+          email <a href="mailto:hello@korenta.in" className="text-emerald-700 font-semibold hover:underline">hello@korenta.in</a>{' '}
           from your registered email address.
         </p>
       </Section>
@@ -208,7 +208,7 @@ export function RefundPage() {
     <LegalLayout badge="Billing & Upgrades" title="Refund Policy" updated="December 2026">
       <p>
         Transparency matters to us. Please read our straightforward policy regarding program fees
-        and voluntary upgrades at <strong>CodeMint Technologies</strong>.
+        and voluntary upgrades at <strong>Korenta Technologies</strong>.
       </p>
 
       <Section title="1. Core Program & Digital Credentials">
@@ -232,7 +232,7 @@ export function RefundPage() {
         <p>
           A full refund for an optional paid upgrade is issued only if the requested service cannot
           be fulfilled due to a technical issue, payment verification error, or service outage on
-          CodeMint Technologies&apos; side (including duplicate accidental payments).
+          Korenta Technologies&apos; side (including duplicate accidental payments).
         </p>
       </Section>
 
@@ -246,8 +246,8 @@ export function RefundPage() {
 
       <Section title="5. Requesting a Refund">
         <p>
-          Email <a href="mailto:support@codemint.in" className="text-emerald-700 font-semibold hover:underline">support@codemint.in</a>{' '}
-          with your registered email, Enrollment Reference ID (<code>CM-OL-2026-XXXX</code>), and
+          Email <a href="mailto:hello@korenta.in" className="text-emerald-700 font-semibold hover:underline">hello@korenta.in</a>{' '}
+          with your registered email, Enrollment Reference ID (<code>KR-OL-2026-XXXX</code>), and
           UPI Transaction / Reference ID within 7 days of payment. Verified refunds are processed
           back to the original UPI source within 5–7 business days.
         </p>

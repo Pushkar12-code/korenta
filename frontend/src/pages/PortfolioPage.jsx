@@ -76,7 +76,7 @@ export default function PortfolioPage() {
             to="/"
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0B1120] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#059669] transition"
           >
-            Back to CodeMint
+            Back to Korenta
           </Link>
         </div>
       </div>
@@ -281,13 +281,13 @@ export default function PortfolioPage() {
           ))
         )}
 
-        {/* Built with CodeMint footer CTA */}
+        {/* Built with Korenta footer CTA */}
         <div className="pt-8">
           <div className="rounded-2xl bg-[#0B1120] border border-slate-800 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white">
             <div className="space-y-1.5">
               <BrandLogo dark size="sm" />
               <p className="text-xs text-slate-400">
-                Built with <strong className="text-white">CodeMint Technologies</strong> — Virtual
+                Built with <strong className="text-white">Korenta Technologies</strong> — Virtual
                 internships with verified proof-of-work portfolios.
               </p>
             </div>

@@ -4,8 +4,6 @@ import { BadgeCheck, Mail, MessageCircle, ExternalLink } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import api from '../api/client';
 
-// Replace via VITE_MSME_NUMBER in frontend/.env once your Udyam number is finalized
-const MSME_NUMBER = import.meta.env.VITE_MSME_NUMBER || 'UDYAM-XX-00-0000000';
 const DEFAULT_WHATSAPP =
   import.meta.env.VITE_WHATSAPP_CHANNEL_URL ||
   'https://whatsapp.com/channel/0029VbDz6lk4inosisv9RQ1P';
@@ -52,26 +50,26 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
         {/* Rich 5-Column Responsive Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-10">
-          {/* Column 1 — Brand & MSME Block */}
+          {/* Column 1 — Brand Block */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-4 pr-0 lg:pr-6">
             <BrandLogo dark showLegal size="md" />
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
               Built for practical skill proof. Operated by{' '}
-              <strong className="text-slate-200 font-semibold">CodeMint Technologies</strong>.
+              <strong className="text-slate-200 font-semibold">Korenta Technologies</strong>.
             </p>
 
             <div className="inline-flex items-center gap-2 rounded-xl bg-slate-900/90 border border-slate-800 px-3.5 py-2 text-xs text-emerald-400 font-mono">
               <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-500" />
-              <span>MSME (Udyam): {MSME_NUMBER}</span>
+              <span>Official Virtual Internship Platform</span>
             </div>
 
             <div>
               <a
-                href="mailto:support@codemint.in"
+                href="mailto:hello@korenta.in"
                 className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-emerald-400 transition"
               >
                 <Mail className="h-4 w-4 text-emerald-400 shrink-0" />
-                support@codemint.in
+                hello@korenta.in
               </a>
             </div>
           </div>
@@ -99,7 +97,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/genuine" className="hover:text-emerald-400 transition">
-                  Is CodeMint Genuine?
+                  Is Korenta Genuine?
                 </Link>
               </li>
               <li>
@@ -203,7 +201,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-6 border-t border-slate-800/90 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© 2026 CodeMint Technologies. All rights reserved.</p>
+          <p>© 2026 Korenta Technologies. All rights reserved.</p>
           <a
             href={whatsappUrl}
             target="_blank"

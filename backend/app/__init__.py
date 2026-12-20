@@ -1,1 +1,1 @@
-"""CodeMint FastAPI backend package."""
+"""Korenta FastAPI backend package."""

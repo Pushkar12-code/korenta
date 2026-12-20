@@ -1,4 +1,4 @@
-"""Generate realistic transparent PNG digital signatures for CodeMint leadership.
+"""Generate realistic transparent PNG digital signatures for Korenta leadership.
 
 Outputs:
 - backend/assets/founder_signature.png -> Pushkar Kumar (Founder)

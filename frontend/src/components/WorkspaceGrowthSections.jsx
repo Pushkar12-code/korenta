@@ -35,7 +35,7 @@ export default function WorkspaceGrowthSections({ activeEnrollmentId }) {
 
   const [plans, setPlans] = useState([]);
   const [myRequests, setMyRequests] = useState([]);
-  const [upiId, setUpiId] = useState('codemint@upi');
+  const [upiId, setUpiId] = useState('korenta@upi');
 
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [upiReference, setUpiReference] = useState('');

@@ -14,7 +14,7 @@ from app.config import get_settings
 
 settings = get_settings()
 
-# CodeMint Brand Palette
+# Korenta Brand Palette
 NAVY = colors.HexColor("#0F172A")
 SLATE = colors.HexColor("#334155")
 MUTED = colors.HexColor("#64748B")
@@ -32,7 +32,7 @@ WHITE = colors.white
 
 
 def _draw_logo(c: canvas.Canvas, x: float, y: float, size: float = 34, dark_bg: bool = False):
-    """Draw the crisp geometric CodeMint Technologies logo mark + wordmark."""
+    """Draw the crisp geometric Korenta Technologies logo mark + wordmark."""
     c.saveState()
     # Outer rounded badge
     c.setFillColor(BLUE if dark_bg else NAVY)
@@ -65,16 +65,16 @@ def _draw_logo(c: canvas.Canvas, x: float, y: float, size: float = 34, dark_bg: 
     d.close()
     c.drawPath(d, stroke=0, fill=1)
 
-    # Wordmark: CodeMint
+    # Wordmark: Korenta
     word_x = x + size + 10
     font_size = size * 0.56
     c.setFont("Helvetica-Bold", font_size)
     c.setFillColor(WHITE if dark_bg else NAVY)
-    c.drawString(word_x, y + size * 0.44, "Code")
-    code_w = c.stringWidth("Code", "Helvetica-Bold", font_size)
+    c.drawString(word_x, y + size * 0.44, "Koren")
+    code_w = c.stringWidth("Koren", "Helvetica-Bold", font_size)
     c.setFillColor(AMBER if dark_bg else BLUE)
-    c.drawString(word_x + code_w, y + size * 0.44, "Mint")
-    mint_w = c.stringWidth("Mint", "Helvetica-Bold", font_size)
+    c.drawString(word_x + code_w, y + size * 0.44, "ta")
+    mint_w = c.stringWidth("ta", "Helvetica-Bold", font_size)
     c.setFont("Helvetica-Bold", size * 0.25)
     c.setFillColor(colors.HexColor("#CBD5E1") if dark_bg else MUTED)
     c.drawString(word_x + code_w + mint_w + 5, y + size * 0.46, "TECHNOLOGIES")
@@ -136,7 +136,7 @@ def generate_offer_letter_pdf(
     buffer = BytesIO()
     width, height = A4
     c = canvas.Canvas(buffer, pagesize=A4)
-    c.setTitle(f"CodeMint Technologies Offer Letter - {enrollment_id}")
+    c.setTitle(f"Korenta Technologies Offer Letter - {enrollment_id}")
     c.setAuthor(settings.LEGAL_NAME)
 
     issued = issue_date or date.today()
@@ -167,7 +167,7 @@ def generate_offer_letter_pdf(
     c.rotate(32)
     c.setFont("Helvetica-Bold", 56)
     c.setFillColor(colors.HexColor("#F4F4F5"))
-    c.drawCentredString(0, 0, "CODEMINT")
+    c.drawCentredString(0, 0, "KORENTA")
     c.setFont("Helvetica-Bold", 15)
     c.drawCentredString(0, -24, "TECHNOLOGIES")
     c.restoreState()
@@ -253,7 +253,7 @@ def generate_offer_letter_pdf(
         f"real-world projects and tasks over your <b>{duration_text} ({duration_days}-day)</b> virtual internship "
         f"(<b>{start_date.strftime('%B %d, %Y')}</b> to <b>{end_date.strftime('%B %d, %Y')}</b>). "
         f"Your role will involve applying your technical knowledge, building functional solutions, "
-        f"and submitting your project work through the CodeMint Student Workspace. We believe that "
+        f"and submitting your project work through the Korenta Student Workspace. We believe that "
         f"your problem-solving mindset and attention to detail will contribute meaningfully to your growth."
     )
     p3 = (
@@ -261,7 +261,7 @@ def generate_offer_letter_pdf(
         f"<b>{settings.LEGAL_NAME}</b>. We are confident that this internship will provide you with "
         f"valuable hands-on experience and further enhance your skills in <b>{domain_title}</b>. "
         f"Additionally, top performers demonstrating exceptional consistency and project quality "
-        f"will be eligible for an exclusive <b>CodeMint Goodies Kit</b> and a "
+        f"will be eligible for an exclusive <b>Korenta Goodies Kit</b> and a "
         f"<b>Letter of Recommendation</b>."
     )
 
@@ -321,7 +321,7 @@ def generate_offer_letter_pdf(
     c.setFillColor(SLATE)
     c.drawRightString(width - margin, sig_line_y - 30, settings.CEO_TITLE)
 
-    # Clean circular minimal CodeMint Technologies official stamp (centered between signatures)
+    # Clean circular minimal Korenta Technologies official stamp (centered between signatures)
     stamp_x = width / 2
     stamp_y = sig_line_y - 4
     c.saveState()
@@ -333,7 +333,7 @@ def generate_offer_letter_pdf(
     c.circle(stamp_x, stamp_y, 28, stroke=1, fill=0)
     c.setFont("Helvetica-Bold", 5.8)
     c.setFillColor(NAVY)
-    c.drawCentredString(stamp_x, stamp_y + 10, "CODEMINT")
+    c.drawCentredString(stamp_x, stamp_y + 10, "KORENTA")
     c.setFont("Helvetica-Bold", 4.7)
     c.setFillColor(SLATE)
     c.drawCentredString(stamp_x, stamp_y + 2, "TECHNOLOGIES")
@@ -353,7 +353,7 @@ def generate_offer_letter_pdf(
     c.setLineWidth(0.8)
     c.line(20, 20 + footer_h, width - 20, 20 + footer_h)
 
-    # MSME Badge pill on left
+    # Official Document pill on left
     badge_x = margin
     badge_y = 33
     c.setFillColor(colors.HexColor("#FEF9C3"))
@@ -362,7 +362,7 @@ def generate_offer_letter_pdf(
     c.roundRect(badge_x, badge_y, 134, 20, 10, stroke=1, fill=1)
     c.setFont("Helvetica-Bold", 7.4)
     c.setFillColor(colors.HexColor("#0A0A0A"))
-    c.drawCentredString(badge_x + 67, badge_y + 6.8, settings.MSME_LABEL)
+    c.drawCentredString(badge_x + 67, badge_y + 6.8, "Official Offer Letter")
 
     # Right footer links
     c.setFont("Helvetica-Bold", 8.8)
@@ -391,11 +391,11 @@ def generate_certificate_pdf(
     end_date: date,
     issue_date: date,
 ) -> BytesIO:
-    """Generate a prestigious landscape A4 Certificate of Completion PDF for CodeMint Technologies."""
+    """Generate a prestigious landscape A4 Certificate of Completion PDF for Korenta Technologies."""
     buffer = BytesIO()
     width, height = landscape(A4)
     c = canvas.Canvas(buffer, pagesize=landscape(A4))
-    c.setTitle(f"CodeMint Technologies Certificate - {certificate_id}")
+    c.setTitle(f"Korenta Technologies Certificate - {certificate_id}")
     c.setAuthor(settings.LEGAL_NAME)
 
     # Clean white base
@@ -446,7 +446,7 @@ def generate_certificate_pdf(
         c.line(cx, cy, cx + dx, cy)
         c.line(cx, cy, cx, cy + dy)
 
-    # Top Header: CodeMint Technologies logo left, Verified Cert ID pill right
+    # Top Header: Korenta Technologies logo left, Verified Cert ID pill right
     _draw_logo(c, 68, height - 114, size=36, dark_bg=False)
 
     pill_w, pill_h = 210, 38
@@ -470,7 +470,7 @@ def generate_certificate_pdf(
     c.drawCentredString(
         center_x,
         height - 150,
-        f"{settings.LEGAL_NAME.upper()}  •  {settings.MSME_LABEL.upper()}",
+        f"{settings.LEGAL_NAME.upper()}  •  {"VERIFIED CREDENTIAL"}",
     )
 
     c.setFont("Times-Bold", 36)
@@ -574,7 +574,7 @@ def generate_certificate_pdf(
     c.drawCentredString(center_x, base_y + 31, "AUTHENTIC")
     c.setFont("Helvetica-Bold", 10.2)
     c.setFillColor(WHITE)
-    c.drawCentredString(center_x, base_y + 16, "CodeMint")
+    c.drawCentredString(center_x, base_y + 16, "Korenta")
     c.setFont("Helvetica-Bold", 6.2)
     c.setFillColor(colors.HexColor("#93C5FD"))
     c.drawCentredString(center_x, base_y + 4, "EST. 2026")

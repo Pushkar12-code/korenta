@@ -1,12 +1,12 @@
-"""End-to-end FastAPI smoke test for CodeMint v5 (1/3 Month + Full Apply + Passwordless Login + Email + LinkedIn Gate)."""
+"""End-to-end FastAPI smoke test for Korenta v5 (1/3 Month + Full Apply + Passwordless Login + Email + LinkedIn Gate)."""
 import os
 import sys
 import tempfile
 
-tmp_dir = tempfile.mkdtemp(prefix="codemint_test_")
+tmp_dir = tempfile.mkdtemp(prefix="korenta_test_")
 os.environ["DATABASE_URL"] = f"sqlite:///{os.path.join(tmp_dir, 'test.db')}"
 os.environ["SEED_DEMO_DATA"] = "true"
-os.environ["ADMIN_EMAIL"] = "admin@codemint.in"
+os.environ["ADMIN_EMAIL"] = "admin@korenta.in"
 os.environ["ADMIN_PASSWORD"] = "test-admin-pass-123"
 os.environ["SMTP_USER"] = ""
 os.environ["SMTP_PASS"] = ""
@@ -77,7 +77,7 @@ def run_tests():
         assert data["user"]["mobile_number"] == "9876543222"
         assert data["enrollment"]["status"] == "enrolled"
         assert data["enrollment"]["duration_days"] == 90
-        assert data["enrollment"]["enrollment_id"].startswith("CM-OL-")
+        assert data["enrollment"]["enrollment_id"].startswith("KR-OL-")
         assert data["email_status"]["mode"] == "console_fallback"
         eid = data["enrollment"]["id"]
 
@@ -102,7 +102,7 @@ def run_tests():
         assert (
             client.post(
                 "/api/auth/student-login",
-                json={"email": "admin@codemint.in", "mobile_number": "9876543210"},
+                json={"email": "admin@korenta.in", "mobile_number": "9876543210"},
             ).status_code
             == 403
         )
@@ -162,7 +162,7 @@ def run_tests():
             json={"action": "approve"},
             headers=admin_headers,
         )
-        assert rev.status_code == 200 and rev.json()["certificate_id"] == "CM-2026-0002"
+        assert rev.status_code == 200 and rev.json()["certificate_id"] == "KR-2026-0002"
 
         cert_res = client.get(f"/api/enrollments/{eid}/certificate", headers=student_headers)
         assert cert_res.status_code == 200 and cert_res.content.startswith(b"%PDF")
@@ -264,7 +264,7 @@ def run_tests():
         if f.is_file():
             f.unlink()
 
-        print("ALL CODEMINT V7 SMOKE TESTS PASSED (PORTFOLIO + REFERRALS + UPGRADES + REPORT)!")
+        print("ALL KORENTA V7 SMOKE TESTS PASSED (PORTFOLIO + REFERRALS + UPGRADES + REPORT)!")
 
 
 if __name__ == "__main__":

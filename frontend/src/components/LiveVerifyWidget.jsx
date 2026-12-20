@@ -41,7 +41,7 @@ export default function LiveVerifyWidget() {
   };
 
   const trySample = () => {
-    const sample = 'CM-2026-0001';
+    const sample = 'KR-2026-0001';
     setCertInput(sample);
     lookup(sample);
   };
@@ -59,7 +59,7 @@ export default function LiveVerifyWidget() {
               Try live certificate verification
             </h2>
             <p className="text-sm text-slate-600">
-              Test how recruiters instantly confirm any CodeMint credential without reloading.
+              Test how recruiters instantly confirm any Korenta credential without reloading.
             </p>
           </div>
           <button
@@ -67,7 +67,7 @@ export default function LiveVerifyWidget() {
             onClick={trySample}
             className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-4 py-2 text-xs font-mono font-bold text-emerald-800 transition self-start md:self-auto shrink-0"
           >
-            Try CM-2026-0001
+            Try KR-2026-0001
           </button>
         </div>
 
@@ -78,7 +78,7 @@ export default function LiveVerifyWidget() {
               type="text"
               value={certInput}
               onChange={(e) => setCertInput(e.target.value.toUpperCase())}
-              placeholder="Enter Certificate ID (e.g., CM-2026-0001)"
+              placeholder="Enter Certificate ID (e.g., KR-2026-0001)"
               className="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white pl-11 pr-4 py-3 text-sm font-mono font-semibold text-[#0B1120] placeholder:font-sans placeholder:font-normal focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition"
             />
           </div>

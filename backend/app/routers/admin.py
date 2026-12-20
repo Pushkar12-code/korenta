@@ -24,7 +24,7 @@ router = APIRouter(prefix="/api/admin", tags=["Admin Panel"])
 
 def _generate_certificate_id(db: Session) -> str:
     year = date.today().year
-    prefix = f"CM-{year}-"
+    prefix = f"KR-{year}-"
     existing = (
         db.query(Enrollment.certificate_id)
         .filter(Enrollment.certificate_id.like(f"{prefix}%"))
@@ -199,7 +199,7 @@ def review_enrollment(
         enrollment.admin_feedback = (
             payload.feedback.strip()
             if payload.feedback and payload.feedback.strip()
-            else "Approved! Congratulations on completing your CodeMint Technologies internship."
+            else "Approved! Congratulations on completing your Korenta Technologies internship."
         )
     else:
         enrollment.status = "rejected"
@@ -229,7 +229,7 @@ def approve_all_and_issue_certificate(
     for task_sub in enrollment.task_submissions:
         task_sub.status = "APPROVED"
         task_sub.verification_reason = (
-            "Approved by CodeMint Technologies reviewer during final verification."
+            "Approved by Korenta Technologies reviewer during final verification."
         )
         task_sub.checked_at = datetime.now(timezone.utc)
 
@@ -247,7 +247,7 @@ def approve_all_and_issue_certificate(
     enrollment.admin_feedback = (
         payload.feedback.strip()
         if payload.feedback and payload.feedback.strip()
-        else "All tasks approved! Congratulations on earning your verified CodeMint Technologies certificate."
+        else "All tasks approved! Congratulations on earning your verified Korenta Technologies certificate."
     )
 
     db.commit()
@@ -293,7 +293,7 @@ def review_single_task(
         task_sub.verification_reason = (
             payload.feedback.strip()
             if payload.feedback and payload.feedback.strip()
-            else "Approved by CodeMint Technologies reviewer."
+            else "Approved by Korenta Technologies reviewer."
         )
     else:
         task_sub.status = "CHANGES_REQUESTED"

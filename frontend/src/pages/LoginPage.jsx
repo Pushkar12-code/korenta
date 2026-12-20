@@ -70,10 +70,10 @@ export default function LoginPage() {
             <p className="text-xs text-neutral-400">
               Need help? Email{' '}
               <a
-                href="mailto:support@codemint.in"
+                href="mailto:hello@korenta.in"
                 className="text-[#10B981] hover:underline"
               >
-                support@codemint.in
+                hello@korenta.in
               </a>
             </p>
           </div>
@@ -89,7 +89,7 @@ export default function LoginPage() {
             Open your Student Workspace
           </h1>
           <p className="mt-1 text-sm text-neutral-600">
-            New to CodeMint?{' '}
+            New to Korenta?{' '}
             <Link
               to="/apply"
               className="font-bold text-[#0A0A0A] underline decoration-[#10B981] decoration-2 underline-offset-2"

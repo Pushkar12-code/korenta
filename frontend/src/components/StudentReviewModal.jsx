@@ -465,7 +465,7 @@ export default function StudentReviewModal({
               onClick={() =>
                 onDownloadPdf(
                   `/api/enrollments/${enrollment.id}/offer-letter`,
-                  `CodeMint_Offer_Letter_${enrollment.enrollment_id}.pdf`
+                  `Korenta_Offer_Letter_${enrollment.enrollment_id}.pdf`
                 )
               }
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 hover:border-[#0B1120] px-3.5 py-2 text-xs font-bold text-[#0B1120] transition"
@@ -479,7 +479,7 @@ export default function StudentReviewModal({
                 onClick={() =>
                   onDownloadPdf(
                     `/api/enrollments/${enrollment.id}/certificate`,
-                    `CodeMint_Certificate_${enrollment.certificate_id}.pdf`
+                    `Korenta_Certificate_${enrollment.certificate_id}.pdf`
                   )
                 }
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1120] hover:bg-emerald-700 text-white px-3.5 py-2 text-xs font-bold transition"

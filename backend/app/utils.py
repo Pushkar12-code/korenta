@@ -37,11 +37,11 @@ def generate_unique_referral_code(db: Session, name: str) -> str:
     alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     for _ in range(40):
         digits = "".join(random.choices("23456789", k=2))
-        code = f"CM-{initials}{digits}"
+        code = f"KR-{initials}{digits}"
         if not db.query(User.id).filter(User.referral_code == code).first():
             return code
     suffix = "".join(random.choices(alphabet, k=4))
-    return f"CM-{initials}{suffix}"
+    return f"KR-{initials}{suffix}"
 
 
 def build_linkedin_add_cert_url(
@@ -56,7 +56,7 @@ def build_linkedin_add_cert_url(
     return (
         "https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME"
         f"&name={quote(f'{domain_title} Virtual Internship')}"
-        f"&organizationName={quote('CodeMint Technologies')}"
+        f"&organizationName={quote('Korenta Technologies')}"
         f"&issueYear={issue_date.year}"
         f"&issueMonth={issue_date.month}"
         f"&certId={quote(cert_id)}"

@@ -36,7 +36,7 @@ MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 
 def _generate_enrollment_id(db: Session) -> str:
     year = date.today().year
-    prefix = f"CM-OL-{year}-"
+    prefix = f"KR-OL-{year}-"
     existing = (
         db.query(Enrollment.enrollment_id)
         .filter(Enrollment.enrollment_id.like(f"{prefix}%"))
@@ -450,7 +450,7 @@ def download_offer_letter(
         end_date=enrollment.end_date,
         issue_date=enrollment.created_at.date() if enrollment.created_at else date.today(),
     )
-    filename = f"CodeMint_Offer_Letter_{enrollment.enrollment_id}.pdf"
+    filename = f"Korenta_Offer_Letter_{enrollment.enrollment_id}.pdf"
     return StreamingResponse(
         pdf_buffer,
         media_type="application/pdf",
@@ -494,7 +494,7 @@ def download_certificate(
         end_date=enrollment.end_date,
         issue_date=issue_date,
     )
-    filename = f"CodeMint_Certificate_{enrollment.certificate_id}.pdf"
+    filename = f"Korenta_Certificate_{enrollment.certificate_id}.pdf"
     return StreamingResponse(
         pdf_buffer,
         media_type="application/pdf",
@@ -553,7 +553,7 @@ def download_report_template(
 </head>
 <body>
   <div style="text-align:center;margin-bottom:28px;">
-    <p style="font-size:10pt;font-weight:bold;color:#059669;letter-spacing:1.5px;margin:0;">CODEMINT TECHNOLOGIES &bull; MSME REGISTERED (UDYAM)</p>
+    <p style="font-size:10pt;font-weight:bold;color:#059669;letter-spacing:1.5px;margin:0;">KORENTA TECHNOLOGIES &bull; VERIFIED VIRTUAL INTERNSHIP</p>
     <h1>VIRTUAL INTERNSHIP REPORT</h1>
     <p style="font-size:13pt;color:#334155;margin-top:4px;"><strong>{esc(d.title)}</strong></p>
     <p style="font-size:10.5pt;color:#64748b;">Submitted in partial fulfillment of academic internship requirements</p>
@@ -567,7 +567,7 @@ def download_report_template(
     <tr><th>Degree &amp; Branch</th><td>{esc(u.degree_branch or '[Enter Degree & Branch]')}</td></tr>
     <tr><th>Year / Semester</th><td>{esc(u.year_semester or '[Enter Year / Semester]')}</td></tr>
     <tr><th>Email &amp; Mobile</th><td>{esc(u.email)} | {esc(u.mobile_number or '[Enter Mobile]')}</td></tr>
-    <tr><th>Organization</th><td>CodeMint Technologies (support@codemint.in | codemint.in)</td></tr>
+    <tr><th>Organization</th><td>Korenta Technologies (hello@korenta.in | korenta.in)</td></tr>
     <tr><th>Internship Domain</th><td>{esc(d.title)}</td></tr>
     <tr><th>Reference / Enrollment ID</th><td>{esc(enrollment.enrollment_id)}</td></tr>
     <tr><th>Duration &amp; Dates</th><td>{esc(duration_label)} ({enrollment.start_date.strftime('%d %b %Y')} to {enrollment.end_date.strftime('%d %b %Y')})</td></tr>
@@ -577,7 +577,7 @@ def download_report_template(
   </table>
 
   <h2>2. Executive Summary &amp; Learning Objectives</h2>
-  <p>This report documents the hands-on project work completed during my {esc(duration_label)} virtual internship in <strong>{esc(d.title)}</strong> at <strong>CodeMint Technologies</strong>. Over the course of the program, I completed {req_count} structured milestone tasks covering practical skills such as {esc(d.skills.replace(',', ', '))}.</p>
+  <p>This report documents the hands-on project work completed during my {esc(duration_label)} virtual internship in <strong>{esc(d.title)}</strong> at <strong>Korenta Technologies</strong>. Over the course of the program, I completed {req_count} structured milestone tasks covering practical skills such as {esc(d.skills.replace(',', ', '))}.</p>
 
   <h2>3. Completed Milestone Tasks (Task 1 to Task {req_count})</h2>
   {tasks_html}
@@ -590,7 +590,7 @@ def download_report_template(
   </ul>
 
   <h2>5. Student Declaration</h2>
-  <p>I hereby declare that the project work and documentation presented in this internship report are my original work completed under the <strong>CodeMint Technologies</strong> virtual internship program.</p>
+  <p>I hereby declare that the project work and documentation presented in this internship report are my original work completed under the <strong>Korenta Technologies</strong> virtual internship program.</p>
 
   <table style="border:none;margin-top:34px;">
     <tr>
@@ -601,7 +601,7 @@ def download_report_template(
 </body>
 </html>"""
 
-    filename = f"CodeMint_Internship_Report_Template_{enrollment.enrollment_id}.doc"
+    filename = f"Korenta_Internship_Report_Template_{enrollment.enrollment_id}.doc"
     return StreamingResponse(
         BytesIO(doc_html.encode("utf-8")),
         media_type="application/msword",

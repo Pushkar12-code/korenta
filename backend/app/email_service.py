@@ -7,7 +7,7 @@ import smtplib
 
 from app.config import get_settings
 
-logger = logging.getLogger("codemint.email")
+logger = logging.getLogger("korenta.email")
 settings = get_settings()
 
 
@@ -35,7 +35,7 @@ def send_confirmation_email(
     workspace_url = f"{settings.FRONTEND_URL}/workspace"
     login_url = f"{settings.FRONTEND_URL}/login"
     whatsapp_url = settings.WHATSAPP_CHANNEL_URL
-    subject = f"Congratulations! Your {domain_title} Internship at CodeMint is Confirmed"
+    subject = f"Congratulations! Your {domain_title} Internship at Korenta is Confirmed"
 
     plain_text = (
         f"Dear {student_name},\n\n"
@@ -55,7 +55,7 @@ def send_confirmation_email(
         f"2. Share your Offer Letter on LinkedIn and upload the screenshot to unlock all 5 tasks.\n"
         f"3. Complete Task 1 through Task 5 and submit your GitHub & live demo proof.\n"
         f"4. Earn your Verified Certificate PDF — top performers are eligible for the "
-        f"CodeMint Goodies Kit & Letter of Recommendation!\n\n"
+        f"Korenta Goodies Kit & Letter of Recommendation!\n\n"
         f"Open Workspace: {workspace_url}\n"
         f"Join Official WhatsApp Channel: {whatsapp_url}\n\n"
         f"Best Regards,\n"
@@ -73,7 +73,7 @@ def send_confirmation_email(
           <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;">
             <tr>
               <td style="background:#0b1120;padding:24px 32px;border-bottom:4px solid #10b981;">
-                <span style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;">Code<span style="color:#10b981;">Mint</span></span>
+                <span style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;">Koren<span style="color:#10b981;">ta</span></span>
                 <span style="font-size:11px;font-weight:700;color:#cbd5e1;letter-spacing:0.12em;margin-left:8px;">TECHNOLOGIES</span>
                 <div style="font-size:12px;color:#94a3b8;margin-top:4px;">{settings.TAGLINE}</div>
               </td>
@@ -109,7 +109,7 @@ def send_confirmation_email(
                   <li>Download your official <strong>Offer Letter PDF</strong> inside your workspace.</li>
                   <li>Share it on <strong>LinkedIn</strong> and upload the screenshot to unlock all 5 milestone tasks.</li>
                   <li>Complete Task 1–5 and submit your GitHub repo &amp; live demo URL.</li>
-                  <li>Receive your <strong>Verified Certificate</strong> — top performers are eligible for the <strong>CodeMint Goodies Kit</strong> &amp; <strong>Letter of Recommendation</strong>!</li>
+                  <li>Receive your <strong>Verified Certificate</strong> — top performers are eligible for the <strong>Korenta Goodies Kit</strong> &amp; <strong>Letter of Recommendation</strong>!</li>
                 </ol>
 
                 <a href="{workspace_url}" style="display:inline-block;background:#059669;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:13px 24px;border-radius:10px;margin-right:8px;margin-bottom:8px;">
@@ -128,7 +128,7 @@ def send_confirmation_email(
             </tr>
             <tr>
               <td style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 32px;font-size:11px;color:#64748b;text-align:center;">
-                {settings.LEGAL_NAME} &bull; {settings.MSME_LABEL} &bull; {settings.SUPPORT_EMAIL} &bull; {settings.WEBSITE_DOMAIN}
+                {settings.LEGAL_NAME} &bull; {"Official Offer Letter"} &bull; {settings.SUPPORT_EMAIL} &bull; {settings.WEBSITE_DOMAIN}
               </td>
             </tr>
           </table>
@@ -141,7 +141,7 @@ def send_confirmation_email(
     # Safe console fallback when SMTP credentials are not configured
     if not (settings.SMTP_HOST and settings.SMTP_USER and settings.SMTP_PASS):
         print("=" * 68)
-        print("[CodeMint Email Console Fallback — SMTP not configured in .env]")
+        print("[Korenta Email Console Fallback — SMTP not configured in .env]")
         print(f"To: {to_email}")
         print(f"Subject: {subject}")
         print("-" * 68)
@@ -171,5 +171,5 @@ def send_confirmation_email(
         return {"sent": True, "mode": "smtp", "subject": subject}
     except Exception as exc:
         logger.warning("SMTP send failed for %s: %s (logged safely)", to_email, exc)
-        print(f"[CodeMint Email Fallback] Failed SMTP to {to_email}: {exc}")
+        print(f"[Korenta Email Fallback] Failed SMTP to {to_email}: {exc}")
         return {"sent": False, "mode": "console_fallback", "error": str(exc)}

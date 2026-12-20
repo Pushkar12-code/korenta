@@ -1,5 +1,5 @@
 /**
- * Generates beginner-friendly structured task guidance for every CodeMint domain
+ * Generates beginner-friendly structured task guidance for every Korenta domain
  * and milestone level (1-5 for 1-Month, 1-6 for 3-Month Capstone/Major Project).
  */
 
@@ -193,7 +193,7 @@ export function buildTaskGuide(task, domain, requiredTasksCount = 5) {
     isCapstoneMajor || isFinalCore
       ? 'Live demo link (Vercel / Render / HF / Drive) plus screenshots or demo video'
       : 'Live demo URL or clear output screenshots showing the working result',
-    'Optional LinkedIn post link sharing your progress (#CodeMint #BuildInPublic)',
+    'Optional LinkedIn post link sharing your progress (#Korenta #BuildInPublic)',
   ];
 
   return {

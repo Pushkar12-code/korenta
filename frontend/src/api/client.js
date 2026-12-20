@@ -13,7 +13,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('codemint_token');
+  const token = localStorage.getItem('korenta_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -22,7 +22,7 @@ api.interceptors.request.use((config) => {
 
 export function extractErrorMessage(err, fallback = 'Something went wrong. Please try again.') {
   if (!err?.response) {
-    return 'Unable to reach the CodeMint server. Please check your connection and try again shortly.';
+    return 'Unable to reach the Korenta server. Please check your connection and try again shortly.';
   }
   const detail = err.response.data?.detail;
   if (typeof detail === 'string') return detail;

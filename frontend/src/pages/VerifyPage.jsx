@@ -67,7 +67,7 @@ export default function VerifyPage() {
   };
 
   const trySample = () => {
-    const sample = 'CM-2026-0001';
+    const sample = 'KR-2026-0001';
     setInputId(sample);
     setSearchParams({ id: sample });
     runVerification(sample);
@@ -85,10 +85,10 @@ export default function VerifyPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight">
-            Verify a CodeMint Certificate
+            Verify a Korenta Certificate
           </h1>
           <p className="text-sm sm:text-base text-slate-300">
-            Enter a Certificate ID (e.g., <span className="font-mono text-amberbrand">CM-2026-0001</span>)
+            Enter a Certificate ID (e.g., <span className="font-mono text-amberbrand">KR-2026-0001</span>)
             to instantly confirm authenticity and completion details.
           </p>
 
@@ -102,7 +102,7 @@ export default function VerifyPage() {
                 type="text"
                 value={inputId}
                 onChange={(e) => setInputId(e.target.value.toUpperCase())}
-                placeholder="Enter Certificate ID (e.g., CM-2026-0001)"
+                placeholder="Enter Certificate ID (e.g., KR-2026-0001)"
                 className="w-full rounded-xl pl-11 pr-4 py-3 text-sm font-mono font-semibold text-navy placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
               />
             </div>
@@ -132,7 +132,7 @@ export default function VerifyPage() {
               onClick={trySample}
               className="font-mono font-bold text-amberbrand hover:underline"
             >
-              Try sample ID: CM-2026-0001
+              Try sample ID: KR-2026-0001
             </button>
           </div>
         </div>
@@ -304,9 +304,9 @@ export default function VerifyPage() {
             </h2>
             <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
               {notFoundMessage} Double-check the ID format (for example,{' '}
-              <span className="font-mono font-semibold text-navy">CM-2026-0001</span>) or contact{' '}
-              <a href="mailto:support@codemint.in" className="text-electric font-semibold hover:underline">
-                support@codemint.in
+              <span className="font-mono font-semibold text-navy">KR-2026-0001</span>) or contact{' '}
+              <a href="mailto:hello@korenta.in" className="text-electric font-semibold hover:underline">
+                hello@korenta.in
               </a>
               .
             </p>
@@ -317,7 +317,7 @@ export default function VerifyPage() {
           <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center shadow-sm">
             <ShieldCheck className="mx-auto h-10 w-10 text-slate-300 mb-3" />
             <p className="text-sm font-medium text-slate-600">
-              Enter a CodeMint Certificate ID above to view official verification records.
+              Enter a Korenta Certificate ID above to view official verification records.
             </p>
           </div>
         )}

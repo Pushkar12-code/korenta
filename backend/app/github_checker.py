@@ -1,4 +1,4 @@
-"""Lightweight automated GitHub repository verification for CodeMint task submissions."""
+"""Lightweight automated GitHub repository verification for Korenta task submissions."""
 from __future__ import annotations
 
 import json
@@ -163,7 +163,7 @@ def verify_github_submission(
     settings = get_settings()
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "CodeMint-Task-Verifier/1.0",
+        "User-Agent": "Korenta-Task-Verifier/1.0",
     }
     if settings.GITHUB_TOKEN:
         headers["Authorization"] = f"Bearer {settings.GITHUB_TOKEN}"

@@ -16,7 +16,7 @@ export function buildLinkedInAddCertUrl({ domainTitle, certId, issueDateStr }) {
   return (
     `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME` +
     `&name=${encodeURIComponent(`${domainTitle} Virtual Internship`)}` +
-    `&organizationName=${encodeURIComponent('CodeMint Technologies')}` +
+    `&organizationName=${encodeURIComponent('Korenta Technologies')}` +
     `&issueYear=${year}` +
     `&issueMonth=${month}` +
     `&certId=${encodeURIComponent(certId)}` +

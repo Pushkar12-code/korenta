@@ -51,13 +51,13 @@ function buildLinkedInCaption(enrollment) {
     totalTasks === 6
       ? '5 core milestone tasks + 1 full Capstone / Major Project'
       : '5 hands-on core milestone tasks';
-  return `Excited to share that I have been selected as a ${enrollment.domain.title} Intern at CodeMint Technologies! 🚀
+  return `Excited to share that I have been selected as a ${enrollment.domain.title} Intern at Korenta Technologies! 🚀
 
 Over the next ${enrollment.duration_days} days, I'll be building ${trackText} — documenting real, verifiable proof of work.
 
 Grateful for this opportunity to learn, build, and grow. Let's ship! 💻✨
 
-#CodeMint #CodeMintTechnologies #VirtualInternship #${enrollment.domain.title.replace(/[^a-zA-Z0-9]/g, '')} #BuildInPublic #TechLearning`;
+#Korenta #KorentaTechnologies #VirtualInternship #${enrollment.domain.title.replace(/[^a-zA-Z0-9]/g, '')} #BuildInPublic #TechLearning`;
 }
 
 function fullAssetUrl(path) {
@@ -296,7 +296,7 @@ export default function WorkspacePage() {
     try {
       await downloadPdf(
         `/api/enrollments/${enrollment.id}/offer-letter`,
-        `CodeMint_Offer_Letter_${enrollment.enrollment_id}.pdf`
+        `Korenta_Offer_Letter_${enrollment.enrollment_id}.pdf`
       );
     } catch (err) {
       setBanner({
@@ -314,7 +314,7 @@ export default function WorkspacePage() {
     try {
       await downloadPdf(
         `/api/enrollments/${enrollment.id}/certificate`,
-        `CodeMint_Certificate_${enrollment.certificate_id}.pdf`
+        `Korenta_Certificate_${enrollment.certificate_id}.pdf`
       );
     } catch (err) {
       setBanner({
@@ -337,7 +337,7 @@ export default function WorkspacePage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `CodeMint_Internship_Report_Template_${enrollment.enrollment_id}.doc`);
+      link.setAttribute('download', `Korenta_Internship_Report_Template_${enrollment.enrollment_id}.doc`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -432,7 +432,7 @@ export default function WorkspacePage() {
       <div className="min-h-[65vh] flex items-center justify-center">
         <div className="flex items-center gap-3 text-slate-600 font-medium">
           <Loader2 className="h-5 w-5 animate-spin text-electric" />
-          Loading your CodeMint workspace...
+          Loading your Korenta workspace...
         </div>
       </div>
     );
@@ -806,7 +806,7 @@ export default function WorkspacePage() {
                       Share Your Offer Letter on LinkedIn
                     </h3>
                     <p className="text-sm text-neutral-600 mt-1 max-w-2xl">
-                      Post your downloaded CodeMint Offer Letter on LinkedIn, then upload a
+                      Post your downloaded Korenta Offer Letter on LinkedIn, then upload a
                       screenshot of your post below to immediately unlock all {requiredTasks}{' '}
                       {requiredTasks === 6 ? 'milestones (5 core + 1 capstone)' : 'core tasks'}.
                     </p>

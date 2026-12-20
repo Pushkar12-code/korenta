@@ -99,7 +99,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
-    description="CodeMint Technologies Virtual Internship Platform — Offer Letters, LinkedIn Gate, 5 Milestone Tasks, Admin Review & Certificate Verification.",
+    description="Korenta Technologies Virtual Internship Platform — Offer Letters, LinkedIn Gate, 5 Milestone Tasks, Admin Review & Certificate Verification.",
     lifespan=lifespan,
 )
 

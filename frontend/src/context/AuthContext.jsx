@@ -5,11 +5,11 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('codemint_token'));
+  const [token, setToken] = useState(() => localStorage.getItem('korenta_token'));
   const [loading, setLoading] = useState(true);
 
   const loadUser = useCallback(async () => {
-    const savedToken = localStorage.getItem('codemint_token');
+    const savedToken = localStorage.getItem('korenta_token');
     if (!savedToken) {
       setUser(null);
       setLoading(false);
@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
       const { data } = await api.get('/api/auth/me');
       setUser(data);
     } catch {
-      localStorage.removeItem('codemint_token');
+      localStorage.removeItem('korenta_token');
       setToken(null);
       setUser(null);
     } finally {
@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const { data } = await api.post('/api/auth/login', { email, password });
-    localStorage.setItem('codemint_token', data.access_token);
+    localStorage.setItem('korenta_token', data.access_token);
     setToken(data.access_token);
     setUser(data.user);
     return data.user;
@@ -41,7 +41,7 @@ export function AuthProvider({ children }) {
 
   const studentLogin = async (email, mobile_number) => {
     const { data } = await api.post('/api/auth/student-login', { email, mobile_number });
-    localStorage.setItem('codemint_token', data.access_token);
+    localStorage.setItem('korenta_token', data.access_token);
     setToken(data.access_token);
     setUser(data.user);
     return data.user;
@@ -49,7 +49,7 @@ export function AuthProvider({ children }) {
 
   const applyInternship = async (payload) => {
     const { data } = await api.post('/api/auth/apply', payload);
-    localStorage.setItem('codemint_token', data.access_token);
+    localStorage.setItem('korenta_token', data.access_token);
     setToken(data.access_token);
     setUser(data.user);
     return data;
@@ -57,14 +57,14 @@ export function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const { data } = await api.post('/api/auth/register', payload);
-    localStorage.setItem('codemint_token', data.access_token);
+    localStorage.setItem('korenta_token', data.access_token);
     setToken(data.access_token);
     setUser(data.user);
     return data.user;
   };
 
   const logout = () => {
-    localStorage.removeItem('codemint_token');
+    localStorage.removeItem('korenta_token');
     setToken(null);
     setUser(null);
   };
