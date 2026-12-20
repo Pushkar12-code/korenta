@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import os
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -101,9 +102,21 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+cors_origins: list[str] = [
+    "https://codemint-frontend-eight.vercel.app",
+    "http://localhost:5173",
+]
+frontend_env = os.environ.get("FRONTEND_URL", "").strip().rstrip("/")
+if frontend_env and frontend_env not in cors_origins:
+    cors_origins.append(frontend_env)
+for origin in settings.CORS_ORIGINS:
+    clean_origin = origin.strip().rstrip("/")
+    if clean_origin and clean_origin not in cors_origins:
+        cors_origins.append(clean_origin)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
