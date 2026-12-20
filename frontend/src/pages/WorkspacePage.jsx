@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -32,6 +32,7 @@ import TaskSubmissionCard from '../components/TaskSubmissionCard';
 import WorkspaceGrowthSections from '../components/WorkspaceGrowthSections';
 import WhatsAppButton from '../components/WhatsAppButton';
 import { buildLinkedInAddCertUrl, getFrontendOrigin } from '../utils/links';
+import useAutoRefresh from '../hooks/useAutoRefresh';
 
 function formatDate(dateStr) {
   if (!dateStr) return '—';
@@ -158,6 +159,20 @@ export default function WorkspacePage() {
     loadWorkspace();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Silent background refresh for status updates (e.g., certificate approval)
+  const refreshEnrollmentsSilently = useCallback(async () => {
+    try {
+      const { data } = await api.get('/api/enrollments/me');
+      if (Array.isArray(data)) {
+        setEnrollments(data);
+      }
+    } catch {
+      // Silent background refresh — ignore transient network blips
+    }
+  }, []);
+
+  useAutoRefresh(refreshEnrollmentsSilently, 45000, !loading);
 
   // Reset form state when switching enrollments
   useEffect(() => {

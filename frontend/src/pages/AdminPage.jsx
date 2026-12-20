@@ -23,6 +23,7 @@ import {
 import api, { API_BASE_URL, downloadPdf, extractErrorMessage } from '../api/client';
 import StatusBadge from '../components/StatusBadge';
 import StudentReviewModal from '../components/StudentReviewModal';
+import useAutoRefresh from '../hooks/useAutoRefresh';
 
 const STATUS_TABS = [
   { key: 'all', label: 'All' },
@@ -90,8 +91,10 @@ export default function AdminPage() {
   const unreadContactCount = contacts.filter((c) => c.status === 'new').length;
   const pendingUpgradeCount = upgrades.filter((u) => u.status === 'pending').length;
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
+  const fetchData = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setLoading(true);
+    }
     try {
       const [mRes, rRes, cRes, uRes] = await Promise.all([
         api.get('/api/admin/metrics'),
@@ -109,9 +112,13 @@ export default function AdminPage() {
       setContacts(cRes.data || []);
       setUpgrades(uRes.data || []);
     } catch (err) {
-      setBanner({ type: 'error', text: extractErrorMessage(err) });
+      if (!silent) {
+        setBanner({ type: 'error', text: extractErrorMessage(err) });
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, [statusFilter, search]);
 
@@ -121,6 +128,12 @@ export default function AdminPage() {
     }, search ? 250 : 0);
     return () => clearTimeout(timer);
   }, [fetchData, search]);
+
+  const refreshAdminSilently = useCallback(() => {
+    fetchData({ silent: true });
+  }, [fetchData]);
+
+  useAutoRefresh(refreshAdminSilently, 45000, !loading);
 
   const handleApproveAll = async (row) => {
     setBanner(null);
