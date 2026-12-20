@@ -21,7 +21,7 @@ api.interceptors.request.use((config) => {
 
 export function extractErrorMessage(err, fallback = 'Something went wrong. Please try again.') {
   if (!err?.response) {
-    return 'Unable to reach the CodeMint server. Make sure the FastAPI backend is running on port 8000.';
+    return 'Unable to reach the CodeMint server. Please check your connection and try again shortly.';
   }
   const detail = err.response.data?.detail;
   if (typeof detail === 'string') return detail;
