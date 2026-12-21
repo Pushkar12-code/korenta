@@ -70,10 +70,10 @@ export default function LoginPage() {
             <p className="text-xs text-neutral-400">
               Need help? Email{' '}
               <a
-                href="mailto:hello@korenta.in"
+                href="mailto:support@korenta.online"
                 className="text-[#10B981] hover:underline"
               >
-                hello@korenta.in
+                support@korenta.online
               </a>
             </p>
           </div>

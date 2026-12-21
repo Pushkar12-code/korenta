@@ -1,7 +1,7 @@
 # Korenta — Virtual Internship Platform
 
 > **Build Real Skills. Prove Your Work.**  
-> **Korenta Technologies** — `hello@korenta.in` • `korenta.in`
+> **Korenta Technologies** — `support@korenta.online` • `korenta.in`
 
 Korenta is a full-stack virtual internship platform built with **React + Vite + Tailwind CSS** and **FastAPI + SQLAlchemy + ReportLab**. Students enroll free across **12 domains × 5 milestone tasks (60 tasks total)**, receive a corporate **Offer Letter PDF** with **Pushkar Kumar's** digital signature, complete the **LinkedIn Share Gate** to unlock tasks, submit GitHub & live demo proof, and earn a **publicly verifiable Certificate PDF** (`KR-2026-XXXX`) + **Top Performers Goodies Kit** eligibility.
 
@@ -71,4 +71,4 @@ python tests\smoke_test.py
 
 ## Support
 
-**hello@korenta.in** • `korenta.in`
+**support@korenta.online** • `korenta.in`

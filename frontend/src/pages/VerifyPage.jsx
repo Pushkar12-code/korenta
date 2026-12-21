@@ -305,8 +305,8 @@ export default function VerifyPage() {
             <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
               {notFoundMessage} Double-check the ID format (for example,{' '}
               <span className="font-mono font-semibold text-navy">KR-2026-0001</span>) or contact{' '}
-              <a href="mailto:hello@korenta.in" className="text-electric font-semibold hover:underline">
-                hello@korenta.in
+              <a href="mailto:support@korenta.online" className="text-electric font-semibold hover:underline">
+                support@korenta.online
               </a>
               .
             </p>

@@ -14,7 +14,7 @@ services:
       - key: FRONTEND_URL
         value: https://korenta.in
       - key: SUPPORT_EMAIL
-        value: hello@korenta.in
+        value: support@korenta.online
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD

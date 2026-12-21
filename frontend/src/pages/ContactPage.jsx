@@ -145,10 +145,10 @@ export default function ContactPage() {
                     Email
                   </p>
                   <a
-                    href="mailto:hello@korenta.in"
+                    href="mailto:support@korenta.online"
                     className="font-semibold text-white hover:text-emerald-400 transition"
                   >
-                    hello@korenta.in
+                    support@korenta.online
                   </a>
                 </div>
               </li>

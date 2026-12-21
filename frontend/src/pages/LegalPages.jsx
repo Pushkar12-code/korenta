@@ -21,7 +21,7 @@ function LegalLayout({ badge, title, updated, children }) {
             {title}
           </h1>
           <p className="text-xs font-medium text-slate-500">
-            Effective Date: {updated} • Korenta Technologies (hello@korenta.in)
+            Effective Date: {updated} • Korenta Technologies (support@korenta.online)
           </p>
 
           {/* Switcher between legal docs */}
@@ -57,10 +57,10 @@ function LegalLayout({ badge, title, updated, children }) {
               <Mail className="h-4 w-4 text-emerald-600" />
               Questions? Contact{' '}
               <a
-                href="mailto:hello@korenta.in"
+                href="mailto:support@korenta.online"
                 className="font-semibold text-emerald-700 hover:underline"
               >
-                hello@korenta.in
+                support@korenta.online
               </a>
             </span>
             <Link to="/contact" className="font-bold text-[#0B1120] hover:text-emerald-700">
@@ -195,7 +195,7 @@ export function PrivacyPage() {
       <Section title="5. Data Correction or Deletion">
         <p>
           To request corrections to your name/college details or deletion of your account data,
-          email <a href="mailto:hello@korenta.in" className="text-emerald-700 font-semibold hover:underline">hello@korenta.in</a>{' '}
+          email <a href="mailto:support@korenta.online" className="text-emerald-700 font-semibold hover:underline">support@korenta.online</a>{' '}
           from your registered email address.
         </p>
       </Section>
@@ -246,7 +246,7 @@ export function RefundPage() {
 
       <Section title="5. Requesting a Refund">
         <p>
-          Email <a href="mailto:hello@korenta.in" className="text-emerald-700 font-semibold hover:underline">hello@korenta.in</a>{' '}
+          Email <a href="mailto:support@korenta.online" className="text-emerald-700 font-semibold hover:underline">support@korenta.online</a>{' '}
           with your registered email, Enrollment Reference ID (<code>KR-OL-2026-XXXX</code>), and
           UPI Transaction / Reference ID within 7 days of payment. Verified refunds are processed
           back to the original UPI source within 5–7 business days.

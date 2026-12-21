@@ -65,11 +65,11 @@ export default function Footer() {
 
             <div>
               <a
-                href="mailto:hello@korenta.in"
+                href="mailto:support@korenta.online"
                 className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-emerald-400 transition"
               >
                 <Mail className="h-4 w-4 text-emerald-400 shrink-0" />
-                hello@korenta.in
+                support@korenta.online
               </a>
             </div>
           </div>
