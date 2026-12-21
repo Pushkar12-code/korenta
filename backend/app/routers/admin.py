@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.auth import require_admin
 from app.database import get_db
+from app.email_service import send_completion_certificate_email
 from app.models import Domain, Enrollment, TaskSubmission, User
 from app.routers.enrollments import compute_payment_state, required_tasks_for_duration
 from app.schemas import (
@@ -186,6 +187,7 @@ def review_enrollment(
 ):
     enrollment = _load_admin_enrollment(enrollment_id, db)
 
+    was_approved = enrollment.status == "approved" and bool(enrollment.certificate_id)
     if payload.action == "approve":
         enrollment.status = "approved"
         if enrollment.linkedin_shared:
@@ -213,6 +215,20 @@ def review_enrollment(
 
     db.commit()
     db.refresh(enrollment)
+    if payload.action == "approve" and not was_approved and enrollment.certificate_id:
+        send_completion_certificate_email(
+            to_email=enrollment.user.email,
+            student_name=enrollment.user.name,
+            domain_title=enrollment.domain.title,
+            duration_days=enrollment.duration_days,
+            enrollment_id=enrollment.enrollment_id,
+            certificate_id=enrollment.certificate_id,
+            issue_date=(
+                enrollment.certificate_issued_at.date()
+                if enrollment.certificate_issued_at
+                else date.today()
+            ),
+        )
     return _serialize_admin_enrollment(_load_admin_enrollment(enrollment.id, db))
 
 
@@ -225,6 +241,7 @@ def approve_all_and_issue_certificate(
 ):
     """1-click approve all submitted tasks for a student's track and issue their Certificate ID."""
     enrollment = _load_admin_enrollment(enrollment_id, db)
+    was_approved = enrollment.status == "approved" and bool(enrollment.certificate_id)
 
     for task_sub in enrollment.task_submissions:
         task_sub.status = "APPROVED"
@@ -251,6 +268,20 @@ def approve_all_and_issue_certificate(
     )
 
     db.commit()
+    if not was_approved and enrollment.certificate_id:
+        send_completion_certificate_email(
+            to_email=enrollment.user.email,
+            student_name=enrollment.user.name,
+            domain_title=enrollment.domain.title,
+            duration_days=enrollment.duration_days,
+            enrollment_id=enrollment.enrollment_id,
+            certificate_id=enrollment.certificate_id,
+            issue_date=(
+                enrollment.certificate_issued_at.date()
+                if enrollment.certificate_issued_at
+                else date.today()
+            ),
+        )
     return _serialize_admin_enrollment(_load_admin_enrollment(enrollment.id, db))
 
 

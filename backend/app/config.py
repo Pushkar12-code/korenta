@@ -59,7 +59,13 @@ class Settings:
         str(ASSETS_DIR / "ceo_signature.png"),
     )
 
-    # SMTP / Gmail App Password settings (safe console fallback if unset)
+    # Brevo Transactional Email API (primary)
+    BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "").strip()
+    BREVO_API_URL: str = "https://api.brevo.com/v3/smtp/email"
+    BREVO_SENDER_EMAIL: str = os.getenv("BREVO_SENDER_EMAIL", "support@korenta.online").strip()
+    BREVO_SENDER_NAME: str = os.getenv("BREVO_SENDER_NAME", "Korenta Technologies").strip()
+
+    # SMTP / Gmail App Password settings (optional fallback if Brevo key is unset)
     SMTP_HOST: str = os.getenv("SMTP_HOST", "").strip()
     SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
     SMTP_USER: str = os.getenv("SMTP_USER", "").strip()
