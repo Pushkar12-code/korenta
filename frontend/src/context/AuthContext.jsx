@@ -33,6 +33,22 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const { data } = await api.post('/api/auth/login', { email, password });
+    if (data?.requires_otp) {
+      return data;
+    }
+    localStorage.setItem('korenta_token', data.access_token);
+    setToken(data.access_token);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const adminLoginStep1 = async (email, password) => {
+    const { data } = await api.post('/api/auth/admin/login', { email, password });
+    return data;
+  };
+
+  const verifyAdminOtp = async (email, otp) => {
+    const { data } = await api.post('/api/auth/admin/verify-otp', { email, otp });
     localStorage.setItem('korenta_token', data.access_token);
     setToken(data.access_token);
     setUser(data.user);
@@ -78,6 +94,8 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(user),
         isAdmin: user?.role === 'admin',
         login,
+        adminLoginStep1,
+        verifyAdminOtp,
         studentLogin,
         applyInternship,
         register,

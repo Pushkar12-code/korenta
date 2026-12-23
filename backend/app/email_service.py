@@ -299,8 +299,6 @@ def send_offer_letter_email(
         html_body=html_body,
         plain_text=plain_text,
     )
-
-
 def send_confirmation_email(**kwargs) -> dict:
     """Backward-compatible alias for send_offer_letter_email."""
     return send_offer_letter_email(**kwargs)
@@ -389,8 +387,6 @@ def send_task_deadline_reminder_email(
         html_body=html_body,
         plain_text=plain_text,
     )
-
-
 def send_completion_certificate_email(
     *,
     to_email: str,
@@ -470,6 +466,68 @@ def send_completion_certificate_email(
     return send_brevo_email(
         to_email=to_email,
         to_name=student_name,
+        subject=subject,
+        html_body=html_body,
+        plain_text=plain_text,
+    )
+
+
+def send_admin_otp_email(
+    *,
+    to_email: str,
+    to_name: str,
+    otp_code: str,
+    expires_minutes: int = 5,
+) -> dict:
+    """Send a 6-digit Admin Panel 2FA OTP email via Brevo API / SMTP / console fallback."""
+    spaced_code = " ".join(otp_code)
+    subject = "Your Korenta Admin Panel Login OTP"
+    plain_text = (
+        f"Hello {to_name},\n\n"
+        f"Your 6-digit one-time password (OTP) to sign in to the Korenta Admin Panel is:\n\n"
+        f"    {otp_code}\n\n"
+        f"This code expires in {expires_minutes} minutes and can only be used once.\n"
+        f"If you did not attempt to sign in, ignore this email and change your admin password.\n\n"
+        f"{SENDER_NAME}\n"
+        f"{SENDER_EMAIL} | www.korenta.online\n"
+    )
+    inner_html = f"""
+    <p style="font-size:14px;line-height:1.7;color:#334155;margin:0 0 18px;">
+      Hello <strong>{_escape(to_name)}</strong>, use the 6-digit one-time password below to
+      complete your sign-in to the <strong>Korenta Admin Panel</strong>.
+    </p>
+
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#0b1120;border:2px solid #10b981;border-radius:14px;margin-bottom:20px;">
+      <tr>
+        <td align="center" style="padding:22px 16px;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.16em;color:#10b981;text-transform:uppercase;margin-bottom:8px;">
+            One-Time Verification Code
+          </div>
+          <div style="font-family:'Courier New',Courier,monospace;font-size:34px;font-weight:800;letter-spacing:0.22em;color:#ffffff;">
+            {_escape(spaced_code)}
+          </div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:8px;">
+            Expires in <strong style="color:#f8fafc;">{expires_minutes} minutes</strong> &bull; Single use only
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <p style="font-size:12px;line-height:1.6;color:#64748b;margin:0;">
+      If you did not request this login code, please ignore this email and rotate your administrator password immediately.
+    </p>"""
+
+    html_body = _render_email_shell(
+        badge_text="Admin 2FA Security Code",
+        badge_bg="#fef3c7",
+        badge_border="#f59e0b",
+        badge_color="#92400e",
+        heading="Verify Your Admin Login",
+        inner_html=inner_html,
+    )
+    return send_brevo_email(
+        to_email=to_email,
+        to_name=to_name,
         subject=subject,
         html_body=html_body,
         plain_text=plain_text,

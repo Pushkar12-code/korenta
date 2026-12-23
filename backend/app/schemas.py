@@ -167,6 +167,31 @@ class AuthResponse(BaseModel):
     user: UserOut
 
 
+class AdminOTPRequiredResponse(BaseModel):
+    requires_otp: bool = True
+    message: str = "OTP sent to admin email"
+    email: str
+    expires_in_seconds: int = 300
+
+
+class AdminOTPVerifyRequest(BaseModel):
+    email: str
+    otp: str = Field(..., min_length=6, max_length=6)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_admin_email(cls, v: str) -> str:
+        return v.strip().lower()
+
+    @field_validator("otp")
+    @classmethod
+    def normalize_otp(cls, v: str) -> str:
+        digits = (v or "").strip()
+        if not digits.isdigit() or len(digits) != 6:
+            raise ValueError("OTP must be a 6-digit numeric code.")
+        return digits
+
+
 # --- Domains & Tasks ---
 class DomainTaskOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
