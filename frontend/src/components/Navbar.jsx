@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, LogOut, LayoutDashboard, ShieldCheck, ArrowRight } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { useAuth } from '../context/AuthContext';
@@ -9,12 +9,20 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const handleHomeClick = () => {
+    setMobileOpen(false);
+    if (location.pathname === '/') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -42,6 +50,9 @@ export default function Navbar() {
 
         {/* Desktop navigation */}
         <nav className="hidden md:flex items-center gap-7">
+          <NavLink to="/" end onClick={handleHomeClick} className={navLinkClass}>
+            Home
+          </NavLink>
           <a href="/#domains" className="text-sm font-medium text-slate-600 hover:text-[#0B1120] transition-colors">
             Domains
           </a>
@@ -150,6 +161,20 @@ export default function Navbar() {
       {/* Mobile drawer */}
       {mobileOpen && (
         <div className="md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl px-4 py-4 space-y-1.5 shadow-lg">
+          <NavLink
+            to="/"
+            end
+            onClick={handleHomeClick}
+            className={({ isActive }) =>
+              `block rounded-lg px-3 py-2 text-sm transition-colors ${
+                isActive
+                  ? 'bg-emerald-50 font-semibold text-emerald-700'
+                  : 'font-medium text-slate-700 hover:bg-slate-100'
+              }`
+            }
+          >
+            Home
+          </NavLink>
           <a
             href="/#domains"
             onClick={() => setMobileOpen(false)}
