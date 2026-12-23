@@ -297,7 +297,7 @@ export default function LandingPage() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              Korenta Technologies • Virtual Internships • Cohort Live
+              MSME (Udyam) Registered • Virtual Internships • Cohort Live
             </div>
 
             <h1 className="hero-enter hero-enter-2 font-display text-[38px] sm:text-[52px] lg:text-[60px] font-extrabold tracking-[-0.045em] leading-[1.03] text-[#0B1120]">
