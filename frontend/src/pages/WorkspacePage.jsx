@@ -703,17 +703,17 @@ export default function WorkspacePage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-white/10">
+              <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-white/10">
                 <button
                   type="button"
                   onClick={() => handleDownloadOffer(activeEnrollment)}
                   disabled={downloadingKey === `offer-${activeEnrollment.id}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-[#0A0A0A] hover:bg-emerald-50 disabled:opacity-70 px-4 py-2.5 text-xs sm:text-sm font-bold transition whitespace-nowrap w-full sm:w-auto"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-white text-[#0A0A0A] hover:bg-emerald-50 disabled:opacity-70 px-4 text-xs sm:text-sm font-bold leading-none transition whitespace-nowrap w-full sm:w-auto"
                 >
                   {downloadingKey === `offer-${activeEnrollment.id}` ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
                   ) : (
-                    <FileDown className="h-4 w-4" />
+                    <FileDown className="h-4 w-4 shrink-0" />
                   )}
                   Offer Letter PDF
                 </button>
@@ -722,12 +722,12 @@ export default function WorkspacePage() {
                   type="button"
                   onClick={() => handleDownloadReportTemplate(activeEnrollment)}
                   disabled={downloadingKey === `report-${activeEnrollment.id}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 disabled:opacity-70 text-white px-4 py-2.5 text-xs sm:text-sm font-bold transition whitespace-nowrap w-full sm:w-auto"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 disabled:opacity-70 text-white px-4 text-xs sm:text-sm font-bold leading-none transition whitespace-nowrap w-full sm:w-auto"
                 >
                   {downloadingKey === `report-${activeEnrollment.id}` ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
                   ) : (
-                    <FileSpreadsheet className="h-4 w-4 text-emerald-400" />
+                    <FileSpreadsheet className="h-4 w-4 shrink-0 text-emerald-400" />
                   )}
                   Report Template (.doc)
                 </button>
@@ -739,12 +739,12 @@ export default function WorkspacePage() {
                         type="button"
                         onClick={() => handleDownloadCertificate(activeEnrollment)}
                         disabled={downloadingKey === `cert-${activeEnrollment.id}`}
-                        className="inline-flex items-center justify-center gap-2 rounded-full bg-[#10B981] hover:bg-[#059669] disabled:opacity-70 text-[#0A0A0A] px-4 py-2.5 text-xs sm:text-sm font-extrabold transition shadow-md whitespace-nowrap w-full sm:w-auto"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-[#10B981] hover:bg-[#059669] disabled:opacity-70 text-[#0A0A0A] px-4 text-xs sm:text-sm font-extrabold leading-none transition shadow-md whitespace-nowrap w-full sm:w-auto"
                       >
                         {downloadingKey === `cert-${activeEnrollment.id}` ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
                         ) : (
-                          <Award className="h-4 w-4" />
+                          <Award className="h-4 w-4 shrink-0" />
                         )}
                         Download Certificate PDF
                       </button>
@@ -756,16 +756,16 @@ export default function WorkspacePage() {
                         })}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white px-4 py-2.5 text-xs sm:text-sm font-bold transition shadow-md whitespace-nowrap w-full sm:w-auto"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-[#0A66C2] hover:bg-[#004182] text-white px-4 text-xs sm:text-sm font-bold leading-none transition shadow-md whitespace-nowrap w-full sm:w-auto"
                       >
-                        <Linkedin className="h-4 w-4" />
+                        <Linkedin className="h-4 w-4 shrink-0" />
                         Add to LinkedIn Profile
                       </a>
                       <Link
                         to={`/verify?id=${encodeURIComponent(activeEnrollment.certificate_id)}`}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 px-4 py-2.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap w-full sm:w-auto"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 px-4 text-xs sm:text-sm font-semibold leading-none transition whitespace-nowrap w-full sm:w-auto"
                       >
-                        <ShieldCheck className="h-4 w-4" />
+                        <ShieldCheck className="h-4 w-4 shrink-0" />
                         Verify Online
                       </Link>
                     </>

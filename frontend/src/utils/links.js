@@ -5,13 +5,23 @@ export function getFrontendOrigin() {
   return window.location.origin;
 }
 
+export function getPublicVerifyBaseUrl() {
+  if (import.meta.env.VITE_PUBLIC_VERIFY_BASE_URL) {
+    return import.meta.env.VITE_PUBLIC_VERIFY_BASE_URL.replace(/\/$/, '');
+  }
+  if (import.meta.env.VITE_FRONTEND_URL) {
+    return `${import.meta.env.VITE_FRONTEND_URL.replace(/\/$/, '')}/verify`;
+  }
+  return 'https://www.korenta.online/verify';
+}
+
 export function buildLinkedInAddCertUrl({ domainTitle, certId, issueDateStr }) {
   const dt = issueDateStr
     ? new Date(issueDateStr + (issueDateStr.includes('T') ? '' : 'T00:00:00'))
     : new Date();
   const year = dt.getFullYear();
   const month = dt.getMonth() + 1;
-  const certUrl = `${getFrontendOrigin()}/verify?id=${encodeURIComponent(certId)}`;
+  const certUrl = `${getPublicVerifyBaseUrl()}?id=${encodeURIComponent(certId)}`;
 
   return (
     `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME` +

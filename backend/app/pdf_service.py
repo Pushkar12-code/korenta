@@ -8,21 +8,23 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph
-from reportlab.lib.enums import TA_LEFT, TA_JUSTIFY, TA_CENTER
+from reportlab.lib.enums import TA_JUSTIFY, TA_CENTER
 
 from app.config import get_settings
 
 settings = get_settings()
 
-# Korenta Brand Palette
+# Korenta Brand Palette (Obsidian / Navy + Gold / Amber + Emerald accent)
+OBSIDIAN = colors.HexColor("#0B1120")
 NAVY = colors.HexColor("#0F172A")
 SLATE = colors.HexColor("#334155")
 MUTED = colors.HexColor("#64748B")
 BLUE = colors.HexColor("#2563EB")
-BLUE_SOFT = colors.HexColor("#EFF6FF")
-BLUE_BORDER = colors.HexColor("#BFDBFE")
+GOLD = colors.HexColor("#D97706")
 AMBER = colors.HexColor("#F59E0B")
 AMBER_DARK = colors.HexColor("#B45309")
+AMBER_SOFT = colors.HexColor("#FFFBEB")
+AMBER_BORDER = colors.HexColor("#FCD34D")
 BORDER = colors.HexColor("#CBD5E1")
 BORDER_LIGHT = colors.HexColor("#E2E8F0")
 BG_SOFT = colors.HexColor("#F8FAFC")
@@ -34,28 +36,25 @@ WHITE = colors.white
 def _draw_logo(c: canvas.Canvas, x: float, y: float, size: float = 34, dark_bg: bool = False):
     """Draw the crisp geometric Korenta Technologies logo mark + wordmark."""
     c.saveState()
-    # Outer rounded badge
-    c.setFillColor(BLUE if dark_bg else NAVY)
+    c.setFillColor(BLUE if dark_bg else OBSIDIAN)
     c.roundRect(x, y, size, size, radius=size * 0.24, stroke=0, fill=1)
 
-    # Geometric code-bracket / mint diamond mark inside badge
     c.setStrokeColor(WHITE)
     c.setLineWidth(size * 0.085)
     c.setLineCap(1)
     c.setLineJoin(1)
-    # Left chevron '<'
     p1 = c.beginPath()
     p1.moveTo(x + size * 0.36, y + size * 0.68)
     p1.lineTo(x + size * 0.20, y + size * 0.50)
     p1.lineTo(x + size * 0.36, y + size * 0.32)
     c.drawPath(p1, stroke=1, fill=0)
-    # Right chevron '>'
+
     p2 = c.beginPath()
     p2.moveTo(x + size * 0.64, y + size * 0.68)
     p2.lineTo(x + size * 0.80, y + size * 0.50)
     p2.lineTo(x + size * 0.64, y + size * 0.32)
     c.drawPath(p2, stroke=1, fill=0)
-    # Center amber mint spark / slash dot
+
     c.setFillColor(AMBER)
     d = c.beginPath()
     d.moveTo(x + size * 0.50, y + size * 0.68)
@@ -65,11 +64,10 @@ def _draw_logo(c: canvas.Canvas, x: float, y: float, size: float = 34, dark_bg: 
     d.close()
     c.drawPath(d, stroke=0, fill=1)
 
-    # Wordmark: Korenta
     word_x = x + size + 10
     font_size = size * 0.56
     c.setFont("Helvetica-Bold", font_size)
-    c.setFillColor(WHITE if dark_bg else NAVY)
+    c.setFillColor(WHITE if dark_bg else OBSIDIAN)
     c.drawString(word_x, y + size * 0.44, "Koren")
     code_w = c.stringWidth("Koren", "Helvetica-Bold", font_size)
     c.setFillColor(AMBER if dark_bg else BLUE)
@@ -79,15 +77,111 @@ def _draw_logo(c: canvas.Canvas, x: float, y: float, size: float = 34, dark_bg: 
     c.setFillColor(colors.HexColor("#CBD5E1") if dark_bg else MUTED)
     c.drawString(word_x + code_w + mint_w + 5, y + size * 0.46, "TECHNOLOGIES")
 
-    # Tagline underneath
     c.setFont("Helvetica", size * 0.23)
     c.setFillColor(colors.HexColor("#94A3B8") if dark_bg else MUTED)
     c.drawString(word_x, y + size * 0.14, settings.TAGLINE)
     c.restoreState()
 
 
-def _build_qr_image_reader(url: str) -> ImageReader | None:
-    """Render a crisp scannable QR code PNG in-memory for certificate verification."""
+def _draw_shield_check(c: canvas.Canvas, cx: float, cy: float, size: float = 11, fill_color=AMBER, check_color=OBSIDIAN):
+    """Draw a tiny crisp vector shield with checkmark."""
+    c.saveState()
+    s = size / 2.0
+    p = c.beginPath()
+    p.moveTo(cx, cy + s)
+    p.lineTo(cx + s * 0.85, cy + s * 0.62)
+    p.lineTo(cx + s * 0.72, cy - s * 0.22)
+    p.lineTo(cx, cy - s)
+    p.lineTo(cx - s * 0.72, cy - s * 0.22)
+    p.lineTo(cx - s * 0.85, cy + s * 0.62)
+    p.close()
+    c.setFillColor(fill_color)
+    c.drawPath(p, stroke=0, fill=1)
+
+    c.setStrokeColor(check_color)
+    c.setLineWidth(max(0.85, size * 0.12))
+    c.setLineCap(1)
+    c.setLineJoin(1)
+    ck = c.beginPath()
+    ck.moveTo(cx - s * 0.36, cy - s * 0.02)
+    ck.lineTo(cx - s * 0.08, cy - s * 0.32)
+    ck.lineTo(cx + s * 0.42, cy + s * 0.28)
+    c.drawPath(ck, stroke=1, fill=0)
+    c.restoreState()
+
+
+def _draw_msme_badge(c: canvas.Canvas, x: float, y: float, w: float = 178, h: float = 64):
+    """Draw a crisp corporate MSME Registered trust card."""
+    c.saveState()
+    # Outer white card
+    c.setFillColor(WHITE)
+    c.setStrokeColor(BORDER)
+    c.setLineWidth(0.9)
+    c.roundRect(x, y, w, h, 7, stroke=1, fill=1)
+
+    # Top dark navy header band inside card
+    hdr_h = 20
+    c.setFillColor(OBSIDIAN)
+    c.roundRect(x, y + h - hdr_h, w, hdr_h, 7, stroke=0, fill=1)
+    c.rect(x, y + h - hdr_h, w, hdr_h / 2, stroke=0, fill=1)
+
+    # Gold hairline separating header
+    c.setStrokeColor(AMBER)
+    c.setLineWidth(1.2)
+    c.line(x, y + h - hdr_h, x + w, y + h - hdr_h)
+
+    # Shield + header title
+    _draw_shield_check(c, x + 15, y + h - hdr_h / 2, size=11, fill_color=AMBER, check_color=OBSIDIAN)
+    c.setFont("Helvetica-Bold", 7.4)
+    c.setFillColor(WHITE)
+    c.drawString(x + 26, y + h - hdr_h / 2 - 2.6, "MSME REGISTERED")
+
+    # Small GOI tag on top-right
+    c.setFont("Helvetica-Bold", 5.8)
+    c.setFillColor(AMBER)
+    c.drawRightString(x + w - 10, y + h - hdr_h / 2 - 2.1, "GOVT. OF INDIA")
+
+    # Subtitle
+    c.setFont("Helvetica", 6.7)
+    c.setFillColor(SLATE)
+    c.drawCentredString(x + w / 2, y + 28, "Ministry of MSME, Govt. of India")
+
+    # Registration number pill
+    pill_w = w - 22
+    pill_h = 16
+    pill_x = x + 11
+    pill_y = y + 7
+    c.setFillColor(AMBER_SOFT)
+    c.setStrokeColor(AMBER_BORDER)
+    c.setLineWidth(0.7)
+    c.roundRect(pill_x, pill_y, pill_w, pill_h, 4, stroke=1, fill=1)
+    c.setFont("Helvetica-Bold", 8.0)
+    c.setFillColor(OBSIDIAN)
+    c.drawCentredString(x + w / 2, pill_y + 4.9, settings.MSME_UDYAM_NUMBER)
+    c.restoreState()
+
+
+def _draw_msme_pill(c: canvas.Canvas, cx: float, y: float, w: float = 204, h: float = 28):
+    """Draw a compact horizontal MSME Registered pill badge centered at cx."""
+    x = cx - w / 2
+    c.saveState()
+    c.setFillColor(AMBER_SOFT)
+    c.setStrokeColor(AMBER)
+    c.setLineWidth(0.9)
+    c.roundRect(x, y, w, h, h / 2, stroke=1, fill=1)
+
+    _draw_shield_check(c, x + 15, y + h / 2, size=12, fill_color=OBSIDIAN, check_color=AMBER)
+    c.setFont("Helvetica-Bold", 6.1)
+    c.setFillColor(AMBER_DARK)
+    c.drawCentredString(x + 24 + (w - 30) / 2, y + 16.8, "MSME REGISTERED  •  GOVT. OF INDIA")
+    c.setFont("Helvetica-Bold", 8.4)
+    c.setFillColor(OBSIDIAN)
+    c.drawCentredString(x + 24 + (w - 30) / 2, y + 6.0, settings.MSME_UDYAM_NUMBER)
+    c.restoreState()
+
+
+def _draw_qr_code(c: canvas.Canvas, url: str, x: float, y: float, size: float) -> bool:
+    """Draw a crisp scannable QR code using qrcode (PNG) with ReportLab vector fallback."""
     try:
         import qrcode
 
@@ -95,17 +189,48 @@ def _build_qr_image_reader(url: str) -> ImageReader | None:
             version=None,
             error_correction=qrcode.constants.ERROR_CORRECT_M,
             box_size=8,
-            border=2,
+            border=1,
         )
         qr.add_data(url)
         qr.make(fit=True)
-        img = qr.make_image(fill_color="#0F172A", back_color="#FFFFFF")
+        img = qr.make_image(fill_color="#0B1120", back_color="#FFFFFF")
         buf = BytesIO()
         img.save(buf, format="PNG")
         buf.seek(0)
-        return ImageReader(buf)
+        c.drawImage(
+            ImageReader(buf),
+            x,
+            y,
+            width=size,
+            height=size,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
+        return True
     except Exception:
-        return None
+        pass
+
+    try:
+        from reportlab.graphics import renderPDF
+        from reportlab.graphics.barcode.qr import QrCodeWidget
+        from reportlab.graphics.shapes import Drawing
+
+        widget = QrCodeWidget(url, barLevel="M", barFillColor=OBSIDIAN, barBorder=1)
+        bounds = widget.getBounds()
+        bw = bounds[2] - bounds[0]
+        bh = bounds[3] - bounds[1]
+        if bw <= 0 or bh <= 0:
+            return False
+        d = Drawing(
+            size,
+            size,
+            transform=[size / bw, 0, 0, size / bh, -bounds[0] * size / bw, -bounds[1] * size / bh],
+        )
+        d.add(widget)
+        renderPDF.draw(d, c, x, y)
+        return True
+    except Exception:
+        return False
 
 
 def _draw_signature_image(
@@ -154,7 +279,7 @@ def generate_offer_letter_pdf(
     end_date: date,
     issue_date: date | None = None,
 ) -> BytesIO:
-    """Generate a clean, single-page, executive 3-paragraph Offer Letter PDF (Cognifyz style)."""
+    """Generate a clean, single-page, authoritative executive Offer Letter PDF."""
     buffer = BytesIO()
     width, height = A4
     c = canvas.Canvas(buffer, pagesize=A4)
@@ -162,101 +287,128 @@ def generate_offer_letter_pdf(
     c.setAuthor(settings.LEGAL_NAME)
 
     issued = issue_date or date.today()
-    margin = 58
+    margin = 54
     content_w = width - 2 * margin
-    accent_yellow = colors.HexColor("#FACC15")
+    verify_url = f"{settings.PUBLIC_VERIFY_BASE_URL}?ref={enrollment_id}"
 
     # Clean white canvas
     c.setFillColor(WHITE)
     c.rect(0, 0, width, height, stroke=0, fill=1)
 
-    # Top slim corporate accent bar (jet-black + golden yellow)
-    c.setFillColor(colors.HexColor("#0A0A0A"))
+    # Top slim corporate accent bar (obsidian + amber gold)
+    c.setFillColor(OBSIDIAN)
     c.rect(0, height - 8, width * 0.72, 8, stroke=0, fill=1)
-    c.setFillColor(accent_yellow)
+    c.setFillColor(AMBER)
     c.rect(width * 0.72, height - 8, width * 0.28, 8, stroke=0, fill=1)
 
-    # Very subtle outer border frame
+    # Subtle outer border frame
     c.saveState()
-    c.setStrokeColor(colors.HexColor("#E5E7EB"))
+    c.setStrokeColor(BORDER_LIGHT)
     c.setLineWidth(0.75)
     c.rect(20, 20, width - 40, height - 40, stroke=1, fill=0)
     c.restoreState()
 
-    # Subtle faint center watermark
+    # Subtle centered background watermark (~4.5% true opacity)
     c.saveState()
-    c.translate(width / 2, height / 2 - 10)
-    c.rotate(32)
-    c.setFont("Helvetica-Bold", 56)
-    c.setFillColor(colors.HexColor("#F4F4F5"))
-    c.drawCentredString(0, 0, "KORENTA")
-    c.setFont("Helvetica-Bold", 15)
-    c.drawCentredString(0, -24, "TECHNOLOGIES")
+    c.translate(width / 2, height / 2 - 12)
+    c.rotate(30)
+    c.setFillColor(NAVY)
+    try:
+        c.setFillAlpha(0.045)
+    except AttributeError:
+        c.setFillColor(colors.HexColor("#F4F5F7"))
+    c.setFont("Helvetica-Bold", 62)
+    c.drawCentredString(0, 8, "KORENTA")
+    c.setFont("Helvetica-Bold", 15.5)
+    c.drawCentredString(0, -16, "TECHNOLOGIES")
     c.restoreState()
 
     # --- Header ---
-    header_y = height - 86
-    _draw_logo(c, margin, header_y, size=38, dark_bg=False)
+    header_y = height - 84
+    _draw_logo(c, margin, header_y, size=36, dark_bg=False)
 
     # Right header contact line
-    c.setFont("Helvetica", 8.8)
+    c.setFont("Helvetica", 8.5)
     c.setFillColor(SLATE)
     c.drawRightString(
         width - margin,
-        header_y + 20,
+        header_y + 19,
         f"India  |  {settings.SUPPORT_EMAIL}  |  {settings.WEBSITE_DOMAIN}",
     )
 
     # Thin divider under header
-    hdr_line_y = header_y - 18
-    c.setStrokeColor(colors.HexColor("#E2E8F0"))
+    hdr_line_y = header_y - 16
+    c.setStrokeColor(BORDER_LIGHT)
     c.setLineWidth(1)
     c.line(margin, hdr_line_y, width - margin, hdr_line_y)
 
     # --- Centered Title: INTERNSHIP OFFER LETTER ---
-    title_y = hdr_line_y - 46
-    c.setFont("Helvetica-Bold", 19)
-    c.setFillColor(colors.HexColor("#0A0A0A"))
+    title_y = hdr_line_y - 42
+    c.setFont("Helvetica-Bold", 18.5)
+    c.setFillColor(OBSIDIAN)
     c.drawCentredString(width / 2, title_y, "INTERNSHIP OFFER LETTER")
 
-    # Accent underline bar beneath title
-    bar_w = 136
+    bar_w = 132
     c.setFillColor(AMBER)
-    c.roundRect((width - bar_w) / 2, title_y - 10, bar_w, 3.2, 1.5, stroke=0, fill=1)
+    c.roundRect((width - bar_w) / 2, title_y - 10, bar_w, 3.0, 1.5, stroke=0, fill=1)
 
-    # --- Date & Ref Row ---
-    meta_y = title_y - 46
-    c.setFont("Helvetica-Bold", 10.2)
-    c.setFillColor(colors.HexColor("#0A0A0A"))
-    c.drawString(margin, meta_y, "Date: ")
-    date_label_w = c.stringWidth("Date: ", "Helvetica-Bold", 10.2)
-    c.setFont("Helvetica", 10.2)
-    c.setFillColor(SLATE)
-    c.drawString(margin + date_label_w, meta_y, issued.strftime("%B %d, %Y"))
+    # --- Date / Ref + Scannable Verify QR Band ---
+    band_top_y = title_y - 26
+    qr_box_w = 60
+    qr_box_h = 70
+    qr_box_x = width - margin - qr_box_w
+    qr_box_y = band_top_y - qr_box_h
 
-    ref_text = f"Ref.: {enrollment_id}"
-    ref_label_w = c.stringWidth("Ref.: ", "Helvetica-Bold", 10.2)
-    ref_val_w = c.stringWidth(enrollment_id, "Helvetica", 10.2)
-    ref_start_x = width - margin - (ref_label_w + ref_val_w)
-    c.setFont("Helvetica-Bold", 10.2)
-    c.setFillColor(colors.HexColor("#0A0A0A"))
-    c.drawString(ref_start_x, meta_y, "Ref.: ")
-    c.setFont("Helvetica", 10.2)
+    # Left: Date & Ref stacked cleanly
+    c.setFont("Helvetica-Bold", 10.0)
+    c.setFillColor(OBSIDIAN)
+    c.drawString(margin, band_top_y - 24, "Date: ")
+    date_label_w = c.stringWidth("Date: ", "Helvetica-Bold", 10.0)
+    c.setFont("Helvetica", 10.0)
     c.setFillColor(SLATE)
-    c.drawString(ref_start_x + ref_label_w, meta_y, enrollment_id)
+    c.drawString(margin + date_label_w, band_top_y - 24, issued.strftime("%B %d, %Y"))
+
+    c.setFont("Helvetica-Bold", 10.0)
+    c.setFillColor(OBSIDIAN)
+    c.drawString(margin, band_top_y - 44, "Ref.: ")
+    ref_label_w = c.stringWidth("Ref.: ", "Helvetica-Bold", 10.0)
+    c.setFont("Helvetica-Bold", 10.0)
+    c.setFillColor(NAVY)
+    c.drawString(margin + ref_label_w, band_top_y - 44, enrollment_id)
+
+    # Right: Neat Scan-to-Verify QR code box
+    qr_size = 48
+    qr_img_x = qr_box_x + (qr_box_w - qr_size) / 2
+    qr_img_y = qr_box_y + 16
+    c.saveState()
+    c.setFillColor(WHITE)
+    c.setStrokeColor(BORDER)
+    c.setLineWidth(0.8)
+    c.roundRect(qr_box_x, qr_box_y, qr_box_w, qr_box_h, 6, stroke=1, fill=1)
+    _draw_qr_code(c, verify_url, qr_img_x, qr_img_y, qr_size)
+    c.setFont("Helvetica-Bold", 5.2)
+    c.setFillColor(MUTED)
+    c.drawCentredString(qr_box_x + qr_box_w / 2, qr_box_y + 6.5, "SCAN TO VERIFY")
+    c.restoreState()
+
+    # Hairline separator under metadata band
+    meta_bottom_y = qr_box_y - 12
+    c.setStrokeColor(BORDER_LIGHT)
+    c.setLineWidth(0.75)
+    c.line(margin, meta_bottom_y, width - margin, meta_bottom_y)
 
     # --- Salutation ---
-    y = meta_y - 44
+    y = meta_bottom_y - 34
     c.setFont("Helvetica-Bold", 11.2)
-    c.setFillColor(colors.HexColor("#0A0A0A"))
+    c.setFillColor(OBSIDIAN)
     c.drawString(margin, y, f"Dear {student_name},")
 
-    # --- 3 Clean, Warm Corporate Paragraphs ---
+    # --- 3 Clean Corporate Paragraphs ---
     body_style = ParagraphStyle(
         "CleanOfferBody",
         fontName="Helvetica",
-        fontSize=11,
-        leading=19.5,
+        fontSize=10.6,
+        leading=18.8,
         textColor=colors.HexColor("#1F2937"),
         alignment=TA_JUSTIFY,
     )
@@ -293,68 +445,60 @@ def generate_offer_letter_pdf(
         _, ph = para.wrap(content_w, 220)
         y -= ph
         para.drawOn(c, margin, y)
-        y -= 20
+        y -= 18
 
-    # --- Closing & Signature Section ---
-    sig_top_y = max(y - 24, 212)
-    c.setFont("Helvetica-Bold", 11)
-    c.setFillColor(colors.HexColor("#0A0A0A"))
-    c.drawString(margin, sig_top_y, "Best Regards,")
+    # --- Single Authoritative Signatory | Official Seal | MSME Badge ---
+    sig_top_y = max(y - 26, 222)
+    c.setFont("Helvetica-Bold", 10.2)
+    c.setFillColor(OBSIDIAN)
+    c.drawString(margin, sig_top_y, f"For {settings.LEGAL_NAME}")
 
-    sig_line_y = sig_top_y - 68
-    left_cx = margin + 92
-    right_cx = width - margin - 92
+    sig_line_y = sig_top_y - 62
+    sig_line_w = 192
+    left_cx = margin + sig_line_w / 2
 
-    # Left: Founder Signature (gracefully blank if missing)
+    # Left: Pushkar Kumar Signature
     _draw_signature_image(
         c,
         settings.FOUNDER_SIGNATURE_PATH,
         center_x=left_cx,
         baseline_y=sig_line_y,
-        max_width=150,
+        max_width=152,
         max_height=46,
     )
-    c.setStrokeColor(colors.HexColor("#0A0A0A"))
-    c.setLineWidth(0.9)
-    c.line(margin, sig_line_y, margin + 184, sig_line_y)
-    c.setFont("Helvetica-Bold", 11)
-    c.setFillColor(colors.HexColor("#0A0A0A"))
-    c.drawString(margin, sig_line_y - 16, settings.FOUNDER_NAME)
-    c.setFont("Helvetica", 9.5)
-    c.setFillColor(SLATE)
-    c.drawString(margin, sig_line_y - 30, settings.FOUNDER_TITLE)
+    c.setStrokeColor(OBSIDIAN)
+    c.setLineWidth(0.95)
+    c.line(margin, sig_line_y, margin + sig_line_w, sig_line_y)
 
-    # Right: CEO Signature (Meraj Fathima)
-    _draw_signature_image(
-        c,
-        settings.CEO_SIGNATURE_PATH,
-        center_x=right_cx,
-        baseline_y=sig_line_y,
-        max_width=150,
-        max_height=46,
-    )
-    c.setStrokeColor(colors.HexColor("#0A0A0A"))
-    c.setLineWidth(0.9)
-    c.line(width - margin - 184, sig_line_y, width - margin, sig_line_y)
-    c.setFont("Helvetica-Bold", 11)
-    c.setFillColor(colors.HexColor("#0A0A0A"))
-    c.drawRightString(width - margin, sig_line_y - 16, settings.CEO_NAME)
-    c.setFont("Helvetica", 9.5)
+    c.setFont("Helvetica-Bold", 10.8)
+    c.setFillColor(OBSIDIAN)
+    c.drawString(margin, sig_line_y - 15, settings.FOUNDER_NAME)
+    c.setFont("Helvetica-Bold", 8.0)
     c.setFillColor(SLATE)
-    c.drawRightString(width - margin, sig_line_y - 30, settings.CEO_TITLE)
+    c.drawString(margin, sig_line_y - 27, "Founder & Authorized Signatory")
+    c.setFont("Helvetica", 8.0)
+    c.setFillColor(MUTED)
+    c.drawString(margin, sig_line_y - 38, settings.LEGAL_NAME)
 
-    # Clean circular minimal Korenta Technologies official stamp (centered between signatures)
-    stamp_x = width / 2
-    stamp_y = sig_line_y - 4
+    # Center: Korenta Official Seal (cleanly centered between signatory and MSME badge)
+    badge_w = 178
+    badge_h = 64
+    badge_x = width - margin - badge_w
+    badge_y = sig_line_y - 38
+
+    seal_left_bound = margin + sig_line_w
+    seal_right_bound = badge_x
+    stamp_x = (seal_left_bound + seal_right_bound) / 2
+    stamp_y = sig_line_y - 6
     c.saveState()
-    c.setStrokeColor(NAVY)
-    c.setLineWidth(1.5)
+    c.setStrokeColor(OBSIDIAN)
+    c.setLineWidth(1.6)
     c.circle(stamp_x, stamp_y, 33, stroke=1, fill=0)
     c.setStrokeColor(AMBER)
-    c.setLineWidth(0.9)
+    c.setLineWidth(1.0)
     c.circle(stamp_x, stamp_y, 28, stroke=1, fill=0)
     c.setFont("Helvetica-Bold", 5.8)
-    c.setFillColor(NAVY)
+    c.setFillColor(OBSIDIAN)
     c.drawCentredString(stamp_x, stamp_y + 10, "KORENTA")
     c.setFont("Helvetica-Bold", 4.7)
     c.setFillColor(SLATE)
@@ -367,37 +511,23 @@ def generate_offer_letter_pdf(
     c.drawCentredString(stamp_x, stamp_y - 15, "INDIA")
     c.restoreState()
 
-    # --- Clean Footer Strip ---
-    footer_h = 46
-    c.setFillColor(colors.HexColor("#F8FAFC"))
+    # Right: Crisp MSME Registered Trust Badge
+    _draw_msme_badge(c, badge_x, badge_y, w=badge_w, h=badge_h)
+
+    # --- Clean Footer Strip with Top Divider & Proper Bottom Margin ---
+    footer_h = 44
+    c.setFillColor(BG_SOFT)
     c.rect(20, 20, width - 40, footer_h, stroke=0, fill=1)
-    c.setStrokeColor(colors.HexColor("#E2E8F0"))
-    c.setLineWidth(0.8)
+    c.setStrokeColor(BORDER)
+    c.setLineWidth(0.75)
     c.line(20, 20 + footer_h, width - 20, 20 + footer_h)
 
-    # Official MSME (Udyam) Registration pill on left
-    badge_x = margin
-    badge_y = 33
-    badge_w = 216
-    c.setFillColor(colors.HexColor("#FEF9C3"))
-    c.setStrokeColor(AMBER)
-    c.setLineWidth(0.8)
-    c.roundRect(badge_x, badge_y, badge_w, 20, 10, stroke=1, fill=1)
-    c.setFont("Helvetica-Bold", 7.1)
-    c.setFillColor(colors.HexColor("#0A0A0A"))
+    c.setFont("Helvetica-Bold", 8.0)
+    c.setFillColor(SLATE)
     c.drawCentredString(
-        badge_x + badge_w / 2,
-        badge_y + 6.8,
-        f"MSME (Udyam) Reg. No: {settings.MSME_UDYAM_NUMBER}",
-    )
-
-    # Right footer links
-    c.setFont("Helvetica-Bold", 8.8)
-    c.setFillColor(colors.HexColor("#0A0A0A"))
-    c.drawRightString(
-        width - margin,
-        39.5,
-        f"{settings.WEBSITE_DOMAIN}   |   {settings.SUPPORT_EMAIL}",
+        width / 2,
+        39,
+        f"{settings.WEBSITE_DOMAIN}   |   {settings.SUPPORT_EMAIL}   |   MSME (Udyam) Reg. No: {settings.MSME_UDYAM_NUMBER}",
     )
 
     c.showPage()
@@ -421,6 +551,9 @@ def generate_certificate_pdf(
     """Generate a prestigious landscape A4 Certificate of Completion PDF for Korenta Technologies."""
     buffer = BytesIO()
     width, height = landscape(A4)
+    center_x = width / 2
+    verify_url = f"{settings.PUBLIC_VERIFY_BASE_URL}?id={certificate_id}"
+
     c = canvas.Canvas(buffer, pagesize=landscape(A4))
     c.setTitle(f"Korenta Technologies Certificate - {certificate_id}")
     c.setAuthor(settings.LEGAL_NAME)
@@ -429,119 +562,180 @@ def generate_certificate_pdf(
     c.setFillColor(WHITE)
     c.rect(0, 0, width, height, stroke=0, fill=1)
 
-    # Top & Bottom corporate accent bands
+    # Top & Bottom obsidian + gold/emerald accent bands
     c.saveState()
-    c.setFillColor(NAVY)
+    c.setFillColor(OBSIDIAN)
     c.rect(0, height - 18, width, 18, stroke=0, fill=1)
     c.rect(0, 0, width, 18, stroke=0, fill=1)
-    c.setFillColor(BLUE)
-    c.rect(0, height - 24, width * 0.65, 6, stroke=0, fill=1)
-    c.rect(width * 0.35, 18, width * 0.65, 6, stroke=0, fill=1)
+    c.setFillColor(GOLD)
+    c.rect(0, height - 23, width * 0.32, 5, stroke=0, fill=1)
+    c.rect(width * 0.68, 18, width * 0.32, 5, stroke=0, fill=1)
     c.setFillColor(AMBER)
-    c.rect(width * 0.65, height - 24, width * 0.35, 6, stroke=0, fill=1)
-    c.rect(0, 18, width * 0.35, 6, stroke=0, fill=1)
+    c.rect(width * 0.32, height - 23, width * 0.68, 5, stroke=0, fill=1)
+    c.rect(0, 18, width * 0.68, 5, stroke=0, fill=1)
 
-    # Subtle diagonal watermark band
+    # Subtle diagonal ambient stripe
     c.setFillColor(BG_SOFT)
     p = c.beginPath()
-    p.moveTo(0, height * 0.25)
-    p.lineTo(width, height * 0.55)
-    p.lineTo(width, height * 0.85)
-    p.lineTo(0, height * 0.55)
+    p.moveTo(0, height * 0.24)
+    p.lineTo(width, height * 0.54)
+    p.lineTo(width, height * 0.84)
+    p.lineTo(0, height * 0.54)
     p.close()
     c.drawPath(p, stroke=0, fill=1)
+
+    # Faint centered watermark (~2.8% opacity)
+    c.translate(center_x, height / 2 - 10)
+    c.rotate(22)
+    c.setFillColor(OBSIDIAN)
+    try:
+        c.setFillAlpha(0.028)
+    except AttributeError:
+        c.setFillColor(colors.HexColor("#F1F5F9"))
+    c.setFont("Helvetica-Bold", 82)
+    c.drawCentredString(0, 0, "KORENTA")
     c.restoreState()
 
-    # Double ornate frame
-    c.setStrokeColor(NAVY)
-    c.setLineWidth(2.2)
-    c.rect(34, 42, width - 68, height - 84, stroke=1, fill=0)
-    c.setStrokeColor(AMBER)
-    c.setLineWidth(0.9)
-    c.rect(42, 50, width - 84, height - 100, stroke=1, fill=0)
+    # Double corporate border (Obsidian outer + Gold inner)
+    c.setStrokeColor(OBSIDIAN)
+    c.setLineWidth(2.4)
+    c.rect(34, 40, width - 68, height - 80, stroke=1, fill=0)
+    c.setStrokeColor(GOLD)
+    c.setLineWidth(1.0)
+    c.rect(43, 49, width - 86, height - 98, stroke=1, fill=0)
 
-    # Corner accents
-    corner_len = 22
-    c.setStrokeColor(BLUE)
-    c.setLineWidth(2.5)
+    # Refined corner ornaments + gold diamond dots
+    corner_len = 24
+    c.setStrokeColor(OBSIDIAN)
+    c.setLineWidth(2.2)
     for cx, cy, dx, dy in [
-        (42, height - 50, corner_len, -corner_len),
-        (width - 42, height - 50, -corner_len, -corner_len),
-        (42, 50, corner_len, corner_len),
-        (width - 42, 50, -corner_len, corner_len),
+        (43, height - 49, corner_len, -corner_len),
+        (width - 43, height - 49, -corner_len, -corner_len),
+        (43, 49, corner_len, corner_len),
+        (width - 43, 49, -corner_len, corner_len),
     ]:
         c.line(cx, cy, cx + dx, cy)
         c.line(cx, cy, cx, cy + dy)
+        c.saveState()
+        c.setFillColor(AMBER)
+        dot_x = cx + (6 if dx > 0 else -6)
+        dot_y = cy + (6 if dy > 0 else -6)
+        dd = c.beginPath()
+        dd.moveTo(dot_x, dot_y + 3)
+        dd.lineTo(dot_x + 3, dot_y)
+        dd.lineTo(dot_x, dot_y - 3)
+        dd.lineTo(dot_x - 3, dot_y)
+        dd.close()
+        c.drawPath(dd, stroke=0, fill=1)
+        c.restoreState()
 
-    # Top Header: Korenta Technologies logo left, Verified Cert ID pill right
-    _draw_logo(c, 68, height - 114, size=36, dark_bg=False)
+    # --- Top Header: Logo Left | MSME Pill Center | Unified Verification Card Right ---
+    _draw_logo(c, 64, height - 102, size=34, dark_bg=False)
 
-    pill_w, pill_h = 210, 38
-    pill_x = width - 68 - pill_w
-    pill_y = height - 113
-    c.setFillColor(GREEN_SOFT)
-    c.setStrokeColor(GREEN)
-    c.setLineWidth(1)
-    c.roundRect(pill_x, pill_y, pill_w, pill_h, 19, stroke=1, fill=1)
-    c.setFont("Helvetica-Bold", 7.2)
+    # Center MSME Registered pill
+    _draw_msme_pill(c, center_x, height - 99, w=206, h=29)
+
+    # Right: Neatly Aligned Unified Verification Box (Cert ID + QR Code)
+    vbox_w = 204
+    vbox_h = 62
+    vbox_x = width - 64 - vbox_w
+    vbox_y = height - 118
+
+    c.saveState()
+    c.setFillColor(WHITE)
+    c.setStrokeColor(BORDER)
+    c.setLineWidth(1.0)
+    c.roundRect(vbox_x, vbox_y, vbox_w, vbox_h, 8, stroke=1, fill=1)
+
+    # Subtle green accent strip along left edge of verification card
     c.setFillColor(GREEN)
-    c.drawCentredString(pill_x + pill_w / 2, pill_y + 23, "VERIFIED CERTIFICATE ID")
-    c.setFont("Helvetica-Bold", 11.8)
-    c.setFillColor(NAVY)
-    c.drawCentredString(pill_x + pill_w / 2, pill_y + 8.5, certificate_id)
+    c.roundRect(vbox_x, vbox_y, 5, vbox_h, 4, stroke=0, fill=1)
+    c.rect(vbox_x + 3, vbox_y, 2, vbox_h, stroke=0, fill=1)
 
-    # Title
-    center_x = width / 2
-    c.setFont("Helvetica-Bold", 9.5)
+    # Left section: Certificate ID info
+    text_left_x = vbox_x + 14
+    c.setFont("Helvetica-Bold", 6.0)
+    c.setFillColor(GREEN)
+    c.drawString(text_left_x, vbox_y + 44, "VERIFIED CERTIFICATE ID")
+
+    c.setFont("Helvetica-Bold", 11.4)
+    c.setFillColor(OBSIDIAN)
+    c.drawString(text_left_x, vbox_y + 27, certificate_id)
+
+    c.setFont("Helvetica", 6.1)
+    c.setFillColor(MUTED)
+    c.drawString(text_left_x, vbox_y + 13, "korenta.online/verify")
+
+    # Vertical hairline divider before QR code
+    qr_div_x = vbox_x + vbox_w - 62
+    c.setStrokeColor(BORDER_LIGHT)
+    c.setLineWidth(0.8)
+    c.line(qr_div_x, vbox_y + 8, qr_div_x, vbox_y + vbox_h - 8)
+
+    # Right section: Scannable QR Code + label
+    qr_size = 44
+    qr_x = qr_div_x + (62 - qr_size) / 2
+    qr_y = vbox_y + 13
+    _draw_qr_code(c, verify_url, qr_x, qr_y, qr_size)
+    c.setFont("Helvetica-Bold", 4.9)
+    c.setFillColor(MUTED)
+    c.drawCentredString(qr_div_x + 31, vbox_y + 5.5, "SCAN TO VERIFY")
+    c.restoreState()
+
+    # --- Main Certificate Title ---
+    c.setFont("Helvetica-Bold", 8.8)
     c.setFillColor(AMBER_DARK)
     c.drawCentredString(
         center_x,
         height - 150,
-        f"{settings.LEGAL_NAME.upper()}  •  MSME (UDYAM) REG. NO: {settings.MSME_UDYAM_NUMBER}",
+        f"{settings.LEGAL_NAME.upper()}   •   OFFICIAL INTERNSHIP CREDENTIAL",
     )
 
-    c.setFont("Times-Bold", 36)
-    c.setFillColor(NAVY)
-    c.drawCentredString(center_x, height - 192, "Certificate of Completion")
+    c.setFont("Times-Bold", 38)
+    c.setFillColor(OBSIDIAN)
+    c.drawCentredString(center_x, height - 194, "Certificate of Completion")
 
-    # Divider with amber diamond
-    c.setStrokeColor(BORDER_LIGHT)
-    c.setLineWidth(1.2)
-    c.line(center_x - 200, height - 206, center_x - 14, height - 206)
-    c.line(center_x + 14, height - 206, center_x + 200, height - 206)
+    # Divider with gold diamond
+    c.setStrokeColor(AMBER_BORDER)
+    c.setLineWidth(1.0)
+    c.line(center_x - 210, height - 208, center_x - 14, height - 208)
+    c.line(center_x + 14, height - 208, center_x + 210, height - 208)
     c.setFillColor(AMBER)
     d = c.beginPath()
-    d.moveTo(center_x, height - 200)
-    d.lineTo(center_x + 7, height - 206)
-    d.lineTo(center_x, height - 212)
-    d.lineTo(center_x - 7, height - 206)
+    d.moveTo(center_x, height - 202)
+    d.lineTo(center_x + 7, height - 208)
+    d.lineTo(center_x, height - 214)
+    d.lineTo(center_x - 7, height - 208)
     d.close()
     c.drawPath(d, stroke=0, fill=1)
 
-    # Recipient presentation
-    c.setFont("Helvetica", 10.5)
+    # --- Recipient Editorial Hierarchy ---
+    c.setFont("Helvetica", 10.0)
     c.setFillColor(MUTED)
-    c.drawCentredString(center_x, height - 234, "THIS CERTIFICATE IS PROUDLY PRESENTED TO")
+    c.drawCentredString(center_x, height - 237, "THIS CERTIFICATE IS PROUDLY PRESENTED TO")
 
-    c.setFont("Times-BoldItalic", 32)
-    c.setFillColor(BLUE)
-    c.drawCentredString(center_x, height - 274, student_name)
+    c.setFont("Times-BoldItalic", 36)
+    c.setFillColor(OBSIDIAN)
+    c.drawCentredString(center_x, height - 280, student_name)
 
-    name_w = min(max(c.stringWidth(student_name, "Times-BoldItalic", 32) + 60, 260), 540)
-    c.setStrokeColor(NAVY)
-    c.setLineWidth(1)
-    c.line(center_x - name_w / 2, height - 282, center_x + name_w / 2, height - 282)
+    name_w = min(max(c.stringWidth(student_name, "Times-BoldItalic", 36) + 72, 280), 560)
+    c.setStrokeColor(GOLD)
+    c.setLineWidth(1.1)
+    c.line(center_x - name_w / 2, height - 290, center_x + name_w / 2, height - 290)
+    c.setStrokeColor(OBSIDIAN)
+    c.setLineWidth(0.5)
+    c.line(center_x - name_w / 2 + 24, height - 293, center_x + name_w / 2 - 24, height - 293)
 
     c.setFont("Helvetica-Bold", 11)
     c.setFillColor(SLATE)
-    c.drawCentredString(center_x, height - 301, college_name)
+    c.drawCentredString(center_x, height - 313, college_name)
 
-    # Achievement statement
+    # --- Achievement Statement ---
     statement_style = ParagraphStyle(
         "CertStatement",
         fontName="Helvetica",
-        fontSize=11.6,
-        leading=17.8,
+        fontSize=11.4,
+        leading=17.6,
         textColor=SLATE,
         alignment=TA_CENTER,
     )
@@ -550,20 +744,20 @@ def generate_certificate_pdf(
     )
     statement = Paragraph(
         f"for successfully completing the <b>{duration_label} Virtual Internship</b> in "
-        f"<b><font color='#0F172A'>{domain_title}</font></b> at <b>{settings.LEGAL_NAME}</b>, "
+        f"<b><font color='#0B1120'>{domain_title}</font></b> at <b>{settings.LEGAL_NAME}</b>, "
         f"conducted from <b>{start_date.strftime('%B %d, %Y')}</b> to "
         f"<b>{end_date.strftime('%B %d, %Y')}</b>. The intern fulfilled all assigned milestone tasks, "
         f"submitted verifiable proof of work, and demonstrated strong technical execution.",
         statement_style,
     )
-    st_w = width - 200
+    st_w = width - 208
     _, st_h = statement.wrap(st_w, 120)
-    statement.drawOn(c, (width - st_w) / 2, height - 318 - st_h)
+    statement.drawOn(c, (width - st_w) / 2, height - 329 - st_h)
 
-    # Bottom Signature Strip: Founder Left | Award Seal Center | CEO Right
+    # --- Bottom Signature Strip: Founder Left | Award Seal Center | CHRO Right ---
     base_y = 114
-    left_cx = 168
-    right_cx = width - 168
+    left_cx = 172
+    right_cx = width - 172
 
     # Left: Founder Signature (Pushkar Kumar)
     _draw_signature_image(
@@ -574,20 +768,19 @@ def generate_certificate_pdf(
         max_width=152,
         max_height=44,
     )
-
-    c.setStrokeColor(NAVY)
+    c.setStrokeColor(OBSIDIAN)
     c.setLineWidth(1)
-    c.line(left_cx - 94, base_y + 8, left_cx + 94, base_y + 8)
+    c.line(left_cx - 96, base_y + 8, left_cx + 96, base_y + 8)
     c.setFont("Helvetica-Bold", 11)
-    c.setFillColor(NAVY)
+    c.setFillColor(OBSIDIAN)
     c.drawCentredString(left_cx, base_y - 7, settings.FOUNDER_NAME)
     c.setFont("Helvetica-Bold", 7.8)
-    c.setFillColor(BLUE)
+    c.setFillColor(GOLD)
     c.drawCentredString(left_cx, base_y - 19, settings.FOUNDER_TITLE.upper())
 
     # Center: Official Gold Award Seal
     c.saveState()
-    c.setFillColor(NAVY)
+    c.setFillColor(OBSIDIAN)
     c.circle(center_x, base_y + 16, 46, stroke=0, fill=1)
     c.setStrokeColor(AMBER)
     c.setLineWidth(2.6)
@@ -610,7 +803,7 @@ def generate_certificate_pdf(
     c.drawCentredString(center_x, base_y - 7, "VERIFIED")
     c.restoreState()
 
-    # Right: CEO Signature (Meraj Fathima)
+    # Right: CHRO Signature (Meraj Fathima)
     _draw_signature_image(
         c,
         settings.CEO_SIGNATURE_PATH,
@@ -619,50 +812,23 @@ def generate_certificate_pdf(
         max_width=152,
         max_height=44,
     )
-
-    c.setStrokeColor(NAVY)
+    c.setStrokeColor(OBSIDIAN)
     c.setLineWidth(1)
-    c.line(right_cx - 94, base_y + 8, right_cx + 94, base_y + 8)
+    c.line(right_cx - 96, base_y + 8, right_cx + 96, base_y + 8)
     c.setFont("Helvetica-Bold", 11)
-    c.setFillColor(NAVY)
-    c.drawCentredString(right_cx, base_y - 7, settings.CEO_NAME)
+    c.setFillColor(OBSIDIAN)
+    c.drawCentredString(right_cx, base_y - 7, settings.CHRO_NAME)
     c.setFont("Helvetica-Bold", 7.8)
-    c.setFillColor(BLUE)
-    c.drawCentredString(right_cx, base_y - 19, settings.CEO_TITLE.upper())
+    c.setFillColor(GOLD)
+    c.drawCentredString(right_cx, base_y - 19, settings.CHRO_TITLE.upper())
 
-    # Verification QR Code (top-right below the Verified Certificate ID pill)
-    verify_url = f"https://www.korenta.online/verify?id={certificate_id}"
-    qr_reader = _build_qr_image_reader(verify_url)
-    if qr_reader is not None:
-        qr_size = 64
-        qr_x = width - 68 - qr_size
-        qr_y = pill_y - qr_size - 16
-        c.saveState()
-        c.setFillColor(WHITE)
-        c.setStrokeColor(BORDER)
-        c.setLineWidth(0.9)
-        c.roundRect(qr_x - 5, qr_y - 14, qr_size + 10, qr_size + 19, 8, stroke=1, fill=1)
-        c.drawImage(
-            qr_reader,
-            qr_x,
-            qr_y,
-            width=qr_size,
-            height=qr_size,
-            preserveAspectRatio=True,
-            mask="auto",
-        )
-        c.setFont("Helvetica-Bold", 5.8)
-        c.setFillColor(MUTED)
-        c.drawCentredString(qr_x + qr_size / 2, qr_y - 8.5, "SCAN TO VERIFY")
-        c.restoreState()
-
-    # Verification Footer inside frame
-    c.setFont("Helvetica", 7.6)
+    # --- Verification Footer inside frame ---
+    c.setFont("Helvetica", 7.4)
     c.setFillColor(MUTED)
     c.drawCentredString(
         center_x,
         61,
-        f"Issued: {issue_date.strftime('%B %d, %Y')}   •   Ref: {enrollment_id}   •   Verify at: {verify_url}   •   {settings.SUPPORT_EMAIL}",
+        f"Issued: {issue_date.strftime('%B %d, %Y')}   •   Ref: {enrollment_id}   •   MSME (Udyam): {settings.MSME_UDYAM_NUMBER}   •   Verify: {verify_url}   •   {settings.SUPPORT_EMAIL}",
     )
 
     c.showPage()

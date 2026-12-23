@@ -20,8 +20,18 @@ class Settings:
     MSME_UDYAM_NUMBER: str = os.getenv("MSME_UDYAM_NUMBER", "UDYAM-BR-03-0054937")
     FOUNDER_NAME: str = os.getenv("FOUNDER_NAME", "Pushkar Kumar")
     FOUNDER_TITLE: str = os.getenv("FOUNDER_TITLE", "Founder, Korenta Technologies")
+    FOUNDER_AUTH_TITLE: str = os.getenv(
+        "FOUNDER_AUTH_TITLE",
+        "Founder & Authorized Signatory, Korenta Technologies",
+    )
     CEO_NAME: str = os.getenv("CEO_NAME", "Meraj Fathima")
-    CEO_TITLE: str = os.getenv("CEO_TITLE", "CEO, Korenta Technologies")
+    CEO_TITLE: str = os.getenv("CEO_TITLE", "CHRO, Korenta Technologies")
+    CHRO_NAME: str = os.getenv("CHRO_NAME", os.getenv("CEO_NAME", "Meraj Fathima"))
+    CHRO_TITLE: str = os.getenv("CHRO_TITLE", "CHRO, Korenta Technologies")
+    PUBLIC_VERIFY_BASE_URL: str = os.getenv(
+        "PUBLIC_VERIFY_BASE_URL",
+        "https://www.korenta.online/verify",
+    ).rstrip("/")
     APP_VERSION: str = "3.0.0"
 
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./trackup.db")
