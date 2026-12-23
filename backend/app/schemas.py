@@ -426,12 +426,17 @@ class AdminPaymentStatusUpdate(BaseModel):
 # --- Verification ---
 class CertificateVerifyOut(BaseModel):
     verified: bool
-    certificate_id: str
+    type: str = "certificate"  # "certificate" | "offer_letter"
+    certificate_id: Optional[str] = None
     enrollment_id: str
+    ref_id: Optional[str] = None
     student_name: str
     college_name: str
+    college: Optional[str] = None
     domain_title: str
+    domain: Optional[str] = None
     duration_days: int
+    duration: Optional[str] = None
     start_date: date
     end_date: date
     issue_date: date

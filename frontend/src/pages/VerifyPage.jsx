@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  FileText,
   Linkedin,
   Loader2,
   Printer,
@@ -23,10 +24,16 @@ function formatDate(dateStr) {
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
+function isOfferLetterRef(val) {
+  return val.trim().toUpperCase().startsWith('KR-OL-');
+}
+
 export default function VerifyPage() {
   const { certId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialId = (certId || searchParams.get('id') || '').trim().toUpperCase();
+  const paramId = searchParams.get('id');
+  const paramRef = searchParams.get('ref');
+  const initialId = (certId || paramId || paramRef || '').trim().toUpperCase();
 
   const [inputId, setInputId] = useState(initialId);
   const [loading, setLoading] = useState(false);
@@ -40,11 +47,12 @@ export default function VerifyPage() {
     setResult(null);
     setNotFoundMessage('');
     try {
-      const { data } = await api.get(`/api/verify/${encodeURIComponent(clean)}`);
+      const params = isOfferLetterRef(clean) ? { ref: clean } : { id: clean };
+      const { data } = await api.get('/api/verify', { params });
       setResult(data);
     } catch (err) {
       setNotFoundMessage(
-        extractErrorMessage(err, `Certificate ID "${clean}" was not found.`)
+        extractErrorMessage(err, `No verified Certificate or Offer Letter found for "${clean}".`)
       );
     } finally {
       setLoading(false);
@@ -62,7 +70,7 @@ export default function VerifyPage() {
     e.preventDefault();
     const clean = inputId.trim().toUpperCase();
     if (!clean) return;
-    setSearchParams({ id: clean });
+    setSearchParams(isOfferLetterRef(clean) ? { ref: clean } : { id: clean });
     runVerification(clean);
   };
 
@@ -72,6 +80,15 @@ export default function VerifyPage() {
     setSearchParams({ id: sample });
     runVerification(sample);
   };
+
+  const isOfferLetter = result?.type === 'offer_letter';
+  const durationDisplay =
+    result?.duration ||
+    (result?.duration_days === 90
+      ? '3 Months (90 Days)'
+      : result?.duration_days === 30
+        ? '1 Month (30 Days)'
+        : `${result?.duration_days} Days`);
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-slate-50 pb-20">
@@ -85,11 +102,12 @@ export default function VerifyPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight">
-            Verify a Korenta Certificate
+            Verify a Korenta Credential
           </h1>
           <p className="text-sm sm:text-base text-slate-300">
             Enter a Certificate ID (e.g., <span className="font-mono text-amberbrand">KR-2026-0001</span>)
-            to instantly confirm authenticity and completion details.
+            or an Offer Letter Ref ID (e.g., <span className="font-mono text-amberbrand">KR-OL-2026-0001</span>)
+            to instantly confirm authenticity.
           </p>
 
           <form
@@ -102,7 +120,7 @@ export default function VerifyPage() {
                 type="text"
                 value={inputId}
                 onChange={(e) => setInputId(e.target.value.toUpperCase())}
-                placeholder="Enter Certificate ID (e.g., KR-2026-0001)"
+                placeholder="Enter Certificate ID (KR-2026-0001) or Offer Letter Ref (KR-OL-2026-0001)"
                 className="w-full rounded-xl pl-11 pr-4 py-3 text-sm font-mono font-semibold text-navy placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
               />
             </div>
@@ -146,24 +164,33 @@ export default function VerifyPage() {
             <div className="bg-emerald-50 border-b border-emerald-200 px-6 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="h-14 w-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                  <CheckCircle2 className="h-8 w-8" />
+                  {isOfferLetter ? (
+                    <FileText className="h-8 w-8" />
+                  ) : (
+                    <CheckCircle2 className="h-8 w-8" />
+                  )}
                 </div>
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-700">
-                    Authentic Credential
+                    {isOfferLetter ? 'Verified Offer Letter' : 'Authentic Credential'}
                   </span>
                   <h2 className="text-xl sm:text-2xl font-display font-extrabold text-emerald-950">
-                    {result.status}
+                    {isOfferLetter ? 'Verified Offer Letter' : result.status}
                   </h2>
+                  {isOfferLetter && (
+                    <p className="mt-0.5 text-xs font-semibold text-emerald-700">
+                      Status: {result.status}
+                    </p>
+                  )}
                 </div>
               </div>
 
               <div className="sm:text-right">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                  Certificate ID
+                  {isOfferLetter ? 'Offer Letter Ref ID' : 'Certificate ID'}
                 </p>
                 <p className="font-mono text-lg font-extrabold text-navy">
-                  {result.certificate_id}
+                  {isOfferLetter ? result.ref_id || result.enrollment_id : result.certificate_id}
                 </p>
               </div>
             </div>
@@ -194,20 +221,26 @@ export default function VerifyPage() {
                       College / Institution
                     </p>
                     <p className="mt-0.5 text-base font-semibold text-navy">
-                      {result.college_name}
+                      {result.college || result.college_name}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <div className="h-10 w-10 rounded-xl bg-blue-50 text-electric flex items-center justify-center shrink-0">
-                    <Award className="h-5 w-5" />
+                    {isOfferLetter ? (
+                      <FileText className="h-5 w-5" />
+                    ) : (
+                      <Award className="h-5 w-5" />
+                    )}
                   </div>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                       Internship Domain
                     </p>
-                    <p className="mt-0.5 text-base font-bold text-navy">{result.domain_title}</p>
+                    <p className="mt-0.5 text-base font-bold text-navy">
+                      {result.domain || result.domain_title}
+                    </p>
                   </div>
                 </div>
 
@@ -220,12 +253,7 @@ export default function VerifyPage() {
                       Duration
                     </p>
                     <p className="mt-0.5 text-base font-bold text-navy">
-                      {result.duration_days === 90
-                        ? '3 Months (90 Days)'
-                        : result.duration_days === 30
-                          ? '1 Month (30 Days)'
-                          : `${result.duration_days} Days`}{' '}
-                      Virtual Internship
+                      {durationDisplay} Virtual Internship
                     </p>
                   </div>
                 </div>
@@ -236,7 +264,7 @@ export default function VerifyPage() {
                   </div>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Internship Period
+                      {isOfferLetter ? 'Internship Dates' : 'Internship Period'}
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-slate-700">
                       {formatDate(result.start_date)} — {formatDate(result.end_date)}
@@ -250,10 +278,10 @@ export default function VerifyPage() {
                   </div>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Issue Date
+                      {isOfferLetter ? 'Offer Status' : 'Issue Date'}
                     </p>
                     <p className="mt-0.5 text-sm font-bold text-navy">
-                      {formatDate(result.issue_date)}
+                      {isOfferLetter ? result.status : formatDate(result.issue_date)}
                     </p>
                   </div>
                 </div>
@@ -261,25 +289,28 @@ export default function VerifyPage() {
 
               <div className="pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="text-xs text-slate-500">
-                  Issued by <strong className="text-navy">{result.issuer}</strong> • Enrollment Ref:{' '}
+                  Issued by <strong className="text-navy">{result.issuer}</strong> •{' '}
+                  {isOfferLetter ? 'Ref ID' : 'Enrollment Ref'}:{' '}
                   <span className="font-mono font-semibold text-slate-700">
-                    {result.enrollment_id}
+                    {result.ref_id || result.enrollment_id}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2.5">
-                  <a
-                    href={buildLinkedInAddCertUrl({
-                      domainTitle: result.domain_title,
-                      certId: result.certificate_id,
-                      issueDateStr: result.issue_date,
-                    })}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="no-print inline-flex items-center justify-center gap-2 rounded-xl bg-[#0A66C2] hover:bg-[#004182] px-4 py-2 text-xs font-bold text-white transition"
-                  >
-                    <Linkedin className="h-4 w-4" />
-                    Add to LinkedIn Profile
-                  </a>
+                  {!isOfferLetter && result.certificate_id && (
+                    <a
+                      href={buildLinkedInAddCertUrl({
+                        domainTitle: result.domain || result.domain_title,
+                        certId: result.certificate_id,
+                        issueDateStr: result.issue_date,
+                      })}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="no-print inline-flex items-center justify-center gap-2 rounded-xl bg-[#0A66C2] hover:bg-[#004182] px-4 py-2 text-xs font-bold text-white transition"
+                    >
+                      <Linkedin className="h-4 w-4" />
+                      Add to LinkedIn Profile
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => window.print()}
@@ -300,11 +331,12 @@ export default function VerifyPage() {
               <ShieldX className="h-8 w-8" />
             </div>
             <h2 className="text-2xl font-display font-extrabold text-navy">
-              Certificate Not Found
+              Record Not Found
             </h2>
             <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
               {notFoundMessage} Double-check the ID format (for example,{' '}
-              <span className="font-mono font-semibold text-navy">KR-2026-0001</span>) or contact{' '}
+              <span className="font-mono font-semibold text-navy">KR-2026-0001</span> or{' '}
+              <span className="font-mono font-semibold text-navy">KR-OL-2026-0001</span>) or contact{' '}
               <a href="mailto:support@korenta.online" className="text-electric font-semibold hover:underline">
                 support@korenta.online
               </a>
@@ -317,7 +349,7 @@ export default function VerifyPage() {
           <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center shadow-sm">
             <ShieldCheck className="mx-auto h-10 w-10 text-slate-300 mb-3" />
             <p className="text-sm font-medium text-slate-600">
-              Enter a Korenta Certificate ID above to view official verification records.
+              Enter a Korenta Certificate ID or Offer Letter Ref ID above to view official verification records.
             </p>
           </div>
         )}
