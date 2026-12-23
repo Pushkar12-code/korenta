@@ -75,7 +75,7 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
             </div>
             <div className="mt-6 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
               <span>Signed by Founder <strong className="text-slate-200">Pushkar Kumar</strong></span>
-              <span>CEO <strong className="text-slate-200">Meraj Fathima</strong></span>
+              <span>CHRO <strong className="text-slate-200">Meraj Fathima</strong></span>
             </div>
           </div>
 
@@ -95,17 +95,17 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
                   LinkedIn-Unlocked Milestones
                 </h3>
                 <p className="mt-2 text-sm text-slate-300 leading-relaxed">
-                  No filler MCQs or copy-paste quizzes. Share your offer letter, upload the
-                  screenshot, and unlock 5 core tasks (1-Month track) or 6 milestones including a
-                  Capstone Project (3-Month track).
+                  Share your offer letter, upload the screenshot, and unlock 5 real engineering
+                  sprint tickets (KOR-101 to KOR-105) or 6 milestones including a Capstone Project
+                  (3-Month track).
                 </p>
               </div>
             </div>
-            <div className="mt-6 grid grid-cols-6 gap-1.5">
-              {['T1', 'T2', 'T3', 'T4', 'T5', 'CAP'].map((t, i) => (
+            <div className="mt-6 grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              {['KOR-101', 'KOR-102', 'KOR-103', 'KOR-104', 'KOR-105', 'CAP'].map((t, i) => (
                 <div
                   key={t}
-                  className={`rounded-lg py-1.5 text-center font-mono text-[11px] font-bold border ${
+                  className={`rounded-lg py-1.5 px-1 text-center font-mono text-[10px] font-bold border whitespace-nowrap ${
                     i === 5
                       ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
                       : 'bg-slate-900 border-slate-700 text-slate-300'
