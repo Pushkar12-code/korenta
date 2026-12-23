@@ -69,6 +69,10 @@ class Settings:
         "CEO_SIGNATURE_PATH",
         str(ASSETS_DIR / "ceo_signature.png"),
     )
+    MSME_LOGO_PATH: str = os.getenv(
+        "MSME_LOGO_PATH",
+        str(ASSETS_DIR / "msme-logo.png"),
+    )
 
     # Brevo Transactional Email API (primary)
     BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "").strip()

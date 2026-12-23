@@ -1,3 +1,4 @@
+import math
 import re
 from io import BytesIO
 from datetime import date
@@ -31,6 +32,9 @@ BORDER_LIGHT = colors.HexColor("#E2E8F0")
 BG_SOFT = colors.HexColor("#F8FAFC")
 GREEN = colors.HexColor("#059669")
 GREEN_SOFT = colors.HexColor("#ECFDF5")
+SEAL_TEAL = colors.HexColor("#0F766E")
+SEAL_TEAL_ACCENT = colors.HexColor("#14B8A6")
+SEAL_SLATE = colors.HexColor("#1E293B")
 WHITE = colors.white
 
 
@@ -179,6 +183,224 @@ def _draw_shield_check(c: canvas.Canvas, cx: float, cy: float, size: float = 11,
     ck.lineTo(cx - s * 0.08, cy - s * 0.32)
     ck.lineTo(cx + s * 0.42, cy + s * 0.28)
     c.drawPath(ck, stroke=1, fill=0)
+    c.restoreState()
+
+
+def _draw_curved_text(
+    c: canvas.Canvas,
+    text: str,
+    cx: float,
+    cy: float,
+    radius: float,
+    font_name: str,
+    font_size: float,
+    color,
+    top: bool = True,
+    extra_tracking: float = 1.6,
+):
+    """Draw spaced uppercase text curved cleanly along a top or bottom circular arc."""
+    if not text:
+        return
+    c.saveState()
+    c.setFont(font_name, font_size)
+    c.setFillColor(color)
+
+    char_widths = [c.stringWidth(ch, font_name, font_size) + extra_tracking for ch in text]
+    total_arc = sum(char_widths) - extra_tracking
+    if total_arc <= 0 or radius <= 0:
+        c.restoreState()
+        return
+
+    # Use effective centerline radius for angular advance
+    half_angle = (total_arc / 2.0) / radius
+    cursor = -total_arc / 2.0
+
+    for ch, cw in zip(text, char_widths):
+        ch_w = cw - extra_tracking
+        char_center = cursor + ch_w / 2.0
+        cursor += cw
+        offset_angle = char_center / radius
+
+        if top:
+            theta = math.pi / 2.0 - offset_angle
+            rot_deg = math.degrees(theta) - 90.0
+            tx = cx + radius * math.cos(theta)
+            ty = cy + radius * math.sin(theta)
+            baseline_shift = -font_size * 0.34
+        else:
+            theta = -math.pi / 2.0 + offset_angle
+            rot_deg = math.degrees(theta) + 90.0
+            tx = cx + radius * math.cos(theta)
+            ty = cy + radius * math.sin(theta)
+            baseline_shift = -font_size * 0.34
+
+        c.saveState()
+        c.translate(tx, ty)
+        c.rotate(rot_deg)
+        c.drawCentredString(0, baseline_shift, ch)
+        c.restoreState()
+
+    c.restoreState()
+
+
+def _draw_korenta_official_seal(c: canvas.Canvas, cx: float, cy: float, radius: float = 43.0):
+    """Draw a CodSoft-inspired corporate double-circle Korenta Official Seal (teal & slate)."""
+    c.saveState()
+
+    # Clean white interior disc so watermark never interferes with curved text or logo
+    c.setFillColor(WHITE)
+    c.circle(cx, cy, radius, stroke=0, fill=1)
+
+    # Outer primary ring (teal)
+    c.setStrokeColor(SEAL_TEAL)
+    c.setLineWidth(1.9)
+    c.circle(cx, cy, radius, stroke=1, fill=0)
+
+    # Thin concentric accent ring (slate)
+    c.setStrokeColor(SEAL_SLATE)
+    c.setLineWidth(0.65)
+    c.circle(cx, cy, radius - 3.6, stroke=1, fill=0)
+
+    # Inner circular boundary framing the center brand mark (teal)
+    inner_r = radius * 0.60
+    c.setStrokeColor(SEAL_TEAL_ACCENT)
+    c.setLineWidth(0.85)
+    c.circle(cx, cy, inner_r, stroke=1, fill=0)
+
+    # Subtle short side arc separators / dots between top & bottom curved text
+    text_r = (radius - 3.6 + inner_r) / 2.0
+    c.setFillColor(SEAL_TEAL)
+    for dot_angle in (0.0, math.pi):
+        dx = cx + text_r * math.cos(dot_angle)
+        dy = cy + text_r * math.sin(dot_angle)
+        c.circle(dx, dy, 1.5, stroke=0, fill=1)
+
+    # Top curved text: KORENTA
+    _draw_curved_text(
+        c,
+        "KORENTA",
+        cx=cx,
+        cy=cy,
+        radius=text_r,
+        font_name="Helvetica-Bold",
+        font_size=7.4,
+        color=SEAL_SLATE,
+        top=True,
+        extra_tracking=2.8,
+    )
+
+    # Bottom curved text: TECHNOLOGIES
+    _draw_curved_text(
+        c,
+        "TECHNOLOGIES",
+        cx=cx,
+        cy=cy,
+        radius=text_r,
+        font_name="Helvetica-Bold",
+        font_size=5.8,
+        color=SEAL_TEAL,
+        top=False,
+        extra_tracking=1.9,
+    )
+
+    # Center subtle decorative arcs
+    c.setStrokeColor(colors.HexColor("#CBD5E1"))
+    c.setLineWidth(0.55)
+    c.circle(cx, cy, inner_r - 2.4, stroke=1, fill=0)
+
+    # Center clean </> brand glyph above Korenta wordmark
+    icon_cy = cy + 6.8
+    c.setStrokeColor(SEAL_TEAL)
+    c.setLineWidth(1.55)
+    c.setLineCap(1)
+    c.setLineJoin(1)
+
+    # '<'
+    p_left = c.beginPath()
+    p_left.moveTo(cx - 5.2, icon_cy + 3.6)
+    p_left.lineTo(cx - 9.2, icon_cy)
+    p_left.lineTo(cx - 5.2, icon_cy - 3.6)
+    c.drawPath(p_left, stroke=1, fill=0)
+
+    # '>'
+    p_right = c.beginPath()
+    p_right.moveTo(cx + 5.2, icon_cy + 3.6)
+    p_right.lineTo(cx + 9.2, icon_cy)
+    p_right.lineTo(cx + 5.2, icon_cy - 3.6)
+    c.drawPath(p_right, stroke=1, fill=0)
+
+    # '/'
+    c.setStrokeColor(SEAL_SLATE)
+    c.setLineWidth(1.35)
+    p_slash = c.beginPath()
+    p_slash.moveTo(cx + 2.0, icon_cy + 4.8)
+    p_slash.lineTo(cx - 2.0, icon_cy - 4.8)
+    c.drawPath(p_slash, stroke=1, fill=0)
+
+    # Center wordmark: Korenta (Koren slate + ta teal)
+    word_fs = 9.4
+    c.setFont("Helvetica-Bold", word_fs)
+    w_koren = c.stringWidth("Koren", "Helvetica-Bold", word_fs)
+    w_ta = c.stringWidth("ta", "Helvetica-Bold", word_fs)
+    start_x = cx - (w_koren + w_ta) / 2.0
+    word_y = cy - 9.2
+    c.setFillColor(OBSIDIAN)
+    c.drawString(start_x, word_y, "Koren")
+    c.setFillColor(SEAL_TEAL)
+    c.drawString(start_x + w_koren, word_y, "ta")
+
+    # Small crisp teal accent underline
+    c.setStrokeColor(SEAL_TEAL_ACCENT)
+    c.setLineWidth(0.9)
+    c.line(cx - 12, cy - 12.6, cx + 12, cy - 12.6)
+
+    c.restoreState()
+
+
+def _draw_msme_official_badge(c: canvas.Canvas, cx: float, cy: float, total_height: float = 86.0):
+    """Draw the official Ministry of MSME logo with a crisp bold 'MSME Registered' label below."""
+    candidates = [
+        Path(settings.MSME_LOGO_PATH),
+        Path(__file__).resolve().parent.parent.parent / "frontend" / "public" / "msme-logo.png",
+    ]
+    logo_path = next((p for p in candidates if p.is_file()), None)
+
+    label_h = 12.0
+    gap = 4.0
+    logo_max_h = total_height - label_h - gap
+    logo_max_w = 104.0
+
+    bottom_y = cy - total_height / 2.0
+    label_baseline_y = bottom_y + 2.2
+    logo_area_bottom = bottom_y + label_h + gap
+
+    c.saveState()
+    if logo_path is not None:
+        try:
+            img = ImageReader(str(logo_path))
+            iw, ih = img.getSize()
+            if iw > 0 and ih > 0:
+                scale = min(logo_max_w / iw, logo_max_h / ih)
+                draw_w = iw * scale
+                draw_h = ih * scale
+                draw_x = cx - draw_w / 2.0
+                draw_y = logo_area_bottom + (logo_max_h - draw_h) / 2.0
+                c.drawImage(
+                    img,
+                    draw_x,
+                    draw_y,
+                    width=draw_w,
+                    height=draw_h,
+                    preserveAspectRatio=True,
+                    mask="auto",
+                )
+        except Exception:
+            pass
+
+    # Clean small bold label directly beneath the official MSME logo
+    c.setFont("Helvetica-Bold", 8.2)
+    c.setFillColor(SEAL_SLATE)
+    c.drawCentredString(cx, label_baseline_y, "MSME Registered")
     c.restoreState()
 
 
@@ -519,14 +741,14 @@ def generate_offer_letter_pdf(
         para.drawOn(c, margin, y)
         y -= 18
 
-    # --- Single Authoritative Signatory | Official Seal | MSME Badge ---
+    # --- Single Authoritative Signatory | 2 Balanced Larger Corporate Seals ---
     sig_top_y = max(y - 26, 222)
     c.setFont("Helvetica-Bold", 10.2)
     c.setFillColor(OBSIDIAN)
     c.drawString(margin, sig_top_y, f"For {settings.LEGAL_NAME}")
 
     sig_line_y = sig_top_y - 62
-    sig_line_w = 192
+    sig_line_w = 188
     left_cx = margin + sig_line_w / 2
 
     # Left: Pushkar Kumar Signature
@@ -552,53 +774,17 @@ def generate_offer_letter_pdf(
     c.setFillColor(MUTED)
     c.drawString(margin, sig_line_y - 38, settings.LEGAL_NAME)
 
-    # Center/Right: Two matching minimal circular stamps (Official Seal + MSME Registered)
-    pair_center = ((margin + sig_line_w) + (width - margin)) / 2
-    seal_offset = 48
-    stamp_x = pair_center - seal_offset
-    msme_stamp_x = pair_center + seal_offset
-    stamp_y = sig_line_y - 6
+    # Right: Evenly spaced horizontal row of 2 larger corporate seals (~115px height/diameter)
+    seal_radius = 43.0  # 86pt diameter (~115px at 96dpi)
+    seal_cy = sig_line_y + 4.0
+    seal_x = 334.0
+    msme_x = 474.0
 
-    # Korenta Technologies Official Seal
-    c.saveState()
-    c.setStrokeColor(OBSIDIAN)
-    c.setLineWidth(1.4)
-    c.circle(stamp_x, stamp_y, 33, stroke=1, fill=0)
-    c.setStrokeColor(AMBER)
-    c.setLineWidth(0.9)
-    c.circle(stamp_x, stamp_y, 28, stroke=1, fill=0)
-    c.setFont("Helvetica-Bold", 5.8)
-    c.setFillColor(OBSIDIAN)
-    c.drawCentredString(stamp_x, stamp_y + 10, "KORENTA")
-    c.setFont("Helvetica-Bold", 4.7)
-    c.setFillColor(SLATE)
-    c.drawCentredString(stamp_x, stamp_y + 2, "TECHNOLOGIES")
-    c.setFont("Helvetica-Bold", 5.4)
-    c.setFillColor(AMBER_DARK)
-    c.drawCentredString(stamp_x, stamp_y - 7, "OFFICIAL SEAL")
-    c.setFont("Helvetica", 4.8)
-    c.setFillColor(MUTED)
-    c.drawCentredString(stamp_x, stamp_y - 15, "INDIA")
-    c.restoreState()
+    # Left Seal: Korenta Official Seal (CodSoft-inspired double-circle teal & slate)
+    _draw_korenta_official_seal(c, seal_x, seal_cy, radius=seal_radius)
 
-    # Matching Minimal Circular MSME Registered Stamp (no reg number inside)
-    c.saveState()
-    c.setStrokeColor(OBSIDIAN)
-    c.setLineWidth(1.4)
-    c.circle(msme_stamp_x, stamp_y, 33, stroke=1, fill=0)
-    c.setStrokeColor(AMBER)
-    c.setLineWidth(0.9)
-    c.circle(msme_stamp_x, stamp_y, 28, stroke=1, fill=0)
-    c.setFont("Helvetica-Bold", 7.4)
-    c.setFillColor(OBSIDIAN)
-    c.drawCentredString(msme_stamp_x, stamp_y + 7, "MSME")
-    c.setFont("Helvetica-Bold", 5.8)
-    c.setFillColor(AMBER_DARK)
-    c.drawCentredString(msme_stamp_x, stamp_y - 2.5, "REGISTERED")
-    c.setFont("Helvetica", 4.6)
-    c.setFillColor(MUTED)
-    c.drawCentredString(msme_stamp_x, stamp_y - 11.5, "GOVT. OF INDIA")
-    c.restoreState()
+    # Right Badge: Official Ministry of MSME Logo + 'MSME Registered' label
+    _draw_msme_official_badge(c, msme_x, seal_cy, total_height=seal_radius * 2.0)
 
     # --- Clean Footer Strip with Top Divider & Proper Bottom Margin ---
     footer_h = 44
