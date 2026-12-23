@@ -18,7 +18,7 @@ def submit_contact_message(
     payload: ContactMessageCreate,
     db: Session = Depends(get_db),
 ):
-    """Public contact form submission stored for Founder/CEO review in /admin."""
+    """Public contact form submission stored for Founder/CHRO review in /admin."""
     msg = ContactMessage(
         name=payload.name,
         email=payload.email,

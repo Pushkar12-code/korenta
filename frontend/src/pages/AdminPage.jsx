@@ -265,7 +265,7 @@ export default function AdminPage() {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-2">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            Founder &amp; CEO Console
+            Founder &amp; CHRO Console
           </span>
           <h1 className="text-3xl font-display font-extrabold text-[#0B1120]">
             Admin Review Panel

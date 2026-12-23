@@ -421,7 +421,7 @@ export default function LandingPage() {
                       </p>
                       <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-semibold text-slate-500">
                         <span>Pushkar Kumar · Founder</span>
-                        <span>Meraj Fathima · CEO</span>
+                        <span>Meraj Fathima · CHRO</span>
                       </div>
                     </div>
 
@@ -908,7 +908,7 @@ export default function LandingPage() {
                     </span>
                   </div>
                   <div className="relative mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-400">Dual-signed: Founder &amp; CEO</span>
+                    <span className="text-slate-400">Dual-signed: Founder &amp; CHRO</span>
                     <span className="font-mono font-bold text-emerald-400">KR-2026-0001</span>
                   </div>
                 </div>

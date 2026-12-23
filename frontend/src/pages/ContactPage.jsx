@@ -33,7 +33,7 @@ const LEADERSHIP = [
   {
     initials: 'MF',
     name: 'Meraj Fathima',
-    role: 'CEO, Korenta Technologies',
+    role: 'CHRO, Korenta Technologies',
     note: 'Operations, cohorts, verification & partnerships',
     gradient: 'from-cyan-500 to-sky-500',
   },
@@ -196,7 +196,7 @@ export default function ContactPage() {
           <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-card">
             <h2 className="text-xl font-display font-bold text-[#0B1120]">Send us a message</h2>
             <p className="text-sm text-slate-600 mt-1">
-              Your query goes straight to our Admin Review desk for the Founder &amp; CEO.
+              Your query goes straight to our Admin Review desk for the Founder &amp; CHRO.
             </p>
 
             {submittedData ? (

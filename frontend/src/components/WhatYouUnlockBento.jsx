@@ -75,7 +75,7 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
             </div>
             <div className="mt-6 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
               <span>Signed by Founder <strong className="text-slate-200">Pushkar Kumar</strong></span>
-              <span>CHRO <strong className="text-slate-200">Meraj Fathima</strong></span>
+              <span className="text-emerald-400 font-semibold">Digitally Signed Official Offer Letter</span>
             </div>
           </div>
 

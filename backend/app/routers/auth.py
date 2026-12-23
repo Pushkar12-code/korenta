@@ -189,7 +189,7 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=AuthResponse)
 def login(payload: UserLogin, db: Session = Depends(get_db)):
-    """Secured Email + Password login (required for Founder/CEO Admin accounts)."""
+    """Secured Email + Password login (required for Founder/CHRO Admin accounts)."""
     user = db.query(User).filter(User.email == payload.email).first()
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(

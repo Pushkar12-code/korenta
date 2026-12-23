@@ -36,7 +36,7 @@ export default function ProtectedRoute({ children, requireAdmin = false }) {
           </div>
           <h2 className="text-xl font-bold text-navy">Admin Access Required</h2>
           <p className="mt-2 text-sm text-slate-600">
-            This page is restricted to Korenta Technologies Founder &amp; CEO / Administrator accounts.
+            This page is restricted to Korenta Technologies Founder &amp; CHRO / Administrator accounts.
           </p>
           <div className="mt-6 flex items-center justify-center gap-3">
             <Link

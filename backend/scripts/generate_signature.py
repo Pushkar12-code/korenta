@@ -2,7 +2,7 @@
 
 Outputs:
 - backend/assets/founder_signature.png -> Pushkar Kumar (Founder)
-- backend/assets/ceo_signature.png     -> Meraj Fathima (CEO)
+- backend/assets/ceo_signature.png     -> Meraj Fathima (CHRO)
 """
 import math
 from pathlib import Path

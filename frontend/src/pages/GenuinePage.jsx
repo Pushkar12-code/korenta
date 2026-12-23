@@ -36,7 +36,7 @@ const PILLARS = [
   },
   {
     title: 'Dual Executive Signatures',
-    desc: 'All official documents are issued and co-signed by Founder Pushkar Kumar and CEO Meraj Fathima with clean traceability via unique Reference IDs (KR-OL-2026-XXXX).',
+    desc: 'All official documents are issued and co-signed by Founder Pushkar Kumar and CHRO Meraj Fathima with clean traceability via unique Reference IDs (KR-OL-2026-XXXX).',
     icon: FileSignature,
   },
   {
