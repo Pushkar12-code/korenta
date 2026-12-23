@@ -8,11 +8,13 @@ from app.database import get_db
 from app.email_service import send_completion_certificate_email
 from app.models import Domain, Enrollment, TaskSubmission, User
 from app.routers.enrollments import compute_payment_state, required_tasks_for_duration
+from app.routers.referrals import TARGET_REFERRALS, is_referred_user_verified
 from app.schemas import (
     AdminApproveAllRequest,
     AdminEnrollmentOut,
     AdminMetrics,
     AdminPaymentStatusUpdate,
+    AdminReferralSummaryOut,
     AdminReviewRequest,
     AdminTaskReviewRequest,
     DomainTaskOut,
@@ -353,3 +355,52 @@ def update_certificate_payment_status(
     enrollment.payment_status = payload.payment_status
     db.commit()
     return _serialize_admin_enrollment(_load_admin_enrollment(enrollment.id, db))
+
+
+@router.get("/referrals", response_model=list[AdminReferralSummaryOut])
+def list_admin_referrals(
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Return every referrer with their code, verified referral count, and total signups."""
+    referred_users = (
+        db.query(User)
+        .options(joinedload(User.enrollments))
+        .filter(User.referred_by.isnot(None), User.referred_by != "")
+        .all()
+    )
+    if not referred_users:
+        return []
+
+    counts_by_code: dict[str, dict[str, int]] = {}
+    for u in referred_users:
+        code = u.referred_by.strip().upper()
+        bucket = counts_by_code.setdefault(code, {"verified": 0, "total": 0})
+        bucket["total"] += 1
+        if is_referred_user_verified(u):
+            bucket["verified"] += 1
+
+    referrers = (
+        db.query(User)
+        .filter(User.referral_code.in_(list(counts_by_code.keys())))
+        .all()
+    )
+    summaries = []
+    for ref_user in referrers:
+        code = (ref_user.referral_code or "").upper()
+        bucket = counts_by_code.get(code, {"verified": 0, "total": 0})
+        summaries.append(
+            AdminReferralSummaryOut(
+                user_id=ref_user.id,
+                name=ref_user.name,
+                email=ref_user.email,
+                college_name=ref_user.college_name,
+                referral_code=ref_user.referral_code,
+                verified_count=bucket["verified"],
+                total_count=bucket["total"],
+                target_count=TARGET_REFERRALS,
+                milestone_reached=bucket["verified"] >= TARGET_REFERRALS,
+            )
+        )
+    summaries.sort(key=lambda s: (-s.verified_count, -s.total_count, s.name.lower()))
+    return summaries

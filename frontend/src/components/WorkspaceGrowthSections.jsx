@@ -117,7 +117,9 @@ export default function WorkspaceGrowthSections({ activeEnrollmentId }) {
   };
 
   const refCount = referrals?.referral_count || 0;
+  const totalRefCount = referrals?.total_referral_count ?? refCount;
   const targetCount = referrals?.target_count || 20;
+  const remaining = Math.max(0, targetCount - refCount);
   const progressPct = Math.min(100, Math.round((refCount / targetCount) * 100));
 
   return (
@@ -143,14 +145,14 @@ export default function WorkspaceGrowthSections({ activeEnrollmentId }) {
                 Campus Ambassador Program
               </div>
               <h3 className="text-2xl font-display font-extrabold">
-                Refer &amp; Earn Cash Rewards
+                Refer &amp; Unlock Campus Lead Perks
               </h3>
               <p className="text-sm text-slate-300 leading-relaxed">
                 Share your referral link with classmates. Hit{' '}
-                <strong className="text-white">20 Referrals</strong> to unlock{' '}
+                <strong className="text-white">20 verified referrals</strong> to unlock a{' '}
                 <strong className="text-emerald-400">
-                  Cash Rewards (Stipend for active referrers) + Verified Campus Lead Certificate +
-                  Letter of Recommendation (LoR)
+                  Verified Campus Lead Certificate + Letter of Recommendation (LoR) + Exclusive
+                  Goodies Kit &amp; Priority Evaluation
                 </strong>
                 .
               </p>
@@ -200,11 +202,17 @@ export default function WorkspaceGrowthSections({ activeEnrollmentId }) {
                 />
               </div>
 
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-400 leading-relaxed">
                 {referrals.milestone_reached
-                  ? 'Milestone unlocked! Reach out on /contact to claim your Cash Reward, Verified Campus Lead Certificate & Letter of Recommendation.'
-                  : `${targetCount - refCount} more verified signups to unlock Cash Rewards (Stipend) + Verified Campus Lead Certificate + Letter of Recommendation.`}
+                  ? 'Milestone unlocked! Reach out on /contact to claim your Verified Campus Lead Certificate + Letter of Recommendation (LoR) + Exclusive Goodies Kit & Priority Evaluation.'
+                  : `${remaining} more verified signups (with LinkedIn verification) to unlock Verified Campus Lead Certificate + Letter of Recommendation (LoR) + Exclusive Goodies Kit & Priority Evaluation.`}
               </p>
+              {totalRefCount > refCount && (
+                <p className="text-[11px] text-slate-500">
+                  {totalRefCount} total signup{totalRefCount === 1 ? '' : 's'} ({refCount} verified,{' '}
+                  {totalRefCount - refCount} pending LinkedIn verification).
+                </p>
+              )}
             </div>
           </div>
         </section>

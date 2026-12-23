@@ -285,7 +285,7 @@ export default function LandingPage() {
             <div className="leading-tight">
               <p className="text-xs font-extrabold text-[#0B1120]">Earn &amp; Lead</p>
               <p className="text-[11px] font-medium text-emerald-700 mt-0.5">
-                Cash Rewards + Campus Lead Cert
+                Campus Lead Cert + Goodies Kit
               </p>
             </div>
           </div>

@@ -497,9 +497,22 @@ class ReferralStatsOut(BaseModel):
     referral_code: str
     referral_link: str
     referral_count: int
+    total_referral_count: int = 0
     target_count: int = 20
     milestone_reached: bool
     referred_students: list[dict]
+
+
+class AdminReferralSummaryOut(BaseModel):
+    user_id: int
+    name: str
+    email: str
+    college_name: str
+    referral_code: str
+    verified_count: int
+    total_count: int
+    target_count: int = 20
+    milestone_reached: bool
 
 
 # --- Public Portfolio ---
