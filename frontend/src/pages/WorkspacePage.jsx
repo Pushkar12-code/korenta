@@ -874,36 +874,53 @@ export default function WorkspacePage() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left: Copy Caption */}
                 <div className="lg:col-span-6 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-extrabold uppercase tracking-wider text-neutral-600">
                       1. Copy Ready-to-Post Caption
                     </p>
-                    <button
-                      type="button"
-                      onClick={handleCopyCaption}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                        copiedCaption
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-[#0A0A0A] hover:bg-[#0A66C2] text-white'
-                      }`}
-                    >
-                      {copiedCaption ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" />
-                          Copied Caption!
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          Copy LinkedIn Post Caption
-                        </>
-                      )}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCopyCaption}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition whitespace-nowrap ${
+                          copiedCaption
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-[#0A0A0A] hover:bg-neutral-800 text-white'
+                        }`}
+                      >
+                        {copiedCaption ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" />
+                            Copied Caption!
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            Copy LinkedIn Post Caption
+                          </>
+                        )}
+                      </button>
+                      <a
+                        href="https://www.linkedin.com/feed/?shareActive=true"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-white px-3.5 py-1.5 text-xs font-bold transition whitespace-nowrap shadow-sm"
+                      >
+                        <Linkedin className="h-3.5 w-3.5" />
+                        Post on LinkedIn
+                        <ExternalLink className="h-3 w-3 opacity-85" />
+                      </a>
+                    </div>
                   </div>
 
                   <div className="rounded-2xl bg-white border border-neutral-200 p-4 text-xs sm:text-sm text-neutral-700 whitespace-pre-line leading-relaxed max-h-[240px] overflow-y-auto">
                     {buildLinkedInCaption(activeEnrollment)}
                   </div>
+
+                  <p className="text-[11px] font-medium text-neutral-600">
+                    Tip: Attach your downloaded Offer Letter PDF/image on LinkedIn, then paste your
+                    post link on the right.
+                  </p>
                 </div>
 
                 {/* Right: Upload Screenshot Form */}
