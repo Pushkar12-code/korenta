@@ -107,14 +107,15 @@ def run_tests():
             == 403
         )
 
-        # Demo student passwordless login works
+        # Demo student passwordless login works & sample cert KR-2026-0001 verifies
         assert (
             client.post(
                 "/api/auth/student-login",
-                json={"email": "aarav.mehta@example.edu", "mobile_number": "9876543210"},
+                json={"email": "priya.nair@example.edu", "mobile_number": "9876543211"},
             ).status_code
             == 200
         )
+        assert client.get("/api/verify/KR-2026-0001").json()["verified"] is True
 
         # 5. Offer Letter PDF
         pdf_res = client.get(f"/api/enrollments/{eid}/offer-letter", headers=student_headers)

@@ -79,7 +79,7 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
             </div>
           </div>
 
-          {/* Card 2: LinkedIn-Unlocked 5 Tasks (span 3) */}
+          {/* Card 2: LinkedIn-Unlocked Track Tasks (span 3) */}
           <div className="md:col-span-3 rounded-3xl bg-white/[0.04] hover:bg-white/[0.07] border border-slate-800 hover:border-cyan-500/50 backdrop-blur-md p-7 transition-all group flex flex-col justify-between">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
@@ -92,21 +92,21 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
               </div>
               <div>
                 <h3 className="text-xl font-display font-bold text-white">
-                  LinkedIn-Unlocked 5 Tasks
+                  LinkedIn-Unlocked Milestones
                 </h3>
                 <p className="mt-2 text-sm text-slate-300 leading-relaxed">
                   No filler MCQs or copy-paste quizzes. Share your offer letter, upload the
-                  screenshot, and unlock 5 escalating engineering tasks ending in a deployed
-                  capstone.
+                  screenshot, and unlock 5 core tasks (1-Month track) or 6 milestones including a
+                  Capstone Project (3-Month track).
                 </p>
               </div>
             </div>
-            <div className="mt-6 grid grid-cols-5 gap-1.5">
-              {['T1', 'T2', 'T3', 'T4', 'T5'].map((t, i) => (
+            <div className="mt-6 grid grid-cols-6 gap-1.5">
+              {['T1', 'T2', 'T3', 'T4', 'T5', 'CAP'].map((t, i) => (
                 <div
                   key={t}
                   className={`rounded-lg py-1.5 text-center font-mono text-[11px] font-bold border ${
-                    i === 4
+                    i === 5
                       ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
                       : 'bg-slate-900 border-slate-700 text-slate-300'
                   }`}
@@ -132,7 +132,7 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
               </div>
             </div>
             <div className="mt-5 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 font-mono text-xs text-emerald-400 truncate">
-              korenta.in/u/your-name
+              www.korenta.online/u/your-name
             </div>
           </div>
 

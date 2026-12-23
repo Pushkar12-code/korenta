@@ -91,7 +91,7 @@ export function TermsPage() {
     >
       <p>
         By accessing or enrolling in a virtual internship on <strong>Korenta Technologies</strong>{' '}
-        (<code>korenta.in</code>), you agree to the following simple and transparent terms.
+        (<code>www.korenta.online</code>), you agree to the following simple and transparent terms.
       </p>
 
       <Section title="1. Virtual Internship Program">

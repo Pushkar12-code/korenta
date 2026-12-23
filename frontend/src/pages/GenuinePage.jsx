@@ -26,7 +26,7 @@ const PILLARS = [
   },
   {
     title: 'Proof-of-Work Task Review',
-    desc: 'Certificates are never handed out blindly. Every student must submit real GitHub repository URLs and working live demos covering all 5 milestone tasks before approval.',
+    desc: 'Certificates are never handed out blindly. Every student must submit real GitHub repository URLs and working live demos covering all 5 core tasks (1-Month track) or 6 milestones including a Capstone Project (3-Month track) before approval.',
     icon: Github,
   },
   {

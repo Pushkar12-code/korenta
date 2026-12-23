@@ -15,7 +15,7 @@ class Settings:
     LEGAL_NAME: str = "Korenta Technologies"
     TAGLINE: str = "Build Real Skills. Prove Your Work."
     SUPPORT_EMAIL: str = os.getenv("SUPPORT_EMAIL", "support@korenta.online")
-    WEBSITE_DOMAIN: str = os.getenv("WEBSITE_DOMAIN", "korenta.in")
+    WEBSITE_DOMAIN: str = os.getenv("WEBSITE_DOMAIN", "korenta.online")
     MSME_LABEL: str = os.getenv("MSME_LABEL", "Official Virtual Internship")
     FOUNDER_NAME: str = os.getenv("FOUNDER_NAME", "Pushkar Kumar")
     FOUNDER_TITLE: str = os.getenv("FOUNDER_TITLE", "Founder, Korenta Technologies")

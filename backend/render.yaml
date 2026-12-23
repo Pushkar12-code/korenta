@@ -10,9 +10,9 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://korenta.in,https://www.korenta.in
+        value: https://korenta.online,https://www.korenta.online
       - key: FRONTEND_URL
-        value: https://korenta.in
+        value: https://www.korenta.online
       - key: SUPPORT_EMAIL
         value: support@korenta.online
       - key: BREVO_API_KEY

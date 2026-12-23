@@ -1,4 +1,5 @@
 import logging
+import secrets
 from datetime import date, datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 
@@ -848,63 +849,64 @@ def seed_database(db: Session) -> None:
 
     db.commit()
 
+    # Always ensure one clearly-marked public sample certificate (KR-2026-0001) exists
+    # so the homepage "Inspect Live Sample" link and /verify sample chip never 404.
+    existing_sample_cert = (
+        db.query(Enrollment).filter(Enrollment.certificate_id == "KR-2026-0001").first()
+    )
+    if not existing_sample_cert and "web-development" in domain_map:
+        sample_email = "sample.verify@korenta.online"
+        sample_user = db.query(User).filter(User.email == sample_email).first()
+        if not sample_user:
+            sample_user = User(
+                name="Aarav Mehta (Sample)",
+                email=sample_email,
+                mobile_number=None,  # Not eligible for passwordless student login
+                gender="Male",
+                password_hash=hash_password(secrets.token_urlsafe(24)),
+                college_name="Sample University — Demonstration Credential",
+                degree_branch="BTech CSE",
+                year_semester="Final Year",
+                city_state="India",
+                referral_source="Sample",
+                username=generate_unique_username(db, "sample-verify"),
+                referral_code=generate_unique_referral_code(db, "Korenta Sample"),
+                role="student",
+            )
+            db.add(sample_user)
+            db.flush()
+
+        today = date.today()
+        sample_enr_id = "KR-OL-2026-0001"
+        if db.query(Enrollment).filter(Enrollment.enrollment_id == sample_enr_id).first():
+            sample_enr_id = "KR-OL-2026-SAMPLE"
+        sample_enrollment = Enrollment(
+            enrollment_id=sample_enr_id,
+            user_id=sample_user.id,
+            domain_id=domain_map["web-development"].id,
+            duration_days=30,
+            start_date=today - timedelta(days=32),
+            end_date=today - timedelta(days=2),
+            status="approved",
+            certificate_id="KR-2026-0001",
+            certificate_issued_at=datetime.now(timezone.utc) - timedelta(days=1),
+            payment_status="FREE",
+            admin_feedback="Sample demonstration certificate for public verification preview.",
+            linkedin_shared=True,
+            linkedin_status="verified",
+            linkedin_post_url="https://www.linkedin.com/company/korenta-technologies/",
+            linkedin_submitted_at=datetime.now(timezone.utc) - timedelta(days=30),
+        )
+        db.add(sample_enrollment)
+        db.commit()
+
     if not settings.SEED_DEMO_DATA:
         return
 
-    existing_demo_cert = (
-        db.query(Enrollment).filter(Enrollment.certificate_id == "KR-2026-0001").first()
-    )
-    if existing_demo_cert:
+    if db.query(Enrollment).count() > 1:
         return
-
-    if db.query(Enrollment).count() > 0:
-        return
-
-    s1 = db.query(User).filter(User.email == "aarav.mehta@example.edu").first()
-    if not s1:
-        s1 = User(
-            name="Aarav Mehta",
-            email="aarav.mehta@example.edu",
-            mobile_number="9876543210",
-            gender="Male",
-            password_hash=hash_password("student123"),
-            college_name="National Institute of Technology, Surathkal",
-            degree_branch="BTech CSE",
-            year_semester="Final Year / Sem 7",
-            city_state="Surathkal, Karnataka",
-            referral_source="LinkedIn",
-            role="student",
-        )
-        db.add(s1)
-        db.flush()
 
     today = date.today()
-    e1 = Enrollment(
-        enrollment_id="KR-OL-2026-0001",
-        user_id=s1.id,
-        domain_id=domain_map["web-development"].id,
-        duration_days=30,
-        start_date=today - timedelta(days=32),
-        end_date=today - timedelta(days=2),
-        status="approved",
-        certificate_id="KR-2026-0001",
-        certificate_issued_at=datetime.now(timezone.utc) - timedelta(days=1),
-        admin_feedback="Excellent responsive architecture and clean API integration. Eligible for Goodies review!",
-        linkedin_shared=True,
-        linkedin_status="verified",
-        linkedin_post_url="https://www.linkedin.com/feed/",
-        linkedin_submitted_at=datetime.now(timezone.utc) - timedelta(days=30),
-    )
-    db.add(e1)
-    db.flush()
-    db.add(
-        Submission(
-            enrollment_id=e1.id,
-            github_url="https://github.com/aarav-mehta/korenta-frontend-showcase",
-            demo_url="https://korenta-web-demo.vercel.app",
-            notes="Completed all 5 frontend milestone tasks including responsive landing page, React SPA, API explorer, and capstone.",
-        )
-    )
 
     s2 = db.query(User).filter(User.email == "priya.nair@example.edu").first()
     if not s2:

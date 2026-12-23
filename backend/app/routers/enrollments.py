@@ -567,7 +567,7 @@ def download_report_template(
     <tr><th>Degree &amp; Branch</th><td>{esc(u.degree_branch or '[Enter Degree & Branch]')}</td></tr>
     <tr><th>Year / Semester</th><td>{esc(u.year_semester or '[Enter Year / Semester]')}</td></tr>
     <tr><th>Email &amp; Mobile</th><td>{esc(u.email)} | {esc(u.mobile_number or '[Enter Mobile]')}</td></tr>
-    <tr><th>Organization</th><td>Korenta Technologies (support@korenta.online | korenta.in)</td></tr>
+    <tr><th>Organization</th><td>Korenta Technologies (support@korenta.online | www.korenta.online)</td></tr>
     <tr><th>Internship Domain</th><td>{esc(d.title)}</td></tr>
     <tr><th>Reference / Enrollment ID</th><td>{esc(enrollment.enrollment_id)}</td></tr>
     <tr><th>Duration &amp; Dates</th><td>{esc(duration_label)} ({enrollment.start_date.strftime('%d %b %Y')} to {enrollment.end_date.strftime('%d %b %Y')})</td></tr>

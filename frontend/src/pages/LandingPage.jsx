@@ -60,7 +60,7 @@ const MARQUEE_PILLS = [
 const TERMINAL_MARQUEE = [
   '$ korenta apply --domain full-stack --duration 3mo',
   '✓ auto-approved → KR-OL-2026-0004.pdf generated',
-  '✓ linkedin proof uploaded → 5 tasks unlocked',
+  '✓ linkedin proof uploaded → tasks unlocked',
   '$ git push origin capstone-project',
   '✓ review passed → KR-2026-0001 verified',
   '★ goodies eligibility unlocked',
@@ -74,8 +74,8 @@ const VALUE_HIGHLIGHTS = [
     iconBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
   {
-    title: '5 Real-World Tasks / Track',
-    subtitle: 'Beginner to deployed capstone project',
+    title: '5 or 6 Real-World Milestones',
+    subtitle: '5 core (1M) · + Capstone (3M)',
     icon: ListChecks,
     iconBg: 'bg-cyan-50 text-cyan-700 border-cyan-200',
   },
@@ -108,8 +108,8 @@ const HOW_IT_WORKS_STEPS = [
   },
   {
     number: '03',
-    title: 'Unlock & Complete 5 Milestone Tasks',
-    desc: 'Progress through Task 1 to Task 5 — from fundamentals all the way to a capstone project.',
+    title: 'Unlock & Complete Your Track Tasks',
+    desc: 'Complete 5 core tasks (1-Month track) or 6 milestones including a Capstone Project (3-Month track).',
     icon: Unlock,
   },
   {
@@ -123,7 +123,7 @@ const HOW_IT_WORKS_STEPS = [
 const HERO_PREVIEW_TABS = [
   { key: 'offer', label: '1. Offer Letter', shortLabel: 'Offer', progress: 25, icon: FileDown },
   { key: 'linkedin', label: '2. LinkedIn Gate', shortLabel: 'LinkedIn', progress: 50, icon: Linkedin },
-  { key: 'tasks', label: '3. 5 Tasks', shortLabel: '5 Tasks', progress: 75, icon: ListChecks },
+  { key: 'tasks', label: '3. Track Tasks', shortLabel: 'Tasks', progress: 75, icon: ListChecks },
   { key: 'cert', label: '4. Verified Cert', shortLabel: 'Cert', progress: 100, icon: Award },
 ];
 
@@ -146,11 +146,11 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Why do I need to share my Offer Letter on LinkedIn?',
-    a: 'Sharing your milestone builds your public engineering profile and unlocks all 5 milestone tasks immediately after uploading your screenshot.',
+    a: 'Sharing your milestone builds your public engineering profile and immediately unlocks your 5 core tasks (1-Month track) or 6 milestones including a Capstone Project (3-Month track) after uploading your screenshot.',
   },
   {
     q: 'How do interns qualify for the Korenta Goodies Kit?',
-    a: 'Top performers who complete all 5 tasks with clean code, live deployments, solid documentation, and consistency are shortlisted for the exclusive Korenta Goodies Kit plus a signed Letter of Recommendation.',
+    a: 'Top performers who complete all required track milestones (5 core tasks for 1-Month, or 6 including the Capstone Project for 3-Month) with clean code, live deployments, solid documentation, and consistency are shortlisted for the exclusive Korenta Goodies Kit plus a signed Letter of Recommendation.',
   },
   {
     q: 'How do recruiters verify my certificate?',
@@ -266,7 +266,7 @@ export default function LandingPage() {
               <ListChecks className="h-4.5 w-4.5" />
             </span>
             <div className="leading-tight">
-              <p className="text-xs font-extrabold text-[#0B1120]">5 Tasks Track</p>
+              <p className="text-xs font-extrabold text-[#0B1120]">5 Core / 6 Milestones</p>
               <p className="text-[11px] font-medium text-slate-500 mt-0.5">
                 GitHub + Live Demo Proof
               </p>
@@ -341,7 +341,7 @@ export default function LandingPage() {
 
                 <div className="hidden md:flex items-center gap-2 rounded-md bg-[#0B1120] border border-slate-800 px-3 py-1 text-[11px] font-mono text-slate-400 min-w-0">
                   <Lock className="h-3 w-3 text-emerald-400 shrink-0" />
-                  <span className="truncate">app.korenta.in/workspace</span>
+                  <span className="truncate">www.korenta.online/workspace</span>
                 </div>
 
                 <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 border border-emerald-500/35 px-3 py-1 text-[10px] sm:text-[11px] font-bold text-emerald-300 shrink-0 whitespace-nowrap">
@@ -467,14 +467,15 @@ export default function LandingPage() {
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                         Copy the pre-written caption, share your Offer Letter on LinkedIn, and
-                        upload the screenshot to unlock all 5 milestone tasks right away.
+                        upload the screenshot to unlock your 5 core tasks (1-Month) or 6
+                        milestones including a Capstone Project (3-Month) right away.
                       </p>
                       <button
                         type="button"
                         onClick={() => setHeroTab('tasks')}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-bold text-[#0B1120] transition"
                       >
-                        Next: 5 Milestone Tasks →
+                        Next: Track Milestones →
                       </button>
                     </div>
                   </div>
@@ -983,9 +984,10 @@ export default function LandingPage() {
               <div className="flex items-start gap-3 rounded-xl bg-slate-50 border border-slate-200 p-4">
                 <Github className="h-5 w-5 text-[#0B1120] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-[#0B1120]">5-Task Proof Review</p>
+                  <p className="text-sm font-bold text-[#0B1120]">Milestone Proof Review</p>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Certificates unlock after your GitHub repo and live demo pass evaluation.
+                    Certificates unlock after all 5 core tasks (1-Month) or 6 milestones including
+                    a Capstone Project (3-Month) pass evaluation.
                   </p>
                 </div>
               </div>

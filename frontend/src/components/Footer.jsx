@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, Mail, MessageCircle, ExternalLink } from 'lucide-react';
+import { BadgeCheck, Mail, MessageCircle, ExternalLink, Linkedin } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import api from '../api/client';
 
@@ -202,16 +202,29 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-12 pt-6 border-t border-slate-800/90 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>© 2026 Korenta Technologies. All rights reserved.</p>
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-700 hover:border-emerald-500 px-3.5 py-1.5 font-semibold text-emerald-400 hover:text-emerald-300 transition"
-          >
-            <MessageCircle className="h-3.5 w-3.5" />
-            WhatsApp Channel
-            <ExternalLink className="h-3 w-3 opacity-75" />
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <a
+              href="https://www.linkedin.com/company/korenta-technologies/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Korenta Technologies on LinkedIn"
+              className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-700 hover:border-sky-400 px-3.5 py-1.5 font-semibold text-sky-400 hover:text-sky-300 transition"
+            >
+              <Linkedin className="h-3.5 w-3.5" />
+              LinkedIn
+              <ExternalLink className="h-3 w-3 opacity-75" />
+            </a>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-700 hover:border-emerald-500 px-3.5 py-1.5 font-semibold text-emerald-400 hover:text-emerald-300 transition"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              WhatsApp Channel
+              <ExternalLink className="h-3 w-3 opacity-75" />
+            </a>
+          </div>
         </div>
       </div>
     </footer>
