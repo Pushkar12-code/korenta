@@ -72,8 +72,8 @@ def _generate_enrollment_id(db: Session) -> str:
 
 
 def required_tasks_for_duration(duration_days: int) -> int:
-    """1-Month (30 days) = 5 core tasks; 3-Month (90 days) = 5 core + 1 Capstone/Major Project (6)."""
-    return 6 if duration_days == 90 else 5
+    """Standardized 1-Month (30-day) track requires strictly 5 core sprint tickets (KOR-101 to KOR-105)."""
+    return 5
 
 
 def compute_payment_state(enrollment: Enrollment) -> tuple[str, int, bool]:
@@ -333,7 +333,7 @@ def submit_single_task(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Submit or resubmit an individual milestone task (1-5 for 1-Month, 1-6 for 3-Month) with automated GitHub verification."""
+    """Submit or resubmit an individual milestone task (1-5) with automated GitHub verification."""
     enrollment = _get_authorized_enrollment(enrollment_id, current_user, db)
     if enrollment.user_id != current_user.id:
         raise HTTPException(

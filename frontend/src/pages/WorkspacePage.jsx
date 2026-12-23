@@ -47,14 +47,9 @@ function formatDuration(days) {
 }
 
 function buildLinkedInCaption(enrollment) {
-  const totalTasks = enrollment.required_tasks_count || (enrollment.duration_days === 90 ? 6 : 5);
-  const trackText =
-    totalTasks === 6
-      ? '5 core milestone tasks + 1 full Capstone / Major Project'
-      : '5 hands-on core milestone tasks';
   return `Excited to share that I have been selected as a ${enrollment.domain.title} Intern at Korenta Technologies! 🚀
 
-Over the next ${enrollment.duration_days} days, I'll be building ${trackText} — documenting real, verifiable proof of work.
+Over the next 30 days, I'll be building 5 hands-on core sprint tasks (KOR-101 to KOR-105) — documenting real, verifiable proof of work.
 
 Grateful for this opportunity to learn, build, and grow. Let's ship! 💻✨
 
@@ -126,9 +121,7 @@ export default function WorkspacePage() {
   );
 
   const tasksUnlocked = Boolean(activeEnrollment?.linkedin_shared);
-  const requiredTasks =
-    activeEnrollment?.required_tasks_count ||
-    (activeEnrollment?.duration_days === 90 ? 6 : 5);
+  const requiredTasks = 5;
 
   const loadWorkspace = async () => {
     setLoading(true);
@@ -831,8 +824,8 @@ export default function WorkspacePage() {
                     </h3>
                     <p className="text-sm text-neutral-600 mt-1 max-w-2xl">
                       Post your downloaded Korenta Offer Letter on LinkedIn, then upload a
-                      screenshot of your post below to immediately unlock all {requiredTasks}{' '}
-                      {requiredTasks === 6 ? 'milestones (5 core + 1 capstone)' : 'core tasks'}.
+                      screenshot of your post below to immediately unlock all 5 core sprint tasks
+                      (KOR-101 to KOR-105).
                     </p>
                   </div>
                 </div>
@@ -1049,9 +1042,7 @@ export default function WorkspacePage() {
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h3 className="text-xl font-display font-bold text-[#0B1120]">
-                    {requiredTasks === 6
-                      ? '6 Milestone Tasks (5 Core + 1 Capstone)'
-                      : '5 Core Milestone Tasks'}
+                    5 Core Sprint Tasks (KOR-101 to KOR-105)
                   </h3>
                   {tasksUnlocked ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700 shrink-0">

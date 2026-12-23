@@ -120,18 +120,8 @@ export default function TaskSubmissionCard({
         {/* Header Row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
-                task.level === 6
-                  ? 'bg-gradient-to-r from-[#0B1120] to-emerald-900 text-cyan-300 ring-1 ring-cyan-400/50'
-                  : 'bg-[#0B1120] text-[#10B981]'
-              }`}
-            >
-              {task.level === 6
-                ? 'Sprint 6 · Capstone'
-                : task.level === 5 && requiredTasksCount === 5
-                  ? 'Sprint 5 · Final Release'
-                  : `Sprint ${task.level}`}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1120] text-[#10B981] px-3 py-1 text-xs font-extrabold">
+              {task.level === 5 ? 'Sprint 5 · Final Release' : `Sprint ${task.level}`}
             </span>
             <StatusBadge status={status} />
           </div>

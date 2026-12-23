@@ -1,14 +1,11 @@
 """Beginner-friendly corporate sprint ticket definitions for all 12 Korenta domains.
 
-Each domain gets 5 core tickets (XXX-101 to XXX-105) following the 5-stage sprint arc:
+Each domain gets strictly 5 core tickets (XXX-101 to XXX-105) following the 5-stage sprint arc:
   1. Foundation / Client Brief
   2. Bug Fixing & Clean Code (with simple Git branch / PR guidance)
   3. Real Data / Integration (loading & error handling)
   4. Client Change Request (plus short Change Log inside README.md)
   5. Final Release & Optional Bonus Demo (strictly optional walkthrough for LoR/Top Performer)
-
-Level 6 (3-Month Track Major Project) is formatted as XXX-201 so existing 3-month
-track requirements remain completely intact.
 """
 
 from __future__ import annotations
@@ -737,8 +734,7 @@ _CORE_SPECS: dict[str, dict] = {
 def apply_sprint_tickets(seed_domains: list[dict]) -> list[dict]:
     """Upgrade every domain's 5 core tasks into beginner-friendly corporate sprint tickets.
 
-    Preserves all domain metadata and any Level 6 (3-Month Major Project) task intact
-    with a crisp corporate Capstone ticket framing.
+    Strictly keeps only the 5 core sprint tickets (levels 1-5) per domain.
     """
     for domain in seed_domains:
         slug = domain["slug"]
@@ -763,31 +759,6 @@ def apply_sprint_tickets(seed_domains: list[dict]) -> list[dict]:
                     "description": desc,
                     "deliverables": deliv_text,
                     "estimated_hours": est_hours,
-                }
-            )
-
-        # Preserve Level 6 (3-Month Track Major Project) with crisp corporate framing
-        existing_l6 = next((t for t in domain.get("tasks", []) if t.get("level") == 6), None)
-        if existing_l6:
-            l6_title = existing_l6["title"].replace("Major Project (3-Month Track): ", "")
-            l6_desc, l6_deliv = _format_ticket(
-                role=f"{spec['role']} (3-Month Capstone Owner)",
-                scenario=existing_l6["description"],
-                deliverables=[
-                    f"Combine all skills from {prefix}-101 through {prefix}-105 into one cohesive, end-to-end major project.",
-                    f"Include clear architecture notes, setup instructions, and a full Change Log in README.md.",
-                    f"Handle validation, edge cases, and error states cleanly across the full user journey.",
-                ],
-                proof_item=spec["proof_live"],
-                include_bonus_demo=True,
-            )
-            new_tasks.append(
-                {
-                    "level": 6,
-                    "title": f"Major Project (3-Month Track): {l6_title}",
-                    "description": l6_desc,
-                    "deliverables": l6_deliv,
-                    "estimated_hours": existing_l6.get("estimated_hours", 18),
                 }
             )
 

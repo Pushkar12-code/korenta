@@ -216,11 +216,7 @@ def send_offer_letter_email(
     settings = get_settings()
     origin = _public_origin()
     duration_label = format_duration_label(duration_days)
-    task_scope = (
-        "6 milestones (5 core tasks + 1 Capstone / Major Project)"
-        if duration_days == 90
-        else "5 core milestone tasks"
-    )
+    task_scope = "5 core milestone tasks (KOR-101 to KOR-105)"
     workspace_url = f"{origin}/workspace"
     login_url = f"{origin}/login"
     whatsapp_url = settings.WHATSAPP_CHANNEL_URL

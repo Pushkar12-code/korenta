@@ -65,13 +65,6 @@ SEED_DOMAINS = [
                 "deliverables": "Complete GitHub repo, architecture notes, deployed Vercel/Netlify URL, and short demo recording.",
                 "estimated_hours": 14,
             },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): Performance-Optimized Web Platform",
-                "description": "Deliver a production-grade frontend platform with authentication-ready flows, state persistence, Lighthouse 90+ optimization, accessibility audit (WCAG AA), automated Playwright/Vitest tests, and CI deployment.",
-                "deliverables": "GitHub monorepo, Lighthouse & a11y report screenshots, passing test logs, live deployed URL, and 3-minute architecture walkthrough.",
-                "estimated_hours": 24,
-            },
         ],
     },
     {
@@ -120,13 +113,6 @@ SEED_DOMAINS = [
                 "description": "Launch a complete production-ready web platform (e.g., Issue Tracker, Job Board, or Learning Portal) deployed live on Render/Railway + Vercel with clean env config.",
                 "deliverables": "Full monorepo, system diagram, live frontend + API URLs, and 2-minute video demo.",
                 "estimated_hours": 15,
-            },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): Multi-Role Production SaaS Suite",
-                "description": "Architect and ship a complete multi-role SaaS product (Admin + User + Guest views) featuring refreshable JWT auth, audit logs, real-time notifications or websockets, database migrations, automated API/UI tests, and cloud deployment.",
-                "deliverables": "Production GitHub repo, ER & architecture diagrams, CI pipeline badge, live URLs, and 3-minute end-to-end demo video.",
-                "estimated_hours": 26,
             },
         ],
     },
@@ -177,13 +163,6 @@ SEED_DOMAINS = [
                 "deliverables": "Complete backend repo, Swagger screenshots, test log, and live URL or demo video.",
                 "estimated_hours": 14,
             },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): End-to-End Automation & API Platform",
-                "description": "Ship a Dockerized Python platform combining async background jobs/schedulers, structured logging, role-protected FastAPI endpoints, automated PDF/CSV reporting, and >80% pytest coverage.",
-                "deliverables": "GitHub repo with Dockerfile & CI tests, OpenAPI docs, sample generated reports, and 3-minute walkthrough video.",
-                "estimated_hours": 24,
-            },
         ],
     },
     {
@@ -232,13 +211,6 @@ SEED_DOMAINS = [
                 "description": "Build a shareable dashboard (Streamlit, Power BI, Tableau Public, or Plotly Dash) with filters, KPI cards, trends, and 5 strategic recommendations.",
                 "deliverables": "GitHub repo, live dashboard URL/recording, and executive PDF/slide summary.",
                 "estimated_hours": 14,
-            },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): Full Business Analytics Case Study & Pipeline",
-                "description": "Combine automated ETL ingestion, SQL data mart queries, cohort/retention forecasting, anomaly detection, and a live multi-page interactive BI app delivering quantified business ROI recommendations.",
-                "deliverables": "End-to-end GitHub repo, ETL diagram, live BI link, stakeholder slide deck PDF, and 3-minute pitch recording.",
-                "estimated_hours": 24,
             },
         ],
     },
@@ -289,13 +261,6 @@ SEED_DOMAINS = [
                 "deliverables": "Complete GitHub repo, live hosted app URL (HF Spaces/Streamlit/Render), and demo video.",
                 "estimated_hours": 14,
             },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): Production MLOps / RAG AI System",
-                "description": "Build and deploy an end-to-end AI system featuring reproducible training pipelines, experiment tracking, model versioning, drift/latency monitoring, and either a live REST inference API or grounded RAG assistant.",
-                "deliverables": "GitHub repo, model card & evaluation benchmarks, Docker/deployment config, live demo URL, and 3-minute walkthrough.",
-                "estimated_hours": 26,
-            },
         ],
     },
     {
@@ -344,13 +309,6 @@ SEED_DOMAINS = [
                 "description": "Audit a deliberately vulnerable local app (e.g., Juice Shop/DVWA or custom demo), document 4+ vulnerability classes (SQLi, XSS, Broken Auth, CSRF), and deliver patched code.",
                 "deliverables": "Before/after patched repo, structured Vulnerability Assessment PDF report, and demo link.",
                 "estimated_hours": 14,
-            },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): Automated Security Hardening & SOC Pipeline",
-                "description": "Design a defensive security monitoring toolkit combining container/dependency scanning, automated SAST checks in GitHub Actions, centralized SIEM-style alert dashboards, and an executive incident response playbook.",
-                "deliverables": "GitHub repo, CI security workflow, sample alert report dashboard, Incident Response PDF, and 3-minute demo video.",
-                "estimated_hours": 24,
             },
         ],
     },
@@ -401,13 +359,6 @@ SEED_DOMAINS = [
                 "deliverables": "GitHub repository, Swagger/Postman screenshots, and live URL or walkthrough video.",
                 "estimated_hours": 14,
             },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): Secured Enterprise Spring Boot Platform",
-                "description": "Extend your Spring Boot backend into a Dockerized multi-module system with Spring Security (JWT + RBAC), Flyway/Liquibase DB migrations, JUnit 5/Mockito integration tests, and caching/logging.",
-                "deliverables": "GitHub repo with Docker Compose, Swagger docs, test coverage report, architecture diagram, and 3-minute demo.",
-                "estimated_hours": 25,
-            },
         ],
     },
     {
@@ -456,13 +407,6 @@ SEED_DOMAINS = [
                 "description": "Build a complete CMake project (e.g., Huffman File Compressor, Expression Evaluator, or Terminal Chess/Snake engine) with clean architecture and automated tests.",
                 "deliverables": "GitHub repo with `CMakeLists.txt`, architecture docs, screenshots, and demo recording.",
                 "estimated_hours": 14,
-            },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): Concurrent Systems Application & Benchmarks",
-                "description": "Build a multithreaded C++17/20 systems project (e.g., mini HTTP server, thread-safe KV store, or parallel task scheduler) with sanitizer checks (ASan/TSan), CTest suite, and throughput benchmarks.",
-                "deliverables": "CMake GitHub repo, CI build workflow, ASan/TSan clean logs, benchmark charts, and 3-minute walkthrough.",
-                "estimated_hours": 26,
             },
         ],
     },
@@ -513,13 +457,6 @@ SEED_DOMAINS = [
                 "deliverables": "Complete repo, downloadable APK/Drive link or Expo link, and 2-min walkthrough video.",
                 "estimated_hours": 14,
             },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): Offline-Sync Production App with Push & CI",
-                "description": "Deliver a store-ready mobile application featuring offline-first sync, push notifications, role/profile settings, analytics events, automated widget/unit tests, and signed release APK / EAS build pipeline.",
-                "deliverables": "GitHub repo, signed APK/Expo build link, CI workflow log, UX screenshots, and 3-minute demo video.",
-                "estimated_hours": 25,
-            },
         ],
     },
     {
@@ -568,13 +505,6 @@ SEED_DOMAINS = [
                 "description": "Wire interactive micro-transitions into a shareable Figma prototype, run 2 quick usability tests, iterate, and publish a recruiter-ready case study.",
                 "deliverables": "Interactive Figma prototype URL, Behance/Notion/PDF case study, and walkthrough video.",
                 "estimated_hours": 14,
-            },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): Multi-Platform Design System & Handoff",
-                "description": "Ship a complete product design case study across web + mobile with tokenized dark/light modes, developer handoff specs, accessibility contrast matrix, 5-user usability testing synthesis, and measurable before/after metrics.",
-                "deliverables": "GitHub documentation repo, public Figma link, full case-study PDF, testing synthesis deck, and 3-minute walkthrough.",
-                "estimated_hours": 24,
             },
         ],
     },
@@ -625,13 +555,6 @@ SEED_DOMAINS = [
                 "deliverables": "GitHub repo with IaC scripts, architecture diagram, live URL or monitoring screenshots.",
                 "estimated_hours": 14,
             },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): Automated Multi-Env DevOps Platform",
-                "description": "Build a production-grade GitOps/CI-CD infrastructure setup with staging + production envs, Terraform remote state structure, Kubernetes/Helm deployment manifests, Prometheus/Grafana dashboards, alerts, and rollback runbook.",
-                "deliverables": "GitHub repo, passing CI/CD pipeline runs, Grafana dashboard screenshots, architecture & SRE runbook, and 3-minute demo.",
-                "estimated_hours": 26,
-            },
         ],
     },
     {
@@ -680,13 +603,6 @@ SEED_DOMAINS = [
                 "description": "Architect a realistic product launch campaign (organic + paid concepts, funnel metrics, budget split, CAC/ROAS targets) and build a reusable KPI tracking dashboard.",
                 "deliverables": "Complete campaign deck PDF/Drive link, KPI tracker sheet, and pitch summary video.",
                 "estimated_hours": 14,
-            },
-            {
-                "level": 6,
-                "title": "Major Project (3-Month Track): 90-Day Growth Playbook & Live Attribution Study",
-                "description": "Execute and document a full 90-day growth strategy including SEO content execution, A/B landing page & email experiments, paid media simulation, UTM attribution framework, and an executive ROI report.",
-                "deliverables": "GitHub portfolio repo/README, campaign assets & creative pack, live KPI sheet/dashboard, ROI deck PDF, and 3-minute pitch video.",
-                "estimated_hours": 24,
             },
         ],
     },
@@ -850,6 +766,11 @@ def seed_database(db: Session) -> None:
                 t.description = task_data["description"]
                 t.deliverables = task_data["deliverables"]
                 t.estimated_hours = task_data["estimated_hours"]
+
+        # Remove any legacy Level 6 (3-month capstone) task definitions so every domain has strictly 5 sprint tickets.
+        for extra_lvl, extra_task in existing_tasks.items():
+            if extra_lvl > 5:
+                db.delete(extra_task)
 
     db.commit()
 

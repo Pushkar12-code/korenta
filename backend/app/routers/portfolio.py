@@ -58,7 +58,7 @@ def get_public_portfolio(username: str, db: Session = Depends(get_db)):
                 start_date=e.start_date,
                 end_date=e.end_date,
                 status=e.status,
-                task_count=6 if e.duration_days == 90 else 5,
+                task_count=5,
                 certificate_id=e.certificate_id,
                 certificate_issued_at=e.certificate_issued_at,
                 github_url=latest.github_url if latest else None,

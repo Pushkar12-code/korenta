@@ -1,6 +1,6 @@
 /**
  * Generates beginner-friendly structured corporate sprint ticket guidance for every
- * Korenta domain and milestone level (101–105 core, 201 for 3-Month Capstone).
+ * Korenta domain and sprint milestone level (101–105).
  */
 
 export const TICKET_PREFIX_MAP = {
@@ -20,7 +20,6 @@ export const TICKET_PREFIX_MAP = {
 
 export function getTicketId(domainSlug, level) {
   const prefix = TICKET_PREFIX_MAP[domainSlug] || 'KOR';
-  if (level === 6) return `${prefix}-201`;
   return `${prefix}-${100 + Number(level || 1)}`;
 }
 
@@ -163,10 +162,9 @@ function splitDeliverablesIntoBullets(deliverables) {
     .map((item) => item.charAt(0).toUpperCase() + item.slice(1));
 }
 
-export function buildTaskGuide(task, domain, requiredTasksCount = 5) {
+export function buildTaskGuide(task, domain) {
   const slug = domain?.slug || '';
-  const isCapstoneMajor = task.level === 6;
-  const isFinalCore = task.level === 5 && requiredTasksCount === 5;
+  const isFinalCore = task.level === 5;
   const ticketId = getTicketId(slug, task.level);
 
   const baseTools = DOMAIN_TOOLS_MAP[slug] || [
@@ -217,7 +215,7 @@ export function buildTaskGuide(task, domain, requiredTasksCount = 5) {
     recommendedTools,
     submissionChecklist: [
       'Public GitHub Repo URL + README.md (a short overview file explaining what you built and how to run it)',
-      isCapstoneMajor || isFinalCore
+      isFinalCore
         ? 'Live demo link (Vercel / Render / HF / Drive) plus screenshots'
         : 'Live demo URL or clear output screenshots showing the working result',
       "3-line Standup Note in your submission summary: What I built / What was tricky / What's next",
