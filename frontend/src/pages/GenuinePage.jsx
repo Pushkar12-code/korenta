@@ -71,6 +71,34 @@ export default function GenuinePage() {
       </section>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 space-y-10">
+        {/* Government Registration Verification Card */}
+        <section className="rounded-3xl bg-[#0B1120] border border-emerald-500/30 p-7 sm:p-9 text-white shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2.5 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+              <BadgeCheck className="h-3.5 w-3.5" />
+              Government Registration
+            </span>
+            <h2 className="text-xl sm:text-2xl font-display font-extrabold leading-snug">
+              Korenta Technologies — MSME (Udyam) Reg. No:{' '}
+              <span className="font-mono text-emerald-400">UDYAM-BR-03-0054937</span>
+            </h2>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Registered as a Proprietorship under the Government of India, Ministry of Micro, Small
+              and Medium Enterprises (MSME). Students, parents, and recruiters can verify this Udyam
+              registration number anytime on the official Ministry of MSME portal.
+            </p>
+          </div>
+          <a
+            href="https://udyamregistration.gov.in/Government-India/Ministry-MSME-registration.htm"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0B1120] px-5 py-3 text-xs sm:text-sm font-bold transition shrink-0"
+          >
+            Official MSME Portal
+            <ExternalLink className="h-4 w-4" />
+          </a>
+        </section>
+
         {/* Trust Pillars Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {PILLARS.map((item) => {

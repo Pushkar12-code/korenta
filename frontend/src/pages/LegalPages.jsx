@@ -21,7 +21,7 @@ function LegalLayout({ badge, title, updated, children }) {
             {title}
           </h1>
           <p className="text-xs font-medium text-slate-500">
-            Effective Date: {updated} • Korenta Technologies (support@korenta.online)
+            Effective Date: {updated} • Korenta Technologies (Udyam Reg. No: UDYAM-BR-03-0054937) • support@korenta.online
           </p>
 
           {/* Switcher between legal docs */}

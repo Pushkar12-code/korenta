@@ -60,7 +60,7 @@ export default function Footer() {
 
             <div className="inline-flex items-center gap-2 rounded-xl bg-slate-900/90 border border-slate-800 px-3.5 py-2 text-xs text-emerald-400 font-mono">
               <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-500" />
-              <span>Official Virtual Internship Platform</span>
+              <span>MSME (Udyam) Registered: UDYAM-BR-03-0054937</span>
             </div>
 
             <div>

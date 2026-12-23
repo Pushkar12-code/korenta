@@ -375,16 +375,21 @@ def generate_offer_letter_pdf(
     c.setLineWidth(0.8)
     c.line(20, 20 + footer_h, width - 20, 20 + footer_h)
 
-    # Official Document pill on left
+    # Official MSME (Udyam) Registration pill on left
     badge_x = margin
     badge_y = 33
+    badge_w = 216
     c.setFillColor(colors.HexColor("#FEF9C3"))
     c.setStrokeColor(AMBER)
     c.setLineWidth(0.8)
-    c.roundRect(badge_x, badge_y, 134, 20, 10, stroke=1, fill=1)
-    c.setFont("Helvetica-Bold", 7.4)
+    c.roundRect(badge_x, badge_y, badge_w, 20, 10, stroke=1, fill=1)
+    c.setFont("Helvetica-Bold", 7.1)
     c.setFillColor(colors.HexColor("#0A0A0A"))
-    c.drawCentredString(badge_x + 67, badge_y + 6.8, "Official Offer Letter")
+    c.drawCentredString(
+        badge_x + badge_w / 2,
+        badge_y + 6.8,
+        f"MSME (Udyam) Reg. No: {settings.MSME_UDYAM_NUMBER}",
+    )
 
     # Right footer links
     c.setFont("Helvetica-Bold", 8.8)
@@ -492,7 +497,7 @@ def generate_certificate_pdf(
     c.drawCentredString(
         center_x,
         height - 150,
-        f"{settings.LEGAL_NAME.upper()}  •  {"VERIFIED CREDENTIAL"}",
+        f"{settings.LEGAL_NAME.upper()}  •  MSME (UDYAM) REG. NO: {settings.MSME_UDYAM_NUMBER}",
     )
 
     c.setFont("Times-Bold", 36)
