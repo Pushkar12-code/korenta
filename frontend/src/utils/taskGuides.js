@@ -1,7 +1,28 @@
 /**
- * Generates beginner-friendly structured task guidance for every Korenta domain
- * and milestone level (1-5 for 1-Month, 1-6 for 3-Month Capstone/Major Project).
+ * Generates beginner-friendly structured corporate sprint ticket guidance for every
+ * Korenta domain and milestone level (101–105 core, 201 for 3-Month Capstone).
  */
+
+export const TICKET_PREFIX_MAP = {
+  'web-development': 'WEB',
+  'full-stack-development': 'FS',
+  'python-programming': 'PY',
+  'data-science-analytics': 'DS',
+  'machine-learning-ai': 'AIML',
+  'cyber-security': 'SEC',
+  'java-programming': 'JAVA',
+  'c-cpp-programming': 'CPP',
+  'android-app-development': 'APP',
+  'ui-ux-design': 'UX',
+  'cloud-computing-devops': 'CLOUD',
+  'digital-marketing-content': 'MKT',
+};
+
+export function getTicketId(domainSlug, level) {
+  const prefix = TICKET_PREFIX_MAP[domainSlug] || 'KOR';
+  if (level === 6) return `${prefix}-201`;
+  return `${prefix}-${100 + Number(level || 1)}`;
+}
 
 const DOMAIN_TOOLS_MAP = {
   'web-development': [
@@ -104,61 +125,49 @@ const DOMAIN_TOOLS_MAP = {
   ],
 };
 
+function parseBullets(block) {
+  if (!block) return [];
+  return block
+    .split('\n')
+    .map((line) => line.replace(/^[-*•]\s*/, '').trim())
+    .filter(Boolean);
+}
+
+function parseSprintTicketDescription(description) {
+  if (!description || !description.includes('Role:') || !description.includes('Scenario:')) {
+    return null;
+  }
+
+  const roleMatch = description.match(/Role:\s*(.+)/);
+  const scenarioMatch = description.match(/Scenario:\s*([\s\S]*?)(?=\n\nWhat to Build|\nWhat to Build|$)/);
+  const buildMatch = description.match(
+    /What to Build \(Deliverables\):\s*\n([\s\S]*?)(?=\n\nSubmission Checklist|\nSubmission Checklist|$)/
+  );
+  const checklistMatch = description.match(/Submission Checklist:\s*\n([\s\S]*)$/);
+
+  return {
+    role: roleMatch ? roleMatch[1].trim() : '',
+    scenario: scenarioMatch ? scenarioMatch[1].trim() : '',
+    deliverables: buildMatch ? parseBullets(buildMatch[1]) : [],
+    checklist: checklistMatch ? parseBullets(checklistMatch[1]) : [],
+  };
+}
+
 function splitDeliverablesIntoBullets(deliverables) {
   if (!deliverables) return [];
   return deliverables
     .replace(/\.$/, '')
-    .split(/,\s*(?:and\s+)?|\s+and\s+/)
+    .split(/;\s*|,\s*(?:and\s+)?|\s+and\s+/)
     .map((item) => item.trim())
     .filter((item) => item.length > 3)
     .map((item) => item.charAt(0).toUpperCase() + item.slice(1));
-}
-
-function getLevelGuidanceBullets(level, isCapstoneMajor, isFinalCore) {
-  if (isCapstoneMajor) {
-    return [
-      'Combine everything learned across Tasks 1–5 into one cohesive, end-to-end major project.',
-      'Document architecture, setup steps, and key decisions clearly inside your repository README.md.',
-      'Verify error handling, edge cases, and clean folder structure before pushing your final build.',
-      'Host a working live demo (or attach a complete 2–3 min walkthrough video if desktop/CLI).',
-    ];
-  }
-  if (isFinalCore) {
-    return [
-      'Build a complete, end-to-end working project with clear user flow and polished output.',
-      'Include clear screenshots/GIFs and step-by-step run instructions in README.md.',
-      'Validate inputs, handle empty/error states gracefully, and organize code into clean modules.',
-    ];
-  }
-  const byLevel = {
-    1: [
-      'Keep your solution beginner-friendly, well-organized, and cleanly formatted.',
-      'Focus on getting the core functionality working accurately before adding extras.',
-      'Add a short README.md explaining what the project does and how to run it locally.',
-    ],
-    2: [
-      'Break your logic into reusable functions, components, or modular sections.',
-      'Test your implementation on normal and edge-case inputs to avoid runtime bugs.',
-      'Save sample outputs or screenshots inside your repository for quick review.',
-    ],
-    3: [
-      'Structure your project folder cleanly with meaningful file, variable, and commit names.',
-      'Handle invalid input and unexpected states gracefully instead of crashing.',
-      'Document the problem statement, approach, and tools used in your README.md.',
-    ],
-    4: [
-      'Integrate real data, validation, testing, or automation to reflect real-world quality.',
-      'Add clear setup notes (plus .env.example if your project uses configuration keys).',
-      'Double-check that anyone cloning your repo can understand and test it in minutes.',
-    ],
-  };
-  return byLevel[level] || byLevel[3];
 }
 
 export function buildTaskGuide(task, domain, requiredTasksCount = 5) {
   const slug = domain?.slug || '';
   const isCapstoneMajor = task.level === 6;
   const isFinalCore = task.level === 5 && requiredTasksCount === 5;
+  const ticketId = getTicketId(slug, task.level);
 
   const baseTools = DOMAIN_TOOLS_MAP[slug] || [
     'VS Code',
@@ -167,7 +176,6 @@ export function buildTaskGuide(task, domain, requiredTasksCount = 5) {
     'Vercel / Render',
   ];
 
-  // Merge domain-specific skills cleanly without duplicates
   const skillExtras = Array.isArray(domain?.skills)
     ? domain.skills
         .map((s) => s.trim())
@@ -182,24 +190,37 @@ export function buildTaskGuide(task, domain, requiredTasksCount = 5) {
     : [];
 
   const recommendedTools = [...baseTools, ...skillExtras].slice(0, 8);
+  const parsed = parseSprintTicketDescription(task.description);
 
-  const deliverableBullets = splitDeliverablesIntoBullets(task.deliverables).slice(0, 2);
-  const coreBullets = getLevelGuidanceBullets(task.level, isCapstoneMajor, isFinalCore);
-  const keyRequirements = [...deliverableBullets, ...coreBullets].slice(0, 5);
+  if (parsed) {
+    return {
+      ticketId,
+      role: parsed.role,
+      scenario: parsed.scenario,
+      whatToBuild: parsed.scenario,
+      keyRequirements:
+        parsed.deliverables.length > 0
+          ? parsed.deliverables
+          : splitDeliverablesIntoBullets(task.deliverables).slice(0, 4),
+      recommendedTools,
+      submissionChecklist: parsed.checklist,
+    };
+  }
 
-  const submissionChecklist = [
-    'Public GitHub repository URL with your actual code (not empty or private)',
-    'Clear README.md describing what you built, setup steps, and key features',
-    isCapstoneMajor || isFinalCore
-      ? 'Live demo link (Vercel / Render / HF / Drive) plus screenshots or demo video'
-      : 'Live demo URL or clear output screenshots showing the working result',
-    'Optional LinkedIn post link sharing your progress (#Korenta #BuildInPublic)',
-  ];
-
+  // Fallback for any legacy description rows
   return {
+    ticketId,
+    role: '',
+    scenario: '',
     whatToBuild: task.description,
-    keyRequirements,
+    keyRequirements: splitDeliverablesIntoBullets(task.deliverables).slice(0, 4),
     recommendedTools,
-    submissionChecklist,
+    submissionChecklist: [
+      'Public GitHub Repo URL + README.md (a short overview file explaining what you built and how to run it)',
+      isCapstoneMajor || isFinalCore
+        ? 'Live demo link (Vercel / Render / HF / Drive) plus screenshots'
+        : 'Live demo URL or clear output screenshots showing the working result',
+      "3-line Standup Note in your submission summary: What I built / What was tricky / What's next",
+    ],
   };
 }

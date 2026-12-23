@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.auth import hash_password, verify_password
 from app.config import get_settings
 from app.models import Domain, DomainTask, Enrollment, Submission, User
+from app.sprint_tickets import apply_sprint_tickets
 from app.utils import generate_unique_referral_code, generate_unique_username
 
 logger = logging.getLogger(__name__)
@@ -690,6 +691,9 @@ SEED_DOMAINS = [
         ],
     },
 ]
+
+# Upgrade every active domain's tasks to beginner-friendly corporate sprint tickets
+apply_sprint_tickets(SEED_DOMAINS)
 
 
 def _migrate_legacy_records(db: Session) -> None:

@@ -128,10 +128,10 @@ export default function TaskSubmissionCard({
               }`}
             >
               {task.level === 6
-                ? 'Task 6 · Capstone / Major Project'
+                ? 'Sprint 6 · Capstone'
                 : task.level === 5 && requiredTasksCount === 5
-                  ? 'Task 5 · Capstone'
-                  : `Task ${task.level}`}
+                  ? 'Sprint 5 · Final Release'
+                  : `Sprint ${task.level}`}
             </span>
             <StatusBadge status={status} />
           </div>
@@ -141,39 +141,55 @@ export default function TaskSubmissionCard({
           </span>
         </div>
 
-        {/* Rich Beginner-Friendly Task Guide (4 Sections) */}
-        <div className="space-y-3.5">
-          <h4 className="text-lg font-display font-bold text-[#0B1120]">{task.title}</h4>
+        {/* Rich Beginner-Friendly Corporate Sprint Ticket */}
+        <div className="space-y-3.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <span className="inline-flex items-center rounded-md bg-slate-100 border border-slate-300 px-2.5 py-0.5 font-mono text-xs font-bold tracking-tight text-[#0B1120] shrink-0">
+              {guide.ticketId}
+            </span>
+            <h4 className="text-base sm:text-lg font-display font-bold text-[#0B1120] leading-snug break-words min-w-0">
+              {task.title}
+            </h4>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {/* 1. What to Build */}
-            <div className="rounded-xl bg-slate-50 border border-slate-200/90 p-4 space-y-1.5 md:col-span-2">
+          {guide.role && (
+            <div className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-50/80 border border-cyan-200/80 px-3 py-1 text-[11px] font-bold text-cyan-900">
+              <span className="uppercase tracking-wider text-cyan-700">Role:</span>
+              <span className="break-words">{guide.role}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
+            {/* 1. Scenario / Client Brief */}
+            <div className="rounded-xl bg-slate-50 border border-slate-200/90 p-4 space-y-1.5 md:col-span-2 min-w-0">
               <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
-                <BookOpen className="h-3.5 w-3.5" />
-                What to Build
+                <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                {guide.scenario ? 'Scenario' : 'What to Build'}
               </p>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">
                 {guide.whatToBuild}
               </p>
             </div>
 
-            {/* 2. Key Requirements */}
-            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
+            {/* 2. What to Build (Deliverables) */}
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2 min-w-0">
               <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0B1120]">
-                <ListChecks className="h-3.5 w-3.5 text-cyan-600" />
-                Key Requirements
+                <ListChecks className="h-3.5 w-3.5 text-cyan-600 shrink-0" />
+                What to Build (Deliverables)
               </p>
-              <ul className="space-y-1.5 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+              <ul className="space-y-1.5 text-xs text-slate-700 leading-relaxed list-disc pl-4 break-words">
                 {guide.keyRequirements.map((req) => (
-                  <li key={req}>{req}</li>
+                  <li key={req} className="break-words">
+                    {req}
+                  </li>
                 ))}
               </ul>
             </div>
 
             {/* 3. Recommended Tools & Tech */}
-            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2.5">
+            <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2.5 min-w-0">
               <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0B1120]">
-                <Wrench className="h-3.5 w-3.5 text-emerald-600" />
+                <Wrench className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                 Recommended Tools &amp; Tech
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -192,18 +208,32 @@ export default function TaskSubmissionCard({
             </div>
 
             {/* 4. Submission Checklist */}
-            <div className="rounded-xl bg-emerald-50/45 border border-emerald-200/80 p-4 space-y-2 md:col-span-2">
+            <div className="rounded-xl bg-emerald-50/45 border border-emerald-200/80 p-4 space-y-2 md:col-span-2 min-w-0">
               <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
-                <CheckSquare className="h-3.5 w-3.5 text-emerald-600" />
+                <CheckSquare className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                 Submission Checklist
               </p>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-700">
-                {guide.submissionChecklist.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 leading-relaxed">
+                {guide.submissionChecklist.map((item) => {
+                  const isOptionalBonus = item.toUpperCase().startsWith('OPTIONAL');
+                  return (
+                    <li
+                      key={item}
+                      className={`flex items-start gap-2 rounded-lg p-2 break-words min-w-0 ${
+                        isOptionalBonus
+                          ? 'bg-amber-50 border border-amber-200 text-amber-950 sm:col-span-2'
+                          : ''
+                      }`}
+                    >
+                      {isOptionalBonus ? (
+                        <Sparkles className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
+                      ) : (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                      )}
+                      <span className="break-words min-w-0">{item}</span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
@@ -383,14 +413,14 @@ export default function TaskSubmissionCard({
 
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-[#0B1120] mb-1">
-                  Short Project Summary <span className="text-rose-500">*</span>
+                  Standup Note / Short Summary <span className="text-rose-500">*</span>
                 </label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   required
                   value={summary}
                   onChange={(e) => setSummary(e.target.value)}
-                  placeholder="Briefly explain what you built, tech stack used, and key features..."
+                  placeholder={"What I built: ...\nWhat was tricky: ...\nWhat's next: ..."}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:border-[#0B1120] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 resize-none"
                 />
               </div>
