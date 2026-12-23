@@ -552,22 +552,20 @@ def generate_offer_letter_pdf(
     c.setFillColor(MUTED)
     c.drawString(margin, sig_line_y - 38, settings.LEGAL_NAME)
 
-    # Center: Korenta Official Seal (cleanly centered between signatory and MSME badge)
-    badge_w = 178
-    badge_h = 64
-    badge_x = width - margin - badge_w
-    badge_y = sig_line_y - 38
-
-    seal_left_bound = margin + sig_line_w
-    seal_right_bound = badge_x
-    stamp_x = (seal_left_bound + seal_right_bound) / 2
+    # Center/Right: Two matching minimal circular stamps (Official Seal + MSME Registered)
+    pair_center = ((margin + sig_line_w) + (width - margin)) / 2
+    seal_offset = 48
+    stamp_x = pair_center - seal_offset
+    msme_stamp_x = pair_center + seal_offset
     stamp_y = sig_line_y - 6
+
+    # Korenta Technologies Official Seal
     c.saveState()
     c.setStrokeColor(OBSIDIAN)
-    c.setLineWidth(1.6)
+    c.setLineWidth(1.4)
     c.circle(stamp_x, stamp_y, 33, stroke=1, fill=0)
     c.setStrokeColor(AMBER)
-    c.setLineWidth(1.0)
+    c.setLineWidth(0.9)
     c.circle(stamp_x, stamp_y, 28, stroke=1, fill=0)
     c.setFont("Helvetica-Bold", 5.8)
     c.setFillColor(OBSIDIAN)
@@ -583,8 +581,24 @@ def generate_offer_letter_pdf(
     c.drawCentredString(stamp_x, stamp_y - 15, "INDIA")
     c.restoreState()
 
-    # Right: Crisp MSME Registered Trust Badge
-    _draw_msme_badge(c, badge_x, badge_y, w=badge_w, h=badge_h)
+    # Matching Minimal Circular MSME Registered Stamp (no reg number inside)
+    c.saveState()
+    c.setStrokeColor(OBSIDIAN)
+    c.setLineWidth(1.4)
+    c.circle(msme_stamp_x, stamp_y, 33, stroke=1, fill=0)
+    c.setStrokeColor(AMBER)
+    c.setLineWidth(0.9)
+    c.circle(msme_stamp_x, stamp_y, 28, stroke=1, fill=0)
+    c.setFont("Helvetica-Bold", 7.4)
+    c.setFillColor(OBSIDIAN)
+    c.drawCentredString(msme_stamp_x, stamp_y + 7, "MSME")
+    c.setFont("Helvetica-Bold", 5.8)
+    c.setFillColor(AMBER_DARK)
+    c.drawCentredString(msme_stamp_x, stamp_y - 2.5, "REGISTERED")
+    c.setFont("Helvetica", 4.6)
+    c.setFillColor(MUTED)
+    c.drawCentredString(msme_stamp_x, stamp_y - 11.5, "GOVT. OF INDIA")
+    c.restoreState()
 
     # --- Clean Footer Strip with Top Divider & Proper Bottom Margin ---
     footer_h = 44
@@ -594,12 +608,17 @@ def generate_offer_letter_pdf(
     c.setLineWidth(0.75)
     c.line(20, 20 + footer_h, width - 20, 20 + footer_h)
 
-    c.setFont("Helvetica-Bold", 8.0)
-    c.setFillColor(SLATE)
+    website_www = (
+        settings.WEBSITE_DOMAIN
+        if settings.WEBSITE_DOMAIN.startswith("www.")
+        else f"www.{settings.WEBSITE_DOMAIN}"
+    )
+    c.setFont("Helvetica", 7.6)
+    c.setFillColor(MUTED)
     c.drawCentredString(
         width / 2,
         39,
-        f"{settings.WEBSITE_DOMAIN}   |   {settings.SUPPORT_EMAIL}   |   MSME (Udyam) Reg. No: {settings.MSME_UDYAM_NUMBER}",
+        f"{settings.LEGAL_NAME}  •  MSME (Udyam) Reg: {settings.MSME_UDYAM_NUMBER}  •  {website_www}  •  {settings.SUPPORT_EMAIL}",
     )
 
     c.showPage()
