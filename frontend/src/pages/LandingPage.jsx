@@ -60,7 +60,7 @@ const MARQUEE_PILLS = [
 ];
 
 const TERMINAL_MARQUEE = [
-  '$ korenta apply --domain full-stack --duration 3mo',
+  '$ korenta apply --domain full-stack --duration 1mo',
   '✓ auto-approved → KR-OL-2026-0004.pdf generated',
   '✓ linkedin proof uploaded → tasks unlocked',
   '$ git push origin capstone-project',
@@ -76,8 +76,8 @@ const VALUE_HIGHLIGHTS = [
     iconBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
   {
-    title: '5 or 6 Real-World Milestones',
-    subtitle: '5 core (1M) · + Capstone (3M)',
+    title: '5 Real-World Sprint Tickets',
+    subtitle: 'KOR-101 to KOR-105 · 1 Month (30 Days)',
     icon: ListChecks,
     iconBg: 'bg-cyan-50 text-cyan-700 border-cyan-200',
   },
@@ -99,7 +99,7 @@ const HOW_IT_WORKS_STEPS = [
   {
     number: '01',
     title: 'Pick Domain & Get Offer Letter',
-    desc: 'Choose from 12 tracks (1 Month or 3 Months) and instantly download your corporate Offer Letter PDF.',
+    desc: 'Choose from 12 tracks (1 Month / 30 Days) and instantly download your corporate Offer Letter PDF.',
     icon: FileText,
   },
   {
@@ -110,8 +110,8 @@ const HOW_IT_WORKS_STEPS = [
   },
   {
     number: '03',
-    title: 'Unlock & Complete Your Track Tasks',
-    desc: 'Complete 5 core tasks (1-Month track) or 6 milestones including a Capstone Project (3-Month track).',
+    title: 'Unlock & Complete 5 Sprint Tickets',
+    desc: 'Complete 5 beginner-friendly sprint tickets (KOR-101 to KOR-105) from fundamentals to final release.',
     icon: Unlock,
   },
   {
@@ -140,7 +140,7 @@ const PREVIEW_TASKS = [
 const FAQ_ITEMS = [
   {
     q: 'What is included in a Korenta virtual internship?',
-    a: 'Every track includes an instant dual-signed Offer Letter PDF, real-world GitHub milestone tasks (5 core tasks for 1-Month, 5 core + 1 Capstone for 3-Month), automated and mentor review, a public portfolio page, and a verifiable KR-2026 Certificate ID.',
+    a: 'Every 1-month (30-day) track includes an instant Offer Letter PDF, 5 real-world GitHub sprint tickets (KOR-101 to KOR-105), automated and mentor review, a public portfolio page, and a verifiable KR-2026 Certificate ID.',
   },
   {
     q: 'How do students log in after applying?',
@@ -148,11 +148,11 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Why do I need to share my Offer Letter on LinkedIn?',
-    a: 'Sharing your milestone builds your public engineering profile and immediately unlocks your 5 core tasks (1-Month track) or 6 milestones including a Capstone Project (3-Month track) after uploading your screenshot.',
+    a: 'Sharing your milestone builds your public engineering profile and immediately unlocks all 5 sprint tickets (KOR-101 to KOR-105) after uploading your post link and screenshot.',
   },
   {
     q: 'How do interns qualify for the Korenta Goodies Kit?',
-    a: 'Top performers who complete all required track milestones (5 core tasks for 1-Month, or 6 including the Capstone Project for 3-Month) with clean code, live deployments, solid documentation, and consistency are shortlisted for the exclusive Korenta Goodies Kit plus a signed Letter of Recommendation.',
+    a: 'Top performers who complete all 5 sprint tickets (KOR-101 to KOR-105) with clean code, live deployments, solid documentation, and consistency are shortlisted for the exclusive Korenta Goodies Kit plus a signed Letter of Recommendation.',
   },
   {
     q: 'How do recruiters verify my certificate?',
@@ -163,7 +163,6 @@ const FAQ_ITEMS = [
 export default function LandingPage() {
   const [domains, setDomains] = useState([]);
   const [activeCategory, setActiveCategory] = useState('All');
-  const [selectedDurations, setSelectedDurations] = useState({});
   const [heroTab, setHeroTab] = useState('offer');
   const [openFaq, setOpenFaq] = useState(0);
   const { isAuthenticated } = useAuth();
@@ -199,13 +198,10 @@ export default function LandingPage() {
 
   const activeHeroMeta = HERO_PREVIEW_TABS.find((t) => t.key === heroTab) || HERO_PREVIEW_TABS[0];
 
-  const getDurationForDomain = (slug) => selectedDurations[slug] || 30;
-
-  const handleDomainApply = (slug, explicitDuration) => {
-    const duration = explicitDuration || getDurationForDomain(slug);
+  const handleDomainApply = (slug) => {
     const target = isAuthenticated
-      ? `/workspace?domain=${encodeURIComponent(slug)}&duration=${duration}`
-      : `/apply?domain=${encodeURIComponent(slug)}&duration=${duration}`;
+      ? `/workspace?domain=${encodeURIComponent(slug)}`
+      : `/apply?domain=${encodeURIComponent(slug)}`;
     navigate(target);
   };
 
@@ -268,9 +264,9 @@ export default function LandingPage() {
               <ListChecks className="h-4.5 w-4.5" />
             </span>
             <div className="leading-tight">
-              <p className="text-xs font-extrabold text-[#0B1120]">5 Core / 6 Milestones</p>
+              <p className="text-xs font-extrabold text-[#0B1120]">5 Sprint Tickets</p>
               <p className="text-[11px] font-medium text-slate-500 mt-0.5">
-                GitHub + Live Demo Proof
+                KOR-101 to KOR-105 · GitHub Proof
               </p>
             </div>
           </div>
@@ -308,8 +304,8 @@ export default function LandingPage() {
 
             <p className="hero-enter hero-enter-3 text-sm sm:text-[17px] text-slate-600 max-w-2xl mx-auto leading-relaxed">
               <strong className="font-semibold text-[#0B1120]">12 domains</strong> ·{' '}
-              <strong className="font-semibold text-[#0B1120]">1 &amp; 3 Month tracks</strong> ·{' '}
-              <strong className="font-semibold text-[#0B1120]">Real GitHub proof</strong> ·{' '}
+              <strong className="font-semibold text-[#0B1120]">1 Month (30 Days)</strong> ·{' '}
+              <strong className="font-semibold text-[#0B1120]">5 Sprint Tickets</strong> ·{' '}
               <strong className="font-semibold text-emerald-700">Verifiable Certificate</strong>
             </p>
 
@@ -359,7 +355,7 @@ export default function LandingPage() {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
                   </span>
-                  Live Cohort Active • 1 &amp; 3 Month Tracks
+                  Live Cohort Active • 1 Month Track
                 </div>
               </div>
 
@@ -477,8 +473,8 @@ export default function LandingPage() {
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                         Copy the pre-written caption, share your Offer Letter on LinkedIn, and
-                        upload the screenshot to unlock your 5 core tasks (1-Month) or 6
-                        milestones including a Capstone Project (3-Month) right away.
+                        upload your post link and screenshot to unlock all 5 sprint tickets
+                        (KOR-101 to KOR-105) right away.
                       </p>
                       <button
                         type="button"
@@ -686,8 +682,9 @@ export default function LandingPage() {
               Explore <span className="text-mint-gradient">{domains.length || 12} domains</span>
             </h2>
             <p className="mt-3 text-slate-600 max-w-2xl">
-              Every track features <strong>5 escalating milestone tasks</strong>, flexible{' '}
-              <strong>1 Month • 3 Months</strong> timelines, and instant Offer Letter generation.
+              Every track features <strong>5 real-world sprint tickets (KOR-101 to KOR-105)</strong>,
+              a focused <strong>1 Month (30 Days)</strong> timeline, and instant Offer Letter
+              generation.
             </p>
           </div>
           <Link
@@ -730,9 +727,7 @@ export default function LandingPage() {
 
         {/* 12 Spotlight + Subtle 3D Tilt Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredDomains.map((domain, idx) => {
-            const duration = getDurationForDomain(domain.slug);
-            return (
+          {filteredDomains.map((domain, idx) => (
               <SpotlightDomainCard key={domain.slug} delayMs={Math.min(idx * 45, 360)}>
                 <article className="p-6 h-full flex flex-col">
                   <div className="flex items-start justify-between gap-3">
@@ -741,7 +736,7 @@ export default function LandingPage() {
                     </div>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                       <Clock className="h-3 w-3" />
-                      1 Month • 3 Months
+                      1 Month · 30 Days
                     </span>
                   </div>
 
@@ -768,27 +763,10 @@ export default function LandingPage() {
                   </div>
 
                   <div className="mt-auto pt-5 flex items-center justify-between gap-2.5">
-                    <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
-                      {[
-                        { days: 30, label: '1 Mo' },
-                        { days: 90, label: '3 Mo' },
-                      ].map((opt) => (
-                        <button
-                          key={opt.days}
-                          type="button"
-                          onClick={() =>
-                            setSelectedDurations((prev) => ({ ...prev, [domain.slug]: opt.days }))
-                          }
-                          className={`rounded-md px-3 py-1.5 text-[11px] font-bold transition ${
-                            duration === opt.days
-                              ? 'bg-white text-[#0B1120] shadow-sm'
-                              : 'text-slate-500 hover:text-[#0B1120]'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
+                      <ListChecks className="h-3.5 w-3.5 text-emerald-600" />
+                      5 Sprint Tickets
+                    </span>
 
                     <button
                       type="button"
@@ -801,8 +779,7 @@ export default function LandingPage() {
                   </div>
                 </article>
               </SpotlightDomainCard>
-            );
-          })}
+          ))}
         </div>
       </section>
 
@@ -999,8 +976,8 @@ export default function LandingPage() {
                 <div>
                   <p className="text-sm font-bold text-[#0B1120]">Milestone Proof Review</p>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Certificates unlock after all 5 core tasks (1-Month) or 6 milestones including
-                    a Capstone Project (3-Month) pass evaluation.
+                    Certificates unlock after all 5 core sprint tickets (KOR-101 to KOR-105) pass
+                    evaluation.
                   </p>
                 </div>
               </div>

@@ -61,7 +61,7 @@ class InternshipApplyRequest(BaseModel):
     year_semester: str = Field(..., min_length=1, max_length=80)
     city_state: str = Field(..., min_length=2, max_length=160)
     domain_id: int
-    duration_days: int
+    duration_days: int = 30
     linkedin_url: Optional[str] = Field(default=None, max_length=500)
     github_url: Optional[str] = Field(default=None, max_length=500)
     referral_source: str = Field(..., min_length=2, max_length=80)
@@ -83,12 +83,11 @@ class InternshipApplyRequest(BaseModel):
             raise ValueError("Please enter a valid 10-digit mobile number.")
         return digits
 
-    @field_validator("duration_days")
+    @field_validator("duration_days", mode="before")
     @classmethod
-    def check_duration(cls, v: int) -> int:
-        if v not in (30, 90):
-            raise ValueError("Duration must be either 1 Month (30 days) or 3 Months (90 days).")
-        return v
+    def check_duration(cls, v) -> int:
+        # Platform standardized to the 1-Month (30-day) virtual internship track.
+        return 30
 
     @field_validator("linkedin_url", "github_url")
     @classmethod
@@ -230,14 +229,13 @@ class PlatformStats(BaseModel):
 # --- Enrollments & Submissions ---
 class EnrollmentCreate(BaseModel):
     domain_id: int
-    duration_days: int
+    duration_days: int = 30
 
-    @field_validator("duration_days")
+    @field_validator("duration_days", mode="before")
     @classmethod
-    def check_duration(cls, v: int) -> int:
-        if v not in (30, 90):
-            raise ValueError("Duration must be either 1 Month (30 days) or 3 Months (90 days).")
-        return v
+    def check_duration(cls, v) -> int:
+        # Platform standardized to the 1-Month (30-day) virtual internship track.
+        return 30
 
 
 class SubmissionCreate(BaseModel):

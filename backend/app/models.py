@@ -73,7 +73,7 @@ class Domain(Base):
     icon_name = Column(String(50), default="code", nullable=False)
     accent_color = Column(String(20), default="#2563EB", nullable=False)
     skills = Column(Text, default="", nullable=False)  # comma-separated tags
-    durations = Column(String(50), default="15,30", nullable=False)
+    durations = Column(String(50), default="30", nullable=False)
     display_order = Column(Integer, default=0, nullable=False)
 
     tasks = relationship(
@@ -110,7 +110,7 @@ class Enrollment(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     domain_id = Column(Integer, ForeignKey("domains.id"), nullable=False, index=True)
 
-    duration_days = Column(Integer, nullable=False)  # 15 or 30
+    duration_days = Column(Integer, nullable=False, default=30)  # Standardized 1-Month (30 days) track
     start_date = Column(Date, nullable=False)
     end_date = Column(Date, nullable=False)
 

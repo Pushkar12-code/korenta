@@ -97,7 +97,6 @@ export default function WorkspacePage() {
   const [showApplyPanel, setShowApplyPanel] = useState(false);
 
   const [applyDomainId, setApplyDomainId] = useState('');
-  const [applyDuration, setApplyDuration] = useState(30);
 
   // LinkedIn Gate Upload State
   const [linkedinFile, setLinkedinFile] = useState(null);
@@ -144,10 +143,6 @@ export default function WorkspacePage() {
       setEnrollments(enrList);
 
       const paramSlug = searchParams.get('domain');
-      const paramDuration = Number(searchParams.get('duration'));
-      if (paramDuration === 30 || paramDuration === 90) {
-        setApplyDuration(paramDuration);
-      }
 
       if (paramSlug) {
         const matchedDomain = domList.find((d) => d.slug === paramSlug);
@@ -249,7 +244,7 @@ export default function WorkspacePage() {
     try {
       const { data } = await api.post('/api/enrollments', {
         domain_id: Number(applyDomainId),
-        duration_days: Number(applyDuration),
+        duration_days: 30,
       });
       setEnrollments((prev) => [data, ...prev]);
       setSelectedEnrollmentId(data.id);
@@ -583,8 +578,9 @@ export default function WorkspacePage() {
             Apply for a Virtual Internship
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Select from 12 tracks and choose 1 Month (30 Days) or 3 Months (90 Days). Your Reference
-            ID and corporate Offer Letter PDF will be generated immediately.
+            Select from 12 tracks for the standardized <strong>1 Month (30 Days)</strong> internship
+            with 5 sprint tickets (KOR-101 to KOR-105). Your Reference ID and Offer Letter PDF will
+            be generated immediately.
           </p>
 
           <form onSubmit={handleApply} className="mt-6 space-y-6">
@@ -619,30 +615,10 @@ export default function WorkspacePage() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-              <div>
-                <label className="block text-sm font-semibold text-[#0A0A0A] mb-2">
-                  2. Choose Duration
-                </label>
-                <div className="inline-flex rounded-full bg-slate-100 p-1 border border-slate-200">
-                  {[
-                    { days: 30, label: '1 Month (5 Core Tasks)' },
-                    { days: 90, label: '3 Months (5 + 1 Capstone)' },
-                  ].map((opt) => (
-                    <button
-                      key={opt.days}
-                      type="button"
-                      onClick={() => setApplyDuration(opt.days)}
-                      className={`rounded-full px-5 py-2 text-sm font-bold transition ${
-                        applyDuration === opt.days
-                          ? 'bg-white text-[#0A0A0A] shadow-sm'
-                          : 'text-slate-500 hover:text-[#0A0A0A]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-2 text-xs font-bold text-emerald-800">
+                <Clock className="h-3.5 w-3.5 text-emerald-600" />
+                1 Month (30 Days) · 5 Sprint Tickets (KOR-101 to KOR-105)
               </div>
 
               <button
@@ -691,7 +667,7 @@ export default function WorkspacePage() {
                     active ? 'bg-[#10B981] text-[#0A0A0A]' : 'bg-slate-100 text-slate-600'
                   }`}
                 >
-                  {enr.duration_days === 90 ? '3 Mo' : enr.duration_days === 30 ? '1 Mo' : `${enr.duration_days}d`}
+                  {enr.duration_days === 90 ? '3 Months' : enr.duration_days === 30 ? '1 Month' : `${enr.duration_days} Days`}
                 </span>
               </button>
             );

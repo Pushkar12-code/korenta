@@ -96,17 +96,16 @@ export default function WhatYouUnlockBento({ isAuthenticated }) {
                 </h3>
                 <p className="mt-2 text-sm text-slate-300 leading-relaxed">
                   Share your offer letter, upload the screenshot, and unlock 5 real engineering
-                  sprint tickets (KOR-101 to KOR-105) or 6 milestones including a Capstone Project
-                  (3-Month track).
+                  sprint tickets (KOR-101 to KOR-105) over a focused 1-month (30-day) track.
                 </p>
               </div>
             </div>
-            <div className="mt-6 grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-              {['KOR-101', 'KOR-102', 'KOR-103', 'KOR-104', 'KOR-105', 'CAP'].map((t, i) => (
+            <div className="mt-6 grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+              {['KOR-101', 'KOR-102', 'KOR-103', 'KOR-104', 'KOR-105'].map((t, i) => (
                 <div
                   key={t}
                   className={`rounded-lg py-1.5 px-1 text-center font-mono text-[10px] font-bold border whitespace-nowrap ${
-                    i === 5
+                    i === 4
                       ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
                       : 'bg-slate-900 border-slate-700 text-slate-300'
                   }`}

@@ -97,8 +97,8 @@ export function TermsPage() {
       <Section title="1. Virtual Internship Program">
         <p>
           Korenta virtual internships are self-paced, unpaid, project-based learning programs
-          available in <strong>1 Month (30 Days · 5 Core Tasks)</strong> and{' '}
-          <strong>3 Months (90 Days · 5 Core + 1 Capstone)</strong> durations.
+          standardized to a <strong>1 Month (30 Days · 5 Sprint Tickets: KOR-101 to KOR-105)</strong>{' '}
+          track.
         </p>
       </Section>
 

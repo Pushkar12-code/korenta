@@ -1,7 +1,7 @@
 import math
 import re
 from io import BytesIO
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -568,9 +568,9 @@ def generate_offer_letter_pdf(
     student_email: str,
     college_name: str,
     domain_title: str,
-    duration_days: int,
+    duration_days: int = 30,
     start_date: date,
-    end_date: date,
+    end_date: date | None = None,
     issue_date: date | None = None,
 ) -> BytesIO:
     """Generate a clean, single-page, authoritative executive Offer Letter PDF."""
@@ -713,13 +713,11 @@ def generate_offer_letter_pdf(
         f"impressed by your qualifications, skills, and enthusiasm for learning, and we are "
         f"excited to have you join our team."
     )
-    duration_text = (
-        "3-month" if duration_days == 90 else "1-month" if duration_days == 30 else f"{duration_days}-day"
-    )
+    computed_end_date = start_date + timedelta(days=30)
     p2 = (
         f"As a <b>{domain_title} Intern</b>, you will have the opportunity to work on practical, "
-        f"real-world projects and tasks over your <b>{duration_text} ({duration_days}-day)</b> virtual internship "
-        f"(<b>{start_date.strftime('%B %d, %Y')}</b> to <b>{end_date.strftime('%B %d, %Y')}</b>). "
+        f"real-world projects and tasks over your <b>1-month (30-day)</b> virtual internship "
+        f"(<b>{start_date.strftime('%B %d, %Y')}</b> to <b>{computed_end_date.strftime('%B %d, %Y')}</b>). "
         f"Your role will involve applying your technical knowledge, building functional solutions, "
         f"and submitting your project work through the Korenta Student Workspace. We believe that "
         f"your problem-solving mindset and attention to detail will contribute meaningfully to your growth."
@@ -820,9 +818,9 @@ def generate_certificate_pdf(
     student_name: str,
     college_name: str,
     domain_title: str,
-    duration_days: int,
+    duration_days: int = 30,
     start_date: date,
-    end_date: date,
+    end_date: date | None = None,
     issue_date: date,
 ) -> BytesIO:
     """Generate a prestigious landscape A4 Certificate of Completion PDF for Korenta Technologies."""
@@ -1020,11 +1018,12 @@ def generate_certificate_pdf(
     duration_label = (
         "3-Month (90 Days)" if duration_days == 90 else "1-Month (30 Days)" if duration_days == 30 else f"{duration_days}-Day"
     )
+    effective_end_date = end_date or (start_date + timedelta(days=duration_days))
     statement = Paragraph(
         f"for successfully completing the <b>{duration_label} Virtual Internship</b> in "
         f"<b><font color='#0B1120'>{domain_title}</font></b> at <b>{settings.LEGAL_NAME}</b>, "
         f"conducted from <b>{start_date.strftime('%B %d, %Y')}</b> to "
-        f"<b>{end_date.strftime('%B %d, %Y')}</b>. The intern fulfilled all assigned milestone tasks, "
+        f"<b>{effective_end_date.strftime('%B %d, %Y')}</b>. The intern fulfilled all assigned milestone tasks, "
         f"submitted verifiable proof of work, and demonstrated strong technical execution.",
         statement_style,
     )

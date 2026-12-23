@@ -26,7 +26,7 @@ const PILLARS = [
   },
   {
     title: 'Proof-of-Work Task Review',
-    desc: 'Certificates are never handed out blindly. Every student must submit real GitHub repository URLs and working live demos covering all 5 core tasks (1-Month track) or 6 milestones including a Capstone Project (3-Month track) before approval.',
+    desc: 'Certificates are never handed out blindly. Every student must submit real GitHub repository URLs and working live demos covering all 5 core sprint tickets (KOR-101 to KOR-105) in the 1-Month (30-Day) track before approval.',
     icon: Github,
   },
   {
@@ -133,7 +133,7 @@ export default function GenuinePage() {
               <ul className="space-y-2 text-emerald-900">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                  Structured, project-based virtual internship (1 or 3 Months)
+                  Structured, project-based virtual internship (1 Month / 30 Days)
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />

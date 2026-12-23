@@ -533,7 +533,7 @@ export default function AdminPage() {
                                     {enr.domain_title}
                                   </span>
                                   <span className="rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">
-                                    {enr.duration_days === 90 ? '3M · 6 Tasks' : '1M · 5 Tasks'}
+                                    {enr.duration_days === 90 ? '3 Months · 6 Tasks' : '1 Month · 5 Tasks'}
                                   </span>
                                   <span className="text-[11px] font-mono text-slate-400">
                                     {enr.enrollment_id}

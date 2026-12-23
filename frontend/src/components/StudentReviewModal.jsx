@@ -167,7 +167,7 @@ export default function StudentReviewModal({
                   ? '3 Months'
                   : enrollment.duration_days === 30
                     ? '1 Month'
-                    : `${enrollment.duration_days}d`}
+                    : `${enrollment.duration_days} Days`}
               </p>
             </div>
 

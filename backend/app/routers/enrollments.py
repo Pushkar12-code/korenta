@@ -209,13 +209,14 @@ def apply_for_internship(
             detail=f"You are already enrolled in {domain.title}. Open it from your workspace.",
         )
 
+    duration_days = 30
     start_date = date.today()
-    end_date = start_date + timedelta(days=payload.duration_days)
+    end_date = start_date + timedelta(days=duration_days)
     enrollment = Enrollment(
         enrollment_id=_generate_enrollment_id(db),
         user_id=current_user.id,
         domain_id=domain.id,
-        duration_days=payload.duration_days,
+        duration_days=duration_days,
         start_date=start_date,
         end_date=end_date,
         status="enrolled",

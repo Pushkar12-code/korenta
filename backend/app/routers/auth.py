@@ -160,14 +160,15 @@ def apply_and_register(payload: InternshipApplyRequest, db: Session = Depends(ge
     db.add(user)
     db.flush()
 
-    # Auto-approve enrollment immediately so student can start without admin wait
+    # Auto-approve enrollment immediately on the standardized 1-Month (30-day) track
+    duration_days = 30
     start_date = date.today()
-    end_date = start_date + timedelta(days=payload.duration_days)
+    end_date = start_date + timedelta(days=duration_days)
     enrollment = Enrollment(
         enrollment_id=_generate_enrollment_id(db),
         user_id=user.id,
         domain_id=domain.id,
-        duration_days=payload.duration_days,
+        duration_days=duration_days,
         start_date=start_date,
         end_date=end_date,
         status="enrolled",

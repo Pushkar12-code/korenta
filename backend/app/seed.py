@@ -27,7 +27,7 @@ SEED_DOMAINS = [
         "icon_name": "globe",
         "accent_color": "#2563EB",
         "skills": "HTML5,CSS3,Tailwind,JavaScript,React,Responsive UI",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 1,
         "tasks": [
             {
@@ -83,7 +83,7 @@ SEED_DOMAINS = [
         "icon_name": "layers",
         "accent_color": "#1D4ED8",
         "skills": "React,Node.js,FastAPI,MongoDB,PostgreSQL,JWT Auth",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 2,
         "tasks": [
             {
@@ -139,7 +139,7 @@ SEED_DOMAINS = [
         "icon_name": "terminal",
         "accent_color": "#0F172A",
         "skills": "Python 3,OOP,Automation,FastAPI,SQLite,Pytest",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 3,
         "tasks": [
             {
@@ -195,7 +195,7 @@ SEED_DOMAINS = [
         "icon_name": "bar-chart-3",
         "accent_color": "#F59E0B",
         "skills": "Python,Pandas,SQL,EDA,Power BI,Tableau",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 4,
         "tasks": [
             {
@@ -251,7 +251,7 @@ SEED_DOMAINS = [
         "icon_name": "cpu",
         "accent_color": "#D97706",
         "skills": "Scikit-Learn,PyTorch,NLP,Feature Eng.,XGBoost,Streamlit",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 5,
         "tasks": [
             {
@@ -307,7 +307,7 @@ SEED_DOMAINS = [
         "icon_name": "shield-check",
         "accent_color": "#0EA5E9",
         "skills": "OWASP Top 10,Cryptography,Network Sec,Linux,Auditing,VAPT",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 6,
         "tasks": [
             {
@@ -363,7 +363,7 @@ SEED_DOMAINS = [
         "icon_name": "coffee",
         "accent_color": "#334155",
         "skills": "Java 17+,OOP,Collections,Spring Boot,JDBC,JUnit",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 7,
         "tasks": [
             {
@@ -419,7 +419,7 @@ SEED_DOMAINS = [
         "icon_name": "code-2",
         "accent_color": "#1E3A8A",
         "skills": "C,Modern C++,Pointers,STL,DSA,CMake",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 8,
         "tasks": [
             {
@@ -475,7 +475,7 @@ SEED_DOMAINS = [
         "icon_name": "smartphone",
         "accent_color": "#0284C7",
         "skills": "Kotlin,Flutter,React Native,REST APIs,Firebase,Mobile UI",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 9,
         "tasks": [
             {
@@ -531,7 +531,7 @@ SEED_DOMAINS = [
         "icon_name": "palette",
         "accent_color": "#EA580C",
         "skills": "Figma,Wireframing,Design Systems,Prototyping,UX Research,WCAG",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 10,
         "tasks": [
             {
@@ -587,7 +587,7 @@ SEED_DOMAINS = [
         "icon_name": "cloud",
         "accent_color": "#0369A1",
         "skills": "Docker,GitHub Actions,Linux,AWS/GCP,Terraform,CI/CD",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 11,
         "tasks": [
             {
@@ -643,7 +643,7 @@ SEED_DOMAINS = [
         "icon_name": "megaphone",
         "accent_color": "#F59E0B",
         "skills": "SEO,Content Strategy,Analytics,Copywriting,Social Media,Funnels",
-        "durations": "30,90",
+        "durations": "30",
         "display_order": 12,
         "tasks": [
             {

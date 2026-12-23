@@ -31,13 +31,12 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const { applyInternship } = useAuth();
 
-  // Extract optional ?domain=...&duration=... passed via location.state.from or query
+  // Extract optional ?domain=... passed via location.state.from or query
   const targetFrom = location.state?.from || '';
   const queryParams = new URLSearchParams(
     location.search || (targetFrom.includes('?') ? targetFrom.split('?')[1] : '')
   );
   const preselectSlug = queryParams.get('domain') || '';
-  const preselectDuration = Number(queryParams.get('duration')) === 90 ? 90 : 30;
   const referralFromUrl = (queryParams.get('ref') || '').trim().toUpperCase();
 
   const [domains, setDomains] = useState([]);
@@ -51,7 +50,7 @@ export default function RegisterPage() {
     year_semester: '',
     city_state: '',
     domain_id: '',
-    duration_days: preselectDuration,
+    duration_days: 30,
     linkedin_url: '',
     github_url: '',
     referral_source: referralFromUrl ? 'College Friend' : 'LinkedIn',
@@ -109,7 +108,7 @@ export default function RegisterPage() {
         ...form,
         mobile_number: normalizedDigits,
         domain_id: Number(form.domain_id),
-        duration_days: Number(form.duration_days),
+        duration_days: 30,
         linkedin_url: form.linkedin_url.trim() || null,
         github_url: form.github_url.trim() || null,
         referred_by: form.referred_by?.trim() || null,
@@ -427,11 +426,11 @@ export default function RegisterPage() {
           <fieldset className="space-y-4">
             <legend className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-[#0A0A0A] pb-2 border-b border-neutral-200 w-full">
               <Briefcase className="h-4 w-4 text-amber-500" />
-              3. Internship Track &amp; Duration
+              3. Internship Track
             </legend>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-              <div className="sm:col-span-2">
+            <div className="grid grid-cols-1 gap-4 items-start">
+              <div>
                 <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">
                   Selected Internship Domain (12 Available) <span className="text-rose-500">*</span>
                 </label>
@@ -450,35 +449,18 @@ export default function RegisterPage() {
                 </select>
               </div>
 
-              <div className="sm:col-span-2">
-                <label className="block text-sm font-semibold text-[#0A0A0A] mb-2">
-                  Duration <span className="text-rose-500">*</span>
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { days: 30, title: '1 Month', sub: '30 Days · Fast-track sprint' },
-                    { days: 90, title: '3 Months', sub: '90 Days · Deep-dive capstone' },
-                  ].map((opt) => {
-                    const active = Number(form.duration_days) === opt.days;
-                    return (
-                      <button
-                        key={opt.days}
-                        type="button"
-                        onClick={() => setForm((prev) => ({ ...prev, duration_days: opt.days }))}
-                        className={`text-left rounded-2xl border-2 px-4 py-3.5 transition ${
-                          active
-                            ? 'border-[#0A0A0A] bg-emerald-50 ring-2 ring-[#10B981]'
-                            : 'border-neutral-200 bg-white hover:border-neutral-300'
-                        }`}
-                      >
-                        <p className="font-display font-extrabold text-sm sm:text-base text-[#0A0A0A]">
-                          {opt.title}
-                        </p>
-                        <p className="text-xs text-neutral-600 mt-0.5">{opt.sub}</p>
-                      </button>
-                    );
-                  })}
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                    Standard Track Duration
+                  </p>
+                  <p className="font-display font-extrabold text-sm sm:text-base text-[#0A0A0A] mt-0.5">
+                    1 Month (30 Days)
+                  </p>
                 </div>
+                <span className="rounded-full bg-white border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
+                  5 Sprint Tickets · KOR-101 to KOR-105
+                </span>
               </div>
             </div>
           </fieldset>
