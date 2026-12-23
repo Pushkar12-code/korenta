@@ -1,3 +1,4 @@
+import re
 from io import BytesIO
 from datetime import date
 from pathlib import Path
@@ -31,6 +32,77 @@ BG_SOFT = colors.HexColor("#F8FAFC")
 GREEN = colors.HexColor("#059669")
 GREEN_SOFT = colors.HexColor("#ECFDF5")
 WHITE = colors.white
+
+
+_COLLEGE_ACRONYMS = {
+    "SR", "IIT", "NIT", "IIIT", "IIITDM", "IIM", "IISC", "IISER", "VIT", "BITS",
+    "BIT", "SRM", "MIT", "DTU", "NSUT", "NSIT", "JNU", "BHU", "DU", "AMU", "JMI",
+    "CUSAT", "COEP", "VJTI", "PES", "RV", "RVCE", "BMS", "BMSCE", "BMSIT", "MSRIT",
+    "PSG", "SSN", "KIIT", "LPU", "UPES", "NMIMS", "SIT", "KL", "KLU", "JNTU",
+    "JNTUH", "JNTUK", "JNTUA", "AKTU", "VTU", "GTU", "RGPV", "SPPU", "GGSIPU",
+    "IPU", "CSVTU", "MAKAUT", "WBUT", "RTU", "PTU", "KTU", "CET", "IET", "GEC",
+    "MEC", "REC", "PEC", "CMRIT", "DSCE", "MNNIT", "MNIT", "MANIT", "VNIT",
+    "SVNIT", "NITK", "NITT", "NITW", "NITR", "IIEST", "IGDTUW", "HBTU", "MMMUT",
+    "ICT", "UDCT", "AI", "ML", "IT", "CS", "CSE", "ECE", "EEE", "ME", "CE",
+    "USA", "UK", "RK", "SV", "CV", "RVS", "VV", "GL", "DY", "LNCT", "PSIT",
+    "ABES", "KIET", "BBD", "NIET", "GLA", "GEU", "GEHU", "JIIT", "TIET",
+}
+_MINOR_WORDS = {"of", "and", "for", "in", "at", "on", "the", "to", "by"}
+_TITLE_PREFIXES = {"dr": "Dr", "st": "St", "mt": "Mt", "mr": "Mr", "ms": "Ms", "prof": "Prof"}
+
+
+def format_college_name(name: str) -> str:
+    """Format college names cleanly so inputs like 'sr university' become 'SR University'."""
+    collapsed = " ".join((name or "").strip().split())
+    if not collapsed:
+        return ""
+
+    def _fmt_core(core: str, is_first: bool) -> str:
+        if not core:
+            return ""
+        # Handle dotted abbreviations like "a.p.j." or "s.r." or "dr." or "st."
+        if "." in core:
+            parts = core.split(".")
+            non_empty = [p for p in parts if p]
+            if len(non_empty) == 1 and non_empty[0].lower() in _TITLE_PREFIXES:
+                return _TITLE_PREFIXES[non_empty[0].lower()] + ("." if core.endswith(".") else "")
+            if all(len(p) <= 2 for p in non_empty):
+                return ".".join(p.upper() if p else "" for p in parts)
+            return ".".join(_fmt_core(p, idx == 0 and is_first) for idx, p in enumerate(parts))
+
+        upper = core.upper()
+        lower = core.lower()
+        if upper in _COLLEGE_ACRONYMS:
+            return upper
+        if lower in _TITLE_PREFIXES:
+            return _TITLE_PREFIXES[lower]
+        if not is_first and lower in _MINOR_WORDS:
+            return lower
+        # Preserve apostrophes like "Xavier's" instead of "Xavier'S"
+        if "'" in core:
+            head, tail = core.split("'", 1)
+            return f"{head[:1].upper() + head[1:].lower()}'{tail.lower()}"
+        # Preserve hyphenated compounds like "Bharati-Vidyapeeth"
+        if "-" in core:
+            return "-".join(_fmt_core(seg, idx == 0 and is_first) for idx, seg in enumerate(core.split("-")))
+        # Uppercase unknown 2-letter alphabetic abbreviations (e.g., "rk", "sv")
+        if len(core) == 2 and core.isalpha() and lower not in _MINOR_WORDS:
+            return upper
+        # Preserve existing multi-letter uppercase acronyms
+        if len(core) >= 2 and core.isupper():
+            return core
+        return core[:1].upper() + core[1:].lower()
+
+    words = collapsed.split(" ")
+    formatted_words = []
+    for idx, word in enumerate(words):
+        m = re.match(r"^([^A-Za-z0-9]*)([A-Za-z0-9.'-]+)([^A-Za-z0-9]*)$", word)
+        if not m:
+            formatted_words.append(word)
+            continue
+        lead, core, trail = m.groups()
+        formatted_words.append(f"{lead}{_fmt_core(core, idx == 0)}{trail}")
+    return " ".join(formatted_words)
 
 
 def _draw_logo(c: canvas.Canvas, x: float, y: float, size: float = 34, dark_bg: bool = False):
@@ -726,9 +798,10 @@ def generate_certificate_pdf(
     c.setLineWidth(0.5)
     c.line(center_x - name_w / 2 + 24, height - 293, center_x + name_w / 2 - 24, height - 293)
 
+    formatted_college = format_college_name(college_name)
     c.setFont("Helvetica-Bold", 11)
     c.setFillColor(SLATE)
-    c.drawCentredString(center_x, height - 313, college_name)
+    c.drawCentredString(center_x, height - 313, formatted_college)
 
     # --- Achievement Statement ---
     statement_style = ParagraphStyle(

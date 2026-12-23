@@ -13,6 +13,7 @@ import {
   FileText,
   Gift,
   Github,
+  Globe,
   Layers,
   Linkedin,
   ListChecks,
@@ -309,6 +310,14 @@ export default function LandingPage() {
               <strong className="font-semibold text-[#0B1120]">1 &amp; 3 Month tracks</strong> ·{' '}
               <strong className="font-semibold text-[#0B1120]">Real GitHub proof</strong> ·{' '}
               <strong className="font-semibold text-emerald-700">Verifiable Certificate</strong>
+            </p>
+
+            <p className="hero-enter hero-enter-3 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-50/90 border border-emerald-200/80 px-4 py-1.5 text-xs sm:text-[13px] font-semibold text-emerald-900 max-w-2xl mx-auto">
+              <Globe className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+              <span>
+                Not just a PDF certificate — get a live, shareable project portfolio link ready for
+                your resume and LinkedIn.
+              </span>
             </p>
 
             <div className="hero-enter hero-enter-4 flex flex-wrap items-center justify-center gap-3 pt-1">
