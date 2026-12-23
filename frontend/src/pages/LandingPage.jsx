@@ -31,6 +31,7 @@ import { useAuth } from '../context/AuthContext';
 import DomainIcon from '../components/DomainIcon';
 import SpotlightDomainCard from '../components/SpotlightDomainCard';
 import WhatYouUnlockBento from '../components/WhatYouUnlockBento';
+import SampleCertificatePreview from '../components/SampleCertificatePreview';
 import LiveVerifyWidget from '../components/LiveVerifyWidget';
 
 const CATEGORIES = [
@@ -804,6 +805,9 @@ export default function LandingPage() {
           })}
         </div>
       </section>
+
+      {/* ================= INTERACTIVE SAMPLE CERTIFICATE PREVIEW ================= */}
+      <SampleCertificatePreview domains={domains} />
 
       {/* ================= HIGH-IMPACT DARK BENTO GRID: WHAT YOU UNLOCK ================= */}
       <WhatYouUnlockBento isAuthenticated={isAuthenticated} />

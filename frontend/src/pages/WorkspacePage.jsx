@@ -67,6 +67,26 @@ function fullAssetUrl(path) {
   return `${API_BASE_URL}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
+function isValidLinkedInPostUrl(raw) {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    const path = parsed.pathname.toLowerCase();
+    if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) {
+      return path.startsWith('/posts/') || path.startsWith('/feed/update/');
+    }
+    if (host === 'lnkd.in' || host.endsWith('.lnkd.in')) {
+      return path.replace(/^\/+|\/+$/g, '').length > 0;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export default function WorkspacePage() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -268,10 +288,25 @@ export default function WorkspacePage() {
 
   const handleLinkedInUpload = async (e) => {
     e.preventDefault();
+    const trimmedPostUrl = linkedinPostUrl.trim();
     if (!activeEnrollment || !linkedinFile) {
       setBanner({
         type: 'error',
         text: 'Please choose a PNG, JPG, or WEBP screenshot of your LinkedIn post.',
+      });
+      return;
+    }
+    if (!trimmedPostUrl) {
+      setBanner({
+        type: 'error',
+        text: 'LinkedIn Post URL is required to unlock your tasks.',
+      });
+      return;
+    }
+    if (!isValidLinkedInPostUrl(trimmedPostUrl)) {
+      setBanner({
+        type: 'error',
+        text: 'Please enter a valid LinkedIn post URL containing linkedin.com/posts/, linkedin.com/feed/update/, or lnkd.in/.',
       });
       return;
     }
@@ -280,9 +315,7 @@ export default function WorkspacePage() {
     try {
       const formData = new FormData();
       formData.append('screenshot', linkedinFile);
-      if (linkedinPostUrl.trim()) {
-        formData.append('post_url', linkedinPostUrl.trim());
-      }
+      formData.append('post_url', trimmedPostUrl);
       const { data } = await api.post(
         `/api/enrollments/${activeEnrollment.id}/linkedin-proof`,
         formData,
@@ -293,12 +326,12 @@ export default function WorkspacePage() {
       setShowReplaceLinkedIn(false);
       setBanner({
         type: 'success',
-        text: 'LinkedIn screenshot uploaded! All 5 milestone tasks are now unlocked. Happy building!',
+        text: `LinkedIn post verified and screenshot uploaded! All ${requiredTasks} milestone tasks are now unlocked. Happy building!`,
       });
     } catch (err) {
       setBanner({
         type: 'error',
-        text: extractErrorMessage(err, 'Failed to upload LinkedIn screenshot.'),
+        text: extractErrorMessage(err, 'Failed to upload LinkedIn proof.'),
       });
     } finally {
       setUploadingLinkedIn(false);
@@ -912,20 +945,39 @@ export default function WorkspacePage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                      LinkedIn Post URL (Optional)
+                      LinkedIn Post URL <span className="text-rose-600">*</span>
                     </label>
                     <input
                       type="url"
+                      required
                       value={linkedinPostUrl}
                       onChange={(e) => setLinkedinPostUrl(e.target.value)}
-                      placeholder="https://www.linkedin.com/posts/..."
-                      className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#0A66C2] focus:outline-none focus:ring-2 focus:ring-[#0A66C2]/20"
+                      placeholder="https://www.linkedin.com/posts/... or https://lnkd.in/..."
+                      className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 ${
+                        linkedinPostUrl.trim() && !isValidLinkedInPostUrl(linkedinPostUrl)
+                          ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
+                          : 'border-neutral-300 focus:border-[#0A66C2] focus:ring-[#0A66C2]/20'
+                      }`}
                     />
+                    {linkedinPostUrl.trim() && !isValidLinkedInPostUrl(linkedinPostUrl) ? (
+                      <p className="mt-1 text-[11px] font-medium text-rose-600">
+                        Use a real post link containing{' '}
+                        <span className="font-mono">linkedin.com/posts/</span>,{' '}
+                        <span className="font-mono">linkedin.com/feed/update/</span>, or{' '}
+                        <span className="font-mono">lnkd.in/</span>.
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-[11px] text-neutral-500">
+                        Required: paste your published post URL (not your profile link).
+                      </p>
+                    )}
                   </div>
 
                   <button
                     type="submit"
-                    disabled={uploadingLinkedIn || !linkedinFile}
+                    disabled={
+                      uploadingLinkedIn || !linkedinFile || !isValidLinkedInPostUrl(linkedinPostUrl)
+                    }
                     className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#10B981] hover:bg-[#059669] disabled:opacity-50 px-6 py-3.5 text-sm font-extrabold text-[#0A0A0A] shadow-md transition"
                   >
                     {uploadingLinkedIn ? (
@@ -936,7 +988,7 @@ export default function WorkspacePage() {
                     ) : (
                       <>
                         <Unlock className="h-4 w-4" />
-                        Submit Screenshot &amp; Unlock All 5 Tasks
+                        Submit Proof &amp; Unlock All {requiredTasks} Tasks
                       </>
                     )}
                   </button>

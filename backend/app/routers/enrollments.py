@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta, timezone
 from io import BytesIO
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlparse
 import html
 import uuid
 
@@ -32,6 +33,23 @@ LINKEDIN_PROOFS_DIR = BACKEND_DIR / "uploads" / "linkedin_proofs"
 ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 ALLOWED_CONTENT_TYPES = {"image/png", "image/jpeg", "image/jpg", "image/webp"}
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def _is_valid_linkedin_post_url(raw_url: str) -> bool:
+    """Validate that a URL points to a real LinkedIn post/update or lnkd.in shortlink."""
+    try:
+        parsed = urlparse(raw_url)
+    except Exception:
+        return False
+    if parsed.scheme not in ("http", "https"):
+        return False
+    host = (parsed.hostname or "").lower()
+    path = (parsed.path or "").lower()
+    if host == "linkedin.com" or host.endswith(".linkedin.com"):
+        return path.startswith("/posts/") or path.startswith("/feed/update/")
+    if host == "lnkd.in" or host.endswith(".lnkd.in"):
+        return len(path.strip("/")) > 0
+    return False
 
 
 def _generate_enrollment_id(db: Session) -> str:
@@ -251,13 +269,19 @@ async def upload_linkedin_proof(
             detail="Invalid image file type. Allowed: PNG, JPG, JPEG, WEBP.",
         )
 
-    clean_url = (post_url or "").strip() or None
-    if clean_url and not (
-        clean_url.startswith("http://") or clean_url.startswith("https://")
-    ):
+    clean_url = (post_url or "").strip()
+    if not clean_url:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="LinkedIn post URL must start with http:// or https://",
+            detail="LinkedIn Post URL is required to unlock your tasks.",
+        )
+    if not _is_valid_linkedin_post_url(clean_url):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Please enter a valid LinkedIn post URL containing "
+                "linkedin.com/posts/, linkedin.com/feed/update/, or lnkd.in/."
+            ),
         )
 
     contents = await screenshot.read()

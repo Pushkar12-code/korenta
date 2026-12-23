@@ -6,7 +6,6 @@ import {
   BadgeCheck,
   Briefcase,
   CheckCircle2,
-  Eye,
   FileDown,
   GraduationCap,
   Loader2,
@@ -16,7 +15,6 @@ import {
 } from 'lucide-react';
 import api, { downloadPdf, extractErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import SampleCredentialsModal from '../components/SampleCredentialsModal';
 
 const REFERRAL_OPTIONS = [
   'LinkedIn',
@@ -64,7 +62,6 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null); // { user, enrollment, email_status }
   const [downloading, setDownloading] = useState(false);
-  const [sampleModalOpen, setSampleModalOpen] = useState(false);
 
   useEffect(() => {
     api
@@ -267,16 +264,6 @@ export default function RegisterPage() {
             Complete your details once to auto-enroll, receive your confirmation email, and
             instantly download your <strong>Korenta Technologies Offer Letter PDF</strong>.
           </p>
-          <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setSampleModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-white hover:bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 shadow-sm transition"
-            >
-              <Eye className="h-3.5 w-3.5 text-emerald-600" />
-              Preview Sample Certificate &amp; Offer Letter
-            </button>
-          </div>
           <p className="text-xs text-neutral-500">
             Already applied?{' '}
             <Link to="/login" className="font-bold text-[#0A0A0A] underline decoration-[#10B981] decoration-2 underline-offset-2">
@@ -284,11 +271,6 @@ export default function RegisterPage() {
             </Link>
           </p>
         </div>
-
-        <SampleCredentialsModal
-          open={sampleModalOpen}
-          onClose={() => setSampleModalOpen(false)}
-        />
 
         <form
           onSubmit={handleSubmit}
