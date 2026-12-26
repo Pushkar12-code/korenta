@@ -1,0 +1,51 @@
+# Korenta Technologies
+
+> MSME (Udyam) registered platform offering 1-month (30-day) virtual internships for students, project based remote internships across 12 tech domains, and online internships with certificates verified publicly by QR code.
+
+- **Official Website:** https://www.korenta.online (also reachable via https://korenta.online)
+- **Entity Name:** Korenta Technologies (Proprietorship)
+- **MSME (Udyam) Registration:** UDYAM-BR-03-0054937 (Ministry of MSME, Government of India)
+- **Support Email:** support@korenta.online
+- **LinkedIn:** https://www.linkedin.com/company/korenta-technologies/
+- **WhatsApp Channel:** https://whatsapp.com/channel/0029VbDz6lk4inosisv9RQ1P
+
+## Program Format
+
+Every Korenta internship is standardized to a single focused **1-month (30-day) remote sprint track** with **5 corporate sprint tickets (`KOR-101` to `KOR-105`)** per domain:
+
+1. **Apply & Get Offer Letter:** Enroll online and immediately receive an official Offer Letter PDF (`KR-OL-2026-XXXX`) with a scannable verification QR code, Founder signature (Pushkar Kumar), Korenta Official Seal, and official Ministry of MSME logo.
+2. **LinkedIn Onboarding Gate:** Share the Offer Letter on LinkedIn and submit the post URL and screenshot to unlock the 5 sprint tickets.
+3. **Complete 5 Sprint Tickets (`KOR-101` to `KOR-105`):**
+   - `KOR-101` — Foundation / Client Brief
+   - `KOR-102` — Bug Fixing & Clean Code
+   - `KOR-103` — Real Data / Integration
+   - `KOR-104` — Client Change Request & Change Log
+   - `KOR-105` — Final Release & Optional Bonus Walkthrough
+4. **Proof-of-Work Review & Certificate:** Submit public GitHub repository URLs (plus live demos or screenshots). After verification and approval, receive a QR-verifiable Certificate of Completion (`KR-2026-XXXX`), a 1-click "Add to LinkedIn Profile" link, and a shareable public portfolio page (`/u/:username`).
+
+## 12 Tech & Career Domains
+
+1. Web Development (Frontend)
+2. Full Stack Development (MERN / FastAPI)
+3. Python Programming
+4. Data Science & Analytics
+5. Machine Learning & AI
+6. Cyber Security
+7. Java Programming
+8. C / C++ Programming
+9. Android / App Development
+10. UI/UX Design
+11. Cloud Computing & DevOps
+12. Digital Marketing & Content Strategy
+
+## Key Public Pages
+
+- [Home](https://www.korenta.online/): Overview of 1-month virtual internships for students, 12 domains, interactive workspace preview, sample certificate preview, and FAQs.
+- [Apply for Internship](https://www.korenta.online/apply): Instant auto-approved enrollment for the 1-month (30-day) remote sprint track.
+- [Verify Certificate & Offer Letter](https://www.korenta.online/verify): Public 24/7 verification portal for Certificate IDs (`KR-2026-XXXX`) and Offer Letter Ref IDs (`KR-OL-2026-XXXX`).
+- [Is Korenta Genuine?](https://www.korenta.online/genuine): Trust & transparency report including Government of India MSME (Udyam) verification details.
+- [Contact Us](https://www.korenta.online/contact): Direct support email, leadership contacts, WhatsApp channel, and inquiry form.
+- [Student Login](https://www.korenta.online/login): Passwordless student workspace login via registered Email + Mobile Number.
+- [Terms & Conditions](https://www.korenta.online/terms): Program terms covering original GitHub submissions and certification.
+- [Privacy Policy](https://www.korenta.online/privacy): Data collection and privacy disclosures.
+- [Refund Policy](https://www.korenta.online/refund): Refund terms for optional add-on services.

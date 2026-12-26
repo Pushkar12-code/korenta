@@ -140,7 +140,7 @@ const PREVIEW_TASKS = [
 const FAQ_ITEMS = [
   {
     q: 'What is included in a Korenta virtual internship?',
-    a: 'Every 1-month (30-day) track includes an instant Offer Letter PDF, 5 real-world GitHub sprint tickets (KOR-101 to KOR-105), automated and mentor review, a public portfolio page, and a verifiable KR-2026 Certificate ID.',
+    a: 'Our 1-month (30-day) virtual internships for students include an instant Offer Letter PDF, 5 project based remote sprint tickets (KOR-101 to KOR-105), automated and mentor review, a public portfolio page, and a verifiable KR-2026 Certificate ID.',
   },
   {
     q: 'How do students log in after applying?',
@@ -155,8 +155,8 @@ const FAQ_ITEMS = [
     a: 'Top performers who complete all 5 sprint tickets (KOR-101 to KOR-105) with clean code, live deployments, solid documentation, and consistency are shortlisted for the exclusive Korenta Goodies Kit plus a signed Letter of Recommendation.',
   },
   {
-    q: 'How do recruiters verify my certificate?',
-    a: 'Every approved certificate is assigned a unique ID (KR-2026-XXXX). Anyone can visit /verify to confirm student name, college, domain, duration, dates, and authentic status 24/7.',
+    q: 'Are these online internships with certificates recruiters can verify?',
+    a: 'Yes. Every approved certificate receives a unique ID (KR-2026-XXXX) and QR code. Anyone can visit /verify 24/7 to confirm the student name, college, domain, duration, dates, and authentic status.',
   },
 ];
 
@@ -296,8 +296,8 @@ export default function LandingPage() {
               MSME (Udyam) Registered • Virtual Internships • Cohort Live
             </div>
 
-            <h1 className="hero-enter hero-enter-2 font-display text-[38px] sm:text-[52px] lg:text-[60px] font-extrabold tracking-[-0.045em] leading-[1.03] text-[#0B1120]">
-              Ship real code.
+            <h1 className="hero-enter hero-enter-2 font-display text-[32px] sm:text-[46px] lg:text-[54px] font-extrabold tracking-[-0.04em] leading-[1.06] text-[#0B1120]">
+              Virtual internships for students.
               <br />
               Earn <span className="text-mint-gradient-glow">verifiable proof.</span>
             </h1>
@@ -305,8 +305,8 @@ export default function LandingPage() {
             <p className="hero-enter hero-enter-3 text-sm sm:text-[17px] text-slate-600 max-w-2xl mx-auto leading-relaxed">
               <strong className="font-semibold text-[#0B1120]">12 domains</strong> ·{' '}
               <strong className="font-semibold text-[#0B1120]">1 Month (30 Days)</strong> ·{' '}
-              <strong className="font-semibold text-[#0B1120]">5 Sprint Tickets</strong> ·{' '}
-              <strong className="font-semibold text-emerald-700">Verifiable Certificate</strong>
+              <strong className="font-semibold text-[#0B1120]">Project based remote internships</strong> ·{' '}
+              <strong className="font-semibold text-emerald-700">Online internships with certificates</strong>
             </p>
 
             <p className="hero-enter hero-enter-3 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-50/90 border border-emerald-200/80 px-4 py-1.5 text-xs sm:text-[13px] font-semibold text-emerald-900 max-w-2xl mx-auto">
@@ -679,7 +679,7 @@ export default function LandingPage() {
               Choose Your Track
             </p>
             <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-[#0B1120]">
-              Explore <span className="text-mint-gradient">{domains.length || 12} domains</span>
+              Explore <span className="text-mint-gradient">{domains.length || 12} project based remote internships</span>
             </h2>
             <p className="mt-3 text-slate-600 max-w-2xl">
               Every track features <strong>5 real-world sprint tickets (KOR-101 to KOR-105)</strong>,
@@ -917,7 +917,7 @@ export default function LandingPage() {
             How It Works
           </p>
           <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-[#0B1120]">
-            Four simple steps from offer letter to verified proof.
+            How our online internships with certificates work.
           </h2>
         </div>
 
